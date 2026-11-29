@@ -21,6 +21,8 @@ import {
   MAX_PORT,
   MAX_RECOVERY_CODES,
   MAX_SECRET_BYTES,
+  MAX_SCOPES_BYTES,
+  MAX_TOKEN_BYTES,
   MAX_SHORT_TEXT_BYTES,
   MAX_TAG_BYTES,
   MAX_TAGS,
@@ -35,6 +37,7 @@ import {
 } from "../schema/version";
 
 import type {
+  ApiKeyAuthorizationType,
   ApiKeyItem,
   CustomFieldType,
   CustomItem,
@@ -173,11 +176,40 @@ function validateEnvironment(
 ): asserts value is ItemEnvironment {
   if (
     value !== "development" &&
+    value !== "testing" &&
     value !== "staging" &&
-    value !== "production"
+    value !== "production" &&
+    value !== "personal" &&
+    value !== "custom"
   ) {
     throw new Error("Môi trường không hợp lệ.");
   }
+}
+
+function validateAuthorizationType(
+  value: unknown,
+): asserts value is ApiKeyAuthorizationType {
+  if (
+    value !== "bearer" &&
+    value !== "basic" &&
+    value !== "header" &&
+    value !== "query" &&
+    value !== "none" &&
+    value !== "custom"
+  ) {
+    throw new Error(
+      "Kiểu xác thực không hợp lệ.",
+    );
+  }
+}
+
+function isDateText(value: string): boolean {
+  if (
+    !/^\d{4}-\d{2}-\d{2}(?:[T ].*)?$/.test(value)
+  ) {
+    return false;
+  }
+  return !Number.isNaN(Date.parse(value));
 }
 
 function validateItemBytes(value: unknown): void {
@@ -286,16 +318,76 @@ function validateApiKeyItem(
   requireRecord(value);
   validateMetadata(value);
   validateEnvironment(value.environment);
+
   if (
     !isText(value.provider, MAX_SHORT_TEXT_BYTES, true) ||
     !isText(value.keyName, MAX_TITLE_BYTES, true) ||
-    !isText(value.apiKey, MAX_SECRET_BYTES, true) ||
-    !isText(value.accessToken, MAX_SECRET_BYTES) ||
-    !isText(value.endpoint, MAX_URL_BYTES) ||
-    !isText(value.expirationDate, MAX_DATE_BYTES) ||
-    !isText(value.notes, MAX_NOTES_BYTES)
+    !isText(value.apiKey, MAX_TOKEN_BYTES, true)
   ) {
     throw new Error("Thông tin API key không hợp lệ.");
+  }
+
+  const optionalTexts: readonly [string, number][] = [
+    ["accessToken", MAX_TOKEN_BYTES],
+    ["refreshToken", MAX_TOKEN_BYTES],
+    ["clientId", MAX_SECRET_BYTES],
+    ["clientSecret", MAX_TOKEN_BYTES],
+    ["organizationId", MAX_SHORT_TEXT_BYTES],
+    ["accountId", MAX_SHORT_TEXT_BYTES],
+    ["baseUrl", MAX_URL_BYTES],
+    ["endpoint", MAX_URL_BYTES],
+    ["scopes", MAX_SCOPES_BYTES],
+    ["issuedAt", MAX_DATE_BYTES],
+    ["expirationDate", MAX_DATE_BYTES],
+    ["notes", MAX_NOTES_BYTES],
+  ];
+
+  for (const [field, max] of optionalTexts) {
+    if (
+      value[field] !== undefined &&
+      !isText(value[field], max)
+    ) {
+      throw new Error(
+        `Trường ${field} không hợp lệ.`,
+      );
+    }
+  }
+
+  if (value.authorizationType !== undefined) {
+    validateAuthorizationType(
+      value.authorizationType,
+    );
+  }
+
+  for (const field of ["baseUrl", "endpoint"]) {
+    const candidate = value[field];
+    if (
+      typeof candidate === "string" &&
+      candidate.length > 0 &&
+      !isSafeHttpUrl(candidate)
+    ) {
+      throw new Error("URL kết nối không hợp lệ.");
+    }
+  }
+
+  for (const field of ["issuedAt", "expirationDate"]) {
+    const candidate = value[field];
+    if (
+      typeof candidate === "string" &&
+      candidate.length > 0 &&
+      !isDateText(candidate)
+    ) {
+      throw new Error("Ngày không hợp lệ.");
+    }
+  }
+
+  if (
+    value.manuallyManaged !== undefined &&
+    typeof value.manuallyManaged !== "boolean"
+  ) {
+    throw new Error(
+      "Trạng thái quản lý không hợp lệ.",
+    );
   }
 }
 

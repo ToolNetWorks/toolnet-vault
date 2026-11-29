@@ -1,6 +1,6 @@
 "use strict";
 const PREFIX = "toolnet-vault-shell-";
-const CACHE_NAME = PREFIX + "c9235067627bb560";
+const CACHE_NAME = PREFIX + "09abb0ce959887f4";
 const ASSETS = {
   "/vault-offline.html": "text/html",
   "/vault-offline.css": "text/css",

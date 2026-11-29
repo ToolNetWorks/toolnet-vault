@@ -10,7 +10,7 @@ ngược.
 | --- | --- | --- |
 | 10.1 | Multi-Type Vault Architecture | Đã triển khai nền tảng; chưa có form CRUD cho loại mới |
 | 10.2 | Password Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
-| 10.3 | API Key Manager | Chưa triển khai |
+| 10.3 | API Key Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.4 | VPS & SSH Manager | Chưa triển khai |
 | 10.5 | Environment Variables Manager | Chưa triển khai |
 | 10.6 | Secure Notes & Recovery Codes | Chưa triển khai |
@@ -44,8 +44,13 @@ và dashboard/search toàn cục. Ghi V2 production cần rollout riêng.
 
 ## 10.3 — API Key Manager
 
-Quản lý provider, key, access token, endpoint, môi trường và ngày hết hạn.
-Không gửi key tới API bên thứ ba.
+Đã có: provider presets cục bộ, project/environment filters, expiration
+tracking, copy tools (Authorization Header/env var/JSON), secret ẩn mặc định,
+mixed-type backup/restore và bảo vệ ghi phía server. Không gọi API provider,
+không tải logo bên ngoài và không export credential plaintext.
+
+Chưa có: import từ trình duyệt/password manager khác, generator và dashboard
+toàn cục. Ghi V2 production cần rollout riêng.
 
 ## 10.4 — VPS & SSH Manager
 

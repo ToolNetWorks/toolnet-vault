@@ -31,8 +31,19 @@ export type TotpItem = AuthenticatorAccount & {
 
 export type ItemEnvironment =
   | "development"
+  | "testing"
   | "staging"
-  | "production";
+  | "production"
+  | "personal"
+  | "custom";
+
+export type ApiKeyAuthorizationType =
+  | "bearer"
+  | "basic"
+  | "header"
+  | "query"
+  | "none"
+  | "custom";
 
 export interface PasswordItem
   extends VaultItemMetadata {
@@ -52,11 +63,21 @@ export interface ApiKeyItem
   provider: string;
   keyName: string;
   apiKey: string;
-  accessToken: string;
-  endpoint: string;
+  accessToken?: string;
+  refreshToken?: string;
+  clientId?: string;
+  clientSecret?: string;
+  organizationId?: string;
+  accountId?: string;
+  baseUrl?: string;
+  endpoint?: string;
   environment: ItemEnvironment;
-  expirationDate: string;
-  notes: string;
+  authorizationType?: ApiKeyAuthorizationType;
+  scopes?: string;
+  issuedAt?: string;
+  expirationDate?: string;
+  notes?: string;
+  manuallyManaged?: boolean;
 }
 
 export interface SshItem

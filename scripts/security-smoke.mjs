@@ -52,6 +52,8 @@ const browserWarnings = [];
 const networkPayloads = [];
 const syntheticPassword = " Synthesized·Smoke! 2026 ";
 const syntheticPasswordVisible = syntheticPassword.trim();
+const syntheticApiKey = "  smoke_api·secret! 2026  ";
+const syntheticApiKeyVisible = syntheticApiKey.trim();
 
 function trackServer(server) {
   servers.push(server);
@@ -930,6 +932,58 @@ async function run() {
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
       false, "Switching tabs must not keep a revealed password in the UI");
 
+    await browserClick(page, "Quay lại kho lưu trữ");
+    await browserClick(page, "Mở API Keys", "button[aria-label='Mở API Keys & Tokens']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Thêm API Key")`),
+      "API key manager");
+    await browserClick(page, "Thêm API Key");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector("#ak-api-key"))`),
+      "API key editor");
+    await browserInput(page, "#ak-title", "ToolNet Smoke Key");
+    await browserInput(page, "#ak-provider", "ToolNet API");
+    await browserInput(page, "#ak-key-name", "smoke-key");
+    await browserInput(page, "#ak-api-key", syntheticApiKey);
+    await browserInput(page, "#ak-access-token", "synthetic-access-token");
+    await browserInput(page, "#ak-base-url", "https://api.example.invalid/v1");
+    await browserInput(page, "#ak-endpoint", "https://api.example.invalid/v1/models");
+    await browserSelect(page, "#ak-environment", "production");
+    await browserSelect(page, "#ak-auth-type", "bearer");
+    await browserInput(page, "#ak-expiration", "2030-01-01");
+    await browserInput(page, "#ak-project", "ToolNet Vault");
+    await browserInput(page, "#ak-notes", "Synthetic API note");
+    await browserClick(page, "Lưu API Key");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết ToolNet Smoke Key"]'))`),
+      "saved synthetic API key item");
+    assert.equal(db.getRevision(), 5, "API key creation must update the encrypted vault revision");
+    assert.equal(db.getVault().includes(syntheticApiKey), false,
+      "Server storage must never contain a plaintext API key");
+    assert.equal(networkPayloads.some((body) => body.includes(syntheticApiKey)), false,
+      "Network payloads must never contain a plaintext API key");
+
+    await browserClick(page, "Xem chi tiết ToolNet Smoke Key", "button[aria-label='Xem chi tiết ToolNet Smoke Key']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Copy tools")`),
+      "API key detail with copy tools");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticApiKeyVisible)})`),
+      false, "API key must be masked when the detail view opens");
+    assert.ok(await page.evaluate(`document.body.innerText.includes("Còn hạn")`),
+      "Expiration tracking must show a valid status");
+    await browserClick(page, "Hiện API Key");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticApiKeyVisible)})`),
+      "explicitly revealed API key");
+    await browserClick(page, "Ẩn API Key");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticApiKeyVisible)})`),
+      false, "API key must be masked again after hiding");
+    await browserClick(page, "Sao chép Authorization Header");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép Authorization Header")`),
+      "authorization header copy");
+    await browserClick(page, "Copy env var");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép Environment Variable")`),
+      "environment variable copy");
+    await browserClick(page, "Copy JSON");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép JSON kết nối")`),
+      "connection JSON copy");
+    await browserClick(page, "Đóng chi tiết");
+
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "settings tab before backup export");
@@ -954,13 +1008,18 @@ async function run() {
     await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết GitHub"]'))`),
       "password preserved through encrypted backup and restore");
+    await browserClick(page, "Quay lại kho lưu trữ");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Mở API Keys & Tokens"]') &&
+      document.querySelector('[aria-labelledby="storage-api_key"] .storage-count')?.textContent === "1")`),
+      "API key preserved through encrypted backup and restore");
+    await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     await browserClick(page, "Xem chi tiết GitHub", "button[aria-label='Xem chi tiết GitHub']");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhân bản")`),
       "password detail after restore");
     await browserClick(page, "Xóa", "button");
     await waitFor(() => page.evaluate(`!document.querySelector('button[aria-label="Xem chi tiết GitHub"]')`),
       "confirmed password deletion");
-    assert.equal(db.getRevision(), 5, "Password deletion must update the encrypted vault revision");
+    assert.equal(db.getRevision(), 6, "Password deletion must update the encrypted vault revision");
 
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Tải bản sao")`),
@@ -1057,7 +1116,7 @@ async function run() {
   const hydrationWarnings = browserWarnings.filter((warning) => /hydration|did not match|server html/i.test(warning));
   assert.deepEqual(hydrationWarnings, [], "React hydration must not produce warnings");
   console.log("Production HTTPS security smoke: PASS");
-  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, no plaintext password in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
+  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, no plaintext credential in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
   console.log("Database: isolated HTTPS Hrana-compatible in-memory fixture; no production database or real 2FA data used.");
 }
 

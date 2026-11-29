@@ -17,6 +17,10 @@ export const MAX_SECRET_BYTES = 4096;
 
 export const MAX_KEY_BYTES = 4096;
 
+export const MAX_TOKEN_BYTES = 64 * 1024;
+
+export const MAX_SCOPES_BYTES = 4096;
+
 export const MAX_NOTES_BYTES = 8000;
 
 export const MAX_CONTENT_BYTES = 64 * 1024;

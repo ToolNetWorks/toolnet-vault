@@ -66,6 +66,8 @@ function identity(item: VaultItem): string {
         item.type,
         lower(item.provider),
         lower(item.keyName),
+        lower(item.project ?? ""),
+        item.environment,
       ]);
     case "ssh":
       return JSON.stringify([
@@ -114,9 +116,16 @@ function fingerprint(item: VaultItem): string {
     case "api_key":
       return JSON.stringify([
         item.apiKey,
-        item.accessToken,
-        item.endpoint,
-        item.environment,
+        item.accessToken ?? "",
+        item.refreshToken ?? "",
+        item.clientId ?? "",
+        item.clientSecret ?? "",
+        item.organizationId ?? "",
+        item.accountId ?? "",
+        item.baseUrl ?? "",
+        item.endpoint ?? "",
+        item.authorizationType ?? "",
+        item.scopes ?? "",
       ]);
     case "ssh":
       return JSON.stringify([

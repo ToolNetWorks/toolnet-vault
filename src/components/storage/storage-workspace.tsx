@@ -33,6 +33,10 @@ import {
   PasswordList,
 } from "@/modules/passwords";
 
+import {
+  ApiKeyList,
+} from "@/modules/api-keys";
+
 type VaultController = ReturnType<typeof useVault>;
 
 interface StorageGroupDefinition {
@@ -134,6 +138,18 @@ export function StorageWorkspace({
     );
   }
 
+  if (
+    openGroup === "api_key" &&
+    vault
+  ) {
+    return (
+      <ApiKeyList
+        vault={vault}
+        onBack={() => setOpenGroup(null)}
+      />
+    );
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -148,15 +164,17 @@ export function StorageWorkspace({
       <p className="storage-notice">
         {preview
           ? "Bản xem trước không chứa dữ liệu thật. Nhóm Mật khẩu cần Vault đã mở khóa."
-          : "Nhóm Mật khẩu đã sẵn sàng. Các nhóm khác đang được xây dựng ở các giai đoạn tiếp theo."}
+          : "Nhóm Mật khẩu và API Keys đã sẵn sàng. Các nhóm khác đang được xây dựng ở giai đoạn tiếp theo."}
       </p>
 
       <div className="storage-grid">
         {GROUPS.map((group) => {
           const available =
-            group.type === "password" &&
-            Boolean(vault && onOpenAuthenticator) &&
-            !preview;
+            Boolean(vault) &&
+            !preview &&
+            (group.type === "api_key" ||
+              (group.type === "password" &&
+                Boolean(onOpenAuthenticator)));
 
           return (
             <section
@@ -191,7 +209,9 @@ export function StorageWorkspace({
                   aria-label={`Mở ${group.label}`}
                   onClick={() => setOpenGroup(group.type)}
                 >
-                  Mở mật khẩu
+                  {group.type === "password"
+                    ? "Mở mật khẩu"
+                    : "Mở API Keys"}
                 </button>
               ) : (
                 <p className="storage-status">
@@ -212,8 +232,8 @@ export function StorageWorkspace({
       <div className="storage-extra">
         <FileText size={15} aria-hidden="true" />
         {vault?.v2WriteEnabled
-          ? "Ghi Schema V2 đã được kích hoạt cho bản dựng này; nâng cấp Vault được yêu cầu trước khi lưu mật khẩu."
-          : "Ghi Schema V2 chưa được kích hoạt; mật khẩu chỉ có thể lưu sau khi rollout client."}
+          ? "Ghi Schema V2 đã được kích hoạt cho bản dựng này; nâng cấp Vault được yêu cầu trước khi lưu dữ liệu mới."
+          : "Ghi Schema V2 chưa được kích hoạt; dữ liệu mới chỉ có thể lưu sau khi rollout client."}
       </div>
     </>
   );
