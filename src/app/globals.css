@@ -1,3 +1,56 @@
+/* Backup and security */
+.security-panel {
+  margin-top: 36px;
+  padding: 22px 0;
+  border-top: 1px solid var(--border);
+}
+.security-section { border-bottom: 1px solid var(--border); }
+.security-section summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 57px;
+  padding: 12px 2px;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.security-section summary::-webkit-details-marker { display: none; }
+.security-section summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 19px;
+  font-weight: 400;
+}
+.security-section[open] summary::after { content: "−"; }
+.security-section summary > svg { color: var(--muted); flex-shrink: 0; }
+.security-section summary:focus-visible { outline: 2px solid var(--muted); }
+.security-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 5px 0 20px;
+}
+.security-body > .vault-form { width: 100%; max-width: 420px; }
+.backup-file { position: relative; overflow: hidden; cursor: pointer; }
+.backup-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.backup-file:focus-within { outline: 2px solid var(--muted); }
+.backup-file:has(input:disabled) { opacity: 0.5; }
+.security-body .form-help { overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .security-section summary { min-height: 60px; }
+}
+
 /* Offline access */
 .offline-controls {
   margin-top: 36px;

@@ -42,4 +42,16 @@ next-env.d.ts
 
 !.env.example
 
+# Vault backups and sensitive files
+*.vault
+*.backup
+*.key
+*.p12
+*.pfx
+*.db
+*.sqlite
+*.sqlite3
+/backups/
+/secrets/
+
 !.env.example

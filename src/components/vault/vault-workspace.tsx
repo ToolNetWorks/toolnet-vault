@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { OfflineControls } from "@/components/pwa/offline-controls";
+import { SecurityPanel } from "@/components/security/security-panel";
 
 import {
   Plus,
@@ -477,6 +478,7 @@ export function VaultWorkspace({
         data={vault.data}
         vault={vault}
       />
+      <SecurityPanel vault={vault} />
       {!preview && (
         <OfflineControls
           canUse={vault.canUse}

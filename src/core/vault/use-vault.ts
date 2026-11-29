@@ -26,6 +26,10 @@ import {
 } from "./data";
 
 import type { VaultData } from "./data";
+import { createBackup, validateBackup, type VaultBackup } from "@/core/backup/format";
+import { mergeBackupData } from "@/core/backup/merge";
+import { rekeyVault } from "@/core/crypto/rekey";
+import { deleteOfflineSnapshot } from "@/core/storage/offline-snapshot";
 
 type VaultMode =
   | "loading"
@@ -320,6 +324,111 @@ export function useVault(
     }
   };
 
+  async function securityOperation<T>(
+    action: (
+      current: ActiveVault,
+      check: () => void,
+      markWrite: () => void,
+    ) => Promise<T>,
+  ): Promise<T> {
+    if (running.current || !canUse()) {
+      throw new Error("Vault đang bận hoặc đã khóa.");
+    }
+    const current = active.current;
+    if (!current) throw new Error("Vault chưa mở khóa.");
+    const operation = ++generation.current;
+    let writeStarted = false;
+    running.current = true;
+    setBusy(true);
+    setError("");
+    function check(): void {
+      if (operation !== generation.current || !canUse()) {
+        throw new Error("Phiên Vault đã kết thúc.");
+      }
+    }
+    function markWrite(): void {
+      check();
+      writeStarted = true;
+    }
+    try {
+      return await action(current, check, markWrite);
+    } catch (cause) {
+      if (writeStarted && operation === generation.current) {
+        lock();
+        setError("Trạng thái lưu chưa xác định. Hãy mở khóa lại để tải dữ liệu mới nhất.");
+      }
+      throw cause;
+    } finally {
+      if (operation === generation.current) {
+        running.current = false;
+        setBusy(false);
+      }
+    }
+  }
+
+  const exportBackup = async () => {
+    return securityOperation(async (current, check) => {
+      const stored = await storage.read();
+      check();
+      if (!stored || stored.revision !== current.revision) {
+        throw new Error("Vault đã thay đổi. Hãy khóa và mở lại trước khi backup.");
+      }
+      return createBackup(stored.envelope);
+    });
+  };
+
+  const restoreBackup = async (backup: VaultBackup, password: string) => {
+    return securityOperation(async (current, check, markWrite) => {
+      validateBackup(backup);
+      const imported = await unlockVault(password, backup.envelope);
+      check();
+      validateVaultData(imported.data);
+      validateVaultData(current.session.data);
+      const result = mergeBackupData(current.session.data, imported.data);
+      if (result.added > 0) {
+        const encrypted = await sealVault(current.session, result.data);
+        markWrite();
+        const revision = await storage.save(encrypted, current.revision);
+        check();
+        active.current = {
+          session: { ...current.session, data: result.data },
+          revision,
+        };
+        setData(result.data);
+      }
+      return { added: result.added, duplicates: result.duplicates, conflicts: result.conflicts };
+    });
+  };
+
+  const changeMasterPassword = async (oldPassword: string, newPassword: string) => {
+    if (oldPassword === newPassword) {
+      throw new Error("Mật khẩu mới phải khác mật khẩu hiện tại.");
+    }
+    return securityOperation(async (current, check, markWrite) => {
+      const stored = await storage.read();
+      check();
+      if (!stored || stored.revision !== current.revision) {
+        throw new Error("Vault đã thay đổi. Hãy mở khóa lại.");
+      }
+      const verified = await unlockVault(oldPassword, stored.envelope);
+      check();
+      validateVaultData(verified.data);
+      const rotated = await rekeyVault(verified.data, newPassword);
+      check();
+      if (!preview) {
+        await deleteOfflineSnapshot();
+        check();
+      }
+      markWrite();
+      await storage.save(rotated.envelope, current.revision);
+      check();
+      // Clear the decrypted session and all security forms after a successful write.
+      lock();
+      setError("Đã đổi Master Password. Hãy mở khóa lại bằng mật khẩu mới.");
+      return true;
+    });
+  };
+
   useEffect(() => {
     if (mode !== "open") return;
 
@@ -396,6 +505,9 @@ export function useVault(
     error,
     authenticate,
     commit,
+    exportBackup,
+    restoreBackup,
+    changeMasterPassword,
     canUse,
     lock,
   };

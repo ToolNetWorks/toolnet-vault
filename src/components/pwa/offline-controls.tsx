@@ -58,6 +58,11 @@ export function OfflineControls({ canUse, vaultBusy }: Props) {
   const [error, setError] = useState("");
   const running = useRef(false);
   const mounted = useRef(false);
+  const vaultRunning = useRef(vaultBusy);
+
+  useEffect(() => {
+    vaultRunning.current = vaultBusy;
+  }, [vaultBusy]);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,7 +84,7 @@ export function OfflineControls({ canUse, vaultBusy }: Props) {
   }, []);
 
   function canContinue(): boolean {
-    return mounted.current && canUse();
+    return mounted.current && !vaultRunning.current && canUse();
   }
 
   async function download() {
