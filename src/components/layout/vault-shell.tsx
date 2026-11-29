@@ -15,9 +15,6 @@ export function VaultShell({
     <AppShell
       email={email}
       preview={preview}
-      autoLockSeconds={Number(
-        process.env.VAULT_AUTO_LOCK_SECONDS ?? "300"
-      )}
       accessTeamDomain={
         process.env.CLOUDFLARE_ACCESS_TEAM_DOMAIN ?? ""
       }

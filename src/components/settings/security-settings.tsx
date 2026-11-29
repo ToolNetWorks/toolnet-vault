@@ -1,24 +1,43 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { KeyRound, LockKeyhole, LoaderCircle } from "lucide-react";
+import {
+  Fingerprint,
+  KeyRound,
+  LockKeyhole,
+  LoaderCircle,
+} from "lucide-react";
 
 import type { useVault } from "@/core/vault/use-vault";
 
 import { validateNewPassword } from "@/core/crypto/key-derivation";
 
+import {
+  AUTO_LOCK_OPTIONS,
+  parseAutoLockSeconds,
+} from "@/core/settings/session-preferences";
+
 interface Props {
   vault: ReturnType<typeof useVault>;
-  autoLockSeconds: number;
 }
+
+const autoLockLabels: Record<number, string> = {
+  0: "Ngay lập tức (khi rời ứng dụng)",
+  60: "Sau 1 phút",
+  300: "Sau 5 phút",
+  900: "Sau 15 phút",
+  1800: "Sau 30 phút",
+  3600: "Sau 1 giờ",
+};
 
 export function SecuritySettings({
   vault,
-  autoLockSeconds,
 }: Props) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [quickPassword, setQuickPassword] = useState("");
+  const [quickBusy, setQuickBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const mounted = useRef(false);
@@ -80,7 +99,7 @@ export function SecuritySettings({
 
     const confirmed = window.confirm(
       "Đổi Master Password và mã hóa lại toàn bộ Vault? " +
-      "Bản sao offline trên thiết bị này sẽ bị xóa. " +
+      "Mở khóa nhanh sẽ bị hủy, bản sao offline trên thiết bị này sẽ bị xóa. " +
       "Các file backup cũ vẫn dùng mật khẩu cũ.",
     );
     if (!confirmed) return;
@@ -95,9 +114,6 @@ export function SecuritySettings({
         oldPassword,
         newPassword,
       );
-      if (canContinue()) {
-        setMessage("Đã đổi Master Password.");
-      }
     } catch (cause) {
       reportError(cause);
     } finally {
@@ -105,10 +121,50 @@ export function SecuritySettings({
     }
   }
 
-  const minutes = Math.max(
-    1,
-    Math.round(autoLockSeconds / 60),
-  );
+  async function enableQuickUnlock(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+    if (
+      quickBusy ||
+      vault.busy ||
+      !quickPassword ||
+      !canContinue()
+    ) {
+      return;
+    }
+
+    clearMessages();
+    setQuickBusy(true);
+
+    try {
+      await vault.registerQuickUnlock(quickPassword);
+      if (canContinue()) {
+        setQuickPassword("");
+        setMessage("Đã bật mở khóa nhanh.");
+      }
+    } catch (cause) {
+      reportError(cause);
+    } finally {
+      setQuickBusy(false);
+    }
+  }
+
+  async function disableQuickUnlock() {
+    if (quickBusy || !vault.quickUnlockReady) return;
+
+    clearMessages();
+    setQuickBusy(true);
+
+    try {
+      await vault.revokeQuickUnlock();
+      setMessage("Đã hủy đăng ký mở khóa nhanh.");
+    } catch (cause) {
+      reportError(cause);
+    } finally {
+      setQuickBusy(false);
+    }
+  }
 
   return (
     <>
@@ -116,11 +172,44 @@ export function SecuritySettings({
         <div>
           <strong>Tự động khóa</strong>
           <p className="form-help">
-            Vault khóa sau {minutes} phút không hoạt động hoặc khi rời khỏi tab.
+            Chọn thời gian Vault tự khóa khi không hoạt động.
           </p>
         </div>
-        <span className="settings-value">{minutes} phút</span>
+        <select
+          className="filter-select"
+          aria-label="Tự động khóa"
+          value={vault.autoLockSeconds}
+          onChange={(event) =>
+            vault.updateAutoLockSeconds(
+              parseAutoLockSeconds(event.target.value),
+            )
+          }
+        >
+          {AUTO_LOCK_OPTIONS.map((seconds) => (
+            <option key={seconds} value={seconds}>
+              {autoLockLabels[seconds]}
+            </option>
+          ))}
+        </select>
       </div>
+
+      <label className="settings-toggle">
+        <input
+          type="checkbox"
+          checked={vault.lockOnAppSwitch}
+          onChange={(event) =>
+            vault.updateLockOnAppSwitch(
+              event.target.checked,
+            )
+          }
+        />
+        <span>
+          <strong>Khóa khi chuyển ứng dụng</strong>
+          <span className="form-help">
+            Khóa ngay khi rời Safari hoặc PWA. reload trang luôn yêu cầu mở khóa lại.
+          </span>
+        </span>
+      </label>
 
       <div className="settings-row">
         <div>
@@ -139,6 +228,74 @@ export function SecuritySettings({
           Khóa ngay
         </button>
       </div>
+
+      <details className="security-section">
+        <summary>
+          <Fingerprint size={19} aria-hidden="true" />
+          Mở khóa nhanh
+        </summary>
+
+        <div className="security-body">
+          <p className="form-help">
+            Face ID, Touch ID hoặc Passkey qua WebAuthn PRF. Passkey có thể được đồng bộ qua iCloud,
+            nên không coi đây là thiết bị vật lý cố định. Tính năng tùy thuộc trình duyệt hỗ trợ PRF.
+          </p>
+
+          {vault.quickUnlockReady ? (
+            <>
+              <p className="form-help">
+                Đã đăng ký thông tin mở khóa nhanh. Mã giải mã được bảo vệ bằng khóa PRF.
+              </p>
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={quickBusy}
+                onClick={() => {
+                  void disableQuickUnlock();
+                }}
+              >
+                <Fingerprint size={17} aria-hidden="true" />
+                Hủy đăng ký
+              </button>
+            </>
+          ) : (
+            <form
+              className="vault-form"
+              autoComplete="off"
+              onSubmit={enableQuickUnlock}
+            >
+              <label htmlFor="quick-unlock-password">
+                Master Password hiện tại
+              </label>
+              <input
+                id="quick-unlock-password"
+                type="password"
+                value={quickPassword}
+                maxLength={1024}
+                autoComplete="off"
+                spellCheck={false}
+                required
+                disabled={quickBusy || vault.busy}
+                onChange={(event) =>
+                  setQuickPassword(event.target.value)
+                }
+              />
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={
+                  quickBusy ||
+                  vault.busy ||
+                  !quickPassword
+                }
+              >
+                <Fingerprint size={17} aria-hidden="true" />
+                Bật mở khóa nhanh
+              </button>
+            </form>
+          )}
+        </div>
+      </details>
 
       <details className="security-section">
         <summary>
@@ -225,7 +382,7 @@ export function SecuritySettings({
         </div>
       </details>
 
-      {vault.busy && (
+      {(vault.busy || quickBusy) && (
         <div className="import-status" role="status">
           <LoaderCircle
             size={17}

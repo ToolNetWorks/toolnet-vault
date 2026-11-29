@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useCallback,
+  useSyncExternalStore,
 } from "react";
 
 import {
@@ -31,6 +32,29 @@ import { mergeBackupData } from "@/core/backup/merge";
 import { rekeyVault } from "@/core/crypto/rekey";
 import { deleteOfflineSnapshot } from "@/core/storage/offline-snapshot";
 
+import {
+  getAutoLockServerSnapshot,
+  getAutoLockSnapshot,
+  getAppSwitchServerSnapshot,
+  getAppSwitchSnapshot,
+  setAutoLockSeconds as persistAutoLockSeconds,
+  setLockOnAppSwitch as persistLockOnAppSwitch,
+  subscribeAppSwitch,
+  subscribeAutoLock,
+  type AutoLockSeconds,
+} from "@/core/settings/session-preferences";
+
+import {
+  deleteQuickUnlock,
+  readQuickUnlock,
+  registerQuickUnlock as createQuickUnlock,
+  unlockWithQuickUnlock,
+} from "@/core/webauthn/quick-unlock";
+
+import {
+  matchesVaultSalt,
+} from "@/core/webauthn/prf-crypto";
+
 type VaultMode =
   | "loading"
   | "preview"
@@ -46,7 +70,6 @@ interface ActiveVault {
 
 export function useVault(
   preview: boolean,
-  autoLockSeconds = 300,
 ) {
   const storage = getVaultStorage(preview);
 
@@ -58,19 +81,34 @@ export function useVault(
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [quickUnlockReady, setQuickUnlockReady] =
+    useState(false);
+
+  const lockSeconds = useSyncExternalStore(
+    subscribeAutoLock,
+    getAutoLockSnapshot,
+    getAutoLockServerSnapshot,
+  );
+
+  const lockOnAppSwitch = useSyncExternalStore(
+    subscribeAppSwitch,
+    getAppSwitchSnapshot,
+    getAppSwitchServerSnapshot,
+  );
+
+  const timeout =
+    lockSeconds === 0
+      ? Number.MAX_SAFE_INTEGER
+      : lockSeconds * 1000;
+
+  const lockOnHide =
+    lockOnAppSwitch || lockSeconds === 0;
 
   const active = useRef<ActiveVault | null>(null);
   const running = useRef(false);
   const exists = useRef(false);
   const generation = useRef(0);
   const lastActivity = useRef(0);
-
-  const timeout =
-    Number.isInteger(autoLockSeconds) &&
-    autoLockSeconds >= 30 &&
-    autoLockSeconds <= 3600
-      ? autoLockSeconds * 1000
-      : 300000;
 
   const lock = useCallback(() => {
     generation.current += 1;
@@ -86,6 +124,15 @@ export function useVault(
     setMode(
       exists.current ? "locked" : "setup",
     );
+  }, []);
+
+  const forgetQuickUnlock = useCallback(async () => {
+    try {
+      await deleteQuickUnlock();
+    } catch {
+      return;
+    }
+    setQuickUnlockReady(false);
   }, []);
 
   useEffect(() => {
@@ -125,6 +172,26 @@ export function useVault(
         exists.current = Boolean(stored);
 
         setMode(stored ? "locked" : "setup");
+
+        try {
+          const quick = await readQuickUnlock();
+
+          if (
+            quick &&
+            (!stored ||
+              !matchesVaultSalt(
+                quick,
+                stored.envelope,
+              ))
+          ) {
+            await forgetQuickUnlock();
+            return;
+          }
+
+          setQuickUnlockReady(Boolean(quick));
+        } catch {
+          setQuickUnlockReady(false);
+        }
       } catch {
         if (cancelled) return;
 
@@ -142,7 +209,29 @@ export function useVault(
       active.current = null;
       running.current = false;
     };
-  }, [preview, storage]);
+  }, [preview, storage, forgetQuickUnlock]);
+
+  function activate(
+    session: UnlockedVault,
+    revision: number,
+    operation: number,
+  ): void {
+    if (operation !== generation.current) return;
+
+    validateVaultData(session.data);
+
+    exists.current = true;
+
+    active.current = {
+      session,
+      revision,
+    };
+
+    lastActivity.current = Date.now();
+
+    setData(session.data);
+    setMode("open");
+  }
 
   const authenticate = async (
     password: string,
@@ -208,23 +297,7 @@ export function useVault(
         session = created.session;
       }
 
-      if (operation !== generation.current) {
-        return;
-      }
-
-      validateVaultData(session.data);
-
-      exists.current = true;
-
-      active.current = {
-        session,
-        revision,
-      };
-
-      lastActivity.current = Date.now();
-
-      setData(session.data);
-      setMode("open");
+      activate(session, revision, operation);
     } catch (cause) {
       if (operation !== generation.current) {
         return;
@@ -242,6 +315,126 @@ export function useVault(
       }
     }
   };
+
+  const registerQuickUnlock = async (
+    password: string,
+  ): Promise<boolean> => {
+    return securityOperation(async (current, check) => {
+      const stored = await storage.read();
+      check();
+
+      if (!stored || stored.revision !== current.revision) {
+        throw new Error(
+          "Vault đã thay đổi. Hãy mở khóa lại.",
+        );
+      }
+
+      const verified = await unlockVault(
+        password,
+        stored.envelope,
+      );
+      check();
+      validateVaultData(verified.data);
+
+      await createQuickUnlock({
+        password,
+        kdfSalt: stored.envelope.kdf.salt,
+        rpId: window.location.hostname,
+      });
+      check();
+
+      setQuickUnlockReady(true);
+      return true;
+    });
+  };
+
+  const quickUnlock = async (): Promise<void> => {
+    if (
+      running.current ||
+      document.hidden ||
+      mode !== "locked"
+    ) {
+      return;
+    }
+
+    const operation = ++generation.current;
+
+    running.current = true;
+    setBusy(true);
+    setError("");
+
+    try {
+      const record = await readQuickUnlock();
+
+      if (!record) {
+        setQuickUnlockReady(false);
+        throw new Error(
+          "Chưa đăng ký mở khóa nhanh.",
+        );
+      }
+
+      const stored = await storage.read();
+
+      if (operation !== generation.current) {
+        return;
+      }
+
+      if (!stored) {
+        await forgetQuickUnlock();
+        throw new Error(
+          "Không tìm thấy dữ liệu Vault.",
+        );
+      }
+
+      if (!matchesVaultSalt(record, stored.envelope)) {
+        await forgetQuickUnlock();
+        throw new Error(
+          "Thông tin mở khóa nhanh đã hết hạn. Hãy đăng ký lại.",
+        );
+      }
+
+      const session = await unlockWithQuickUnlock(
+        record,
+        stored.envelope,
+        window.location.hostname,
+      );
+
+      activate(session, stored.revision, operation);
+    } catch (cause) {
+      if (operation !== generation.current) {
+        return;
+      }
+
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Không thể mở khóa nhanh.",
+      );
+    } finally {
+      if (operation === generation.current) {
+        running.current = false;
+        setBusy(false);
+      }
+    }
+  };
+
+  const revokeQuickUnlock = async (): Promise<void> => {
+    await forgetQuickUnlock();
+  };
+
+  const updateAutoLockSeconds = useCallback(
+    (value: AutoLockSeconds) => {
+      persistAutoLockSeconds(value);
+    },
+    [],
+  );
+
+  const updateLockOnAppSwitch = useCallback(
+    (value: boolean) => {
+      persistLockOnAppSwitch(value);
+    },
+    [],
+  );
 
   const canUse = useCallback((): boolean => {
     if (!active.current) return false;
@@ -426,7 +619,8 @@ export function useVault(
       markWrite();
       await storage.save(rotated.envelope, current.revision);
       check();
-      // Clear the decrypted session and all security forms after a successful write.
+      await forgetQuickUnlock();
+      check();
       lock();
       setError("Đã đổi Master Password. Hãy mở khóa lại bằng mật khẩu mới.");
       return true;
@@ -484,6 +678,7 @@ export function useVault(
 
   useEffect(() => {
     const onPageHide = () => {
+      if (!lockOnHide) return;
       if (active.current || running.current) {
         lock();
       }
@@ -506,7 +701,7 @@ export function useVault(
       );
       document.removeEventListener("visibilitychange", onVisibilityHide);
     };
-  }, [lock]);
+  }, [lock, lockOnHide]);
 
   return {
     mode,
@@ -514,6 +709,14 @@ export function useVault(
     busy,
     error,
     authenticate,
+    quickUnlock,
+    registerQuickUnlock,
+    revokeQuickUnlock,
+    quickUnlockReady,
+    autoLockSeconds: lockSeconds,
+    lockOnAppSwitch,
+    updateAutoLockSeconds,
+    updateLockOnAppSwitch,
     commit,
     exportBackup,
     restoreBackup,

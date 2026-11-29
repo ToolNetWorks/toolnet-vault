@@ -8,6 +8,7 @@ import {
 import {
   Vault,
   LockKeyhole,
+  Fingerprint,
   Eye,
   EyeOff,
   LoaderCircle,
@@ -17,19 +18,26 @@ interface Props {
   setup: boolean;
   busy: boolean;
   error: string;
+  quickUnlockReady: boolean;
   onUnlock: (password: string) => Promise<void>;
+  onQuickUnlock: () => Promise<void>;
 }
 
 export function UnlockScreen({
   setup,
   busy,
   error,
+  quickUnlockReady,
   onUnlock,
+  onQuickUnlock,
 }: Props) {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [visible, setVisible] = useState(false);
   const [localError, setLocalError] = useState("");
+  const [usePassword, setUsePassword] = useState(
+    !quickUnlockReady,
+  );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,6 +73,9 @@ export function UnlockScreen({
     await pending;
   }
 
+  const quickFirst =
+    !setup && quickUnlockReady && !usePassword;
+
   return (
     <div className="unlock-screen">
       <div className="unlock-panel">
@@ -81,98 +92,146 @@ export function UnlockScreen({
         <p className="muted">
           {setup
             ? "Tạo Master Password để bảo vệ kho dữ liệu cá nhân."
-            : "Nhập Master Password để tiếp tục."}
+            : quickFirst
+              ? "Mở khóa nhanh bằng Face ID, Touch ID hoặc Passkey đã đăng ký."
+              : "Nhập Master Password để tiếp tục."}
         </p>
 
-        <form
-          className="vault-form"
-          autoComplete="off"
-          onSubmit={submit}
-        >
-          <label htmlFor="master-password">
-            Master Password
-          </label>
-
-          <div className="password-field">
-            <input
-              id="master-password"
-              type={visible ? "text" : "password"}
-              value={password}
-              maxLength={1024}
-              autoComplete="off"
-              spellCheck={false}
-              autoCapitalize="none"
-              required
+        {quickFirst && (
+          <div className="quick-unlock-actions">
+            <button
+              type="button"
+              className="primary-button full-width"
               disabled={busy}
-              onChange={(event) =>
-                setPassword(event.target.value)
-              }
-            />
+              onClick={() => {
+                void onQuickUnlock();
+              }}
+            >
+              {busy
+                ? <LoaderCircle size={18} className="spin" />
+                : <Fingerprint size={18} />}
+              {busy
+                ? "Đang mở khóa..."
+                : "Mở khóa nhanh"}
+            </button>
 
             <button
               type="button"
-              className="icon-button"
-              aria-label={
-                visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"
-              }
-              onClick={() => setVisible(!visible)}
+              className="secondary-button full-width"
+              disabled={busy}
+              onClick={() => setUsePassword(true)}
             >
-              {visible
-                ? <EyeOff size={18} />
-                : <Eye size={18} />}
+              Dùng Master Password
             </button>
           </div>
+        )}
 
-          {setup && (
-            <>
-              <label htmlFor="confirm-password">
-                Xác nhận Master Password
-              </label>
+        {(!quickFirst) && (
+          <form
+            className="vault-form"
+            autoComplete="off"
+            onSubmit={submit}
+          >
+            <label htmlFor="master-password">
+              Master Password
+            </label>
 
+            <div className="password-field">
               <input
-                id="confirm-password"
-                type="password"
-                value={confirmation}
+                id="master-password"
+                type={visible ? "text" : "password"}
+                value={password}
                 maxLength={1024}
                 autoComplete="off"
                 spellCheck={false}
+                autoCapitalize="none"
                 required
                 disabled={busy}
                 onChange={(event) =>
-                  setConfirmation(event.target.value)
+                  setPassword(event.target.value)
                 }
               />
 
-              <p className="form-help">
-                Hãy sử dụng mật khẩu dài, duy nhất.
-                Không thể khôi phục dữ liệu nếu
-                bạn quên Master Password.
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={
+                  visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+                }
+                onClick={() => setVisible(!visible)}
+              >
+                {visible
+                  ? <EyeOff size={18} />
+                  : <Eye size={18} />}
+              </button>
+            </div>
+
+            {setup && (
+              <>
+                <label htmlFor="confirm-password">
+                  Xác nhận Master Password
+                </label>
+
+                <input
+                  id="confirm-password"
+                  type="password"
+                  value={confirmation}
+                  maxLength={1024}
+                  autoComplete="off"
+                  spellCheck={false}
+                  required
+                  disabled={busy}
+                  onChange={(event) =>
+                    setConfirmation(event.target.value)
+                  }
+                />
+
+                <p className="form-help">
+                  Hãy sử dụng mật khẩu dài, duy nhất.
+                  Không thể khôi phục dữ liệu nếu
+                  bạn quên Master Password.
+                </p>
+              </>
+            )}
+
+            {(localError || error) && (
+              <p className="form-error" role="alert">
+                {localError || error}
               </p>
-            </>
-          )}
+            )}
 
-          {(localError || error) && (
-            <p className="form-error" role="alert">
-              {localError || error}
-            </p>
-          )}
+            <button
+              type="submit"
+              className="primary-button full-width"
+              disabled={busy || !password}
+            >
+              {busy
+                ? <LoaderCircle size={18} className="spin" />
+                : <LockKeyhole size={17} />}
 
+              {busy
+                ? "Đang xử lý..."
+                : setup
+                  ? "Tạo Vault"
+                  : "Mở khóa"}
+            </button>
+          </form>
+        )}
+
+        {quickUnlockReady && usePassword && !setup && (
           <button
-            type="submit"
-            className="primary-button full-width"
-            disabled={busy || !password}
+            type="button"
+            className="secondary-button full-width"
+            disabled={busy}
+            onClick={() => {
+              setLocalError("");
+              setUsePassword(false);
+            }}
           >
-            {busy
-              ? <LoaderCircle size={18} className="spin" />
-              : <LockKeyhole size={17} />}
-
-            {busy
-              ? "Đang xử lý..."
-              : setup
-                ? "Tạo Vault"
-                : "Mở khóa"}
+            <Fingerprint size={17} />
+            Quay lại mở khóa nhanh
           </button>
-        </form>
+        )}
 
         <div className="unlock-footer">
           <LockKeyhole size={13} />

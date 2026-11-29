@@ -27,7 +27,6 @@ interface NavigationItem {
 interface AppShellProps {
   email?: string;
   preview: boolean;
-  autoLockSeconds: number;
   accessTeamDomain: string;
   version: string;
 }
@@ -60,7 +59,6 @@ const navigation: NavigationItem[] = [
 export function AppShell({
   email,
   preview,
-  autoLockSeconds,
   accessTeamDomain,
   version,
 }: AppShellProps) {
@@ -153,7 +151,6 @@ export function AppShell({
 
         <VaultWorkspace
           preview={preview}
-          autoLockSeconds={autoLockSeconds}
           activeTab={activeTab}
           email={email}
           accessTeamDomain={accessTeamDomain}

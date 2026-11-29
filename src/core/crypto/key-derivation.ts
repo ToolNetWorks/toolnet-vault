@@ -25,12 +25,10 @@ export function validateNewPassword(
   }
 }
 
-export async function deriveVaultKey(
+export async function deriveVaultKeyMaterial(
   password: string,
   salt: Uint8Array,
-): Promise<CryptoKey> {
-  const crypto = requireSecureCrypto();
-
+): Promise<Uint8Array<ArrayBuffer>> {
   if (!password || salt.length !== 16) {
     throw new Error("Invalid key parameters");
   }
@@ -42,11 +40,8 @@ export async function deriveVaultKey(
     throw new Error("Invalid password length");
   }
 
-  let derived: Uint8Array | undefined;
-  let rawKey: Uint8Array<ArrayBuffer> | undefined;
-
   try {
-    derived = await argon2idAsync(
+    const derived = await argon2idAsync(
       passwordBytes,
       salt,
       {
@@ -55,8 +50,27 @@ export async function deriveVaultKey(
       },
     );
 
-    rawKey = new Uint8Array(derived);
+    const rawKey = new Uint8Array(derived);
+    derived.fill(0);
 
+    return rawKey;
+  } finally {
+    passwordBytes.fill(0);
+  }
+}
+
+export async function deriveVaultKey(
+  password: string,
+  salt: Uint8Array,
+): Promise<CryptoKey> {
+  const crypto = requireSecureCrypto();
+
+  const rawKey = await deriveVaultKeyMaterial(
+    password,
+    salt,
+  );
+
+  try {
     return await crypto.subtle.importKey(
       "raw",
       rawKey,
@@ -65,8 +79,6 @@ export async function deriveVaultKey(
       ["encrypt", "decrypt"],
     );
   } finally {
-    passwordBytes.fill(0);
-    derived?.fill(0);
-    rawKey?.fill(0);
+    rawKey.fill(0);
   }
 }

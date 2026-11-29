@@ -21,7 +21,6 @@ import { SecuritySettings } from "./security-settings";
 
 interface Props {
   vault: ReturnType<typeof useVault>;
-  autoLockSeconds: number;
   email?: string;
   accessTeamDomain: string;
   preview: boolean;
@@ -30,7 +29,6 @@ interface Props {
 
 export function SettingsWorkspace({
   vault,
-  autoLockSeconds,
   email,
   accessTeamDomain,
   preview,
@@ -54,10 +52,7 @@ export function SettingsWorkspace({
           Bảo mật
         </h2>
 
-        <SecuritySettings
-          vault={vault}
-          autoLockSeconds={autoLockSeconds}
-        />
+        <SecuritySettings vault={vault} />
       </section>
 
       <section

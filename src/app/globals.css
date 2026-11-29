@@ -1380,3 +1380,39 @@ input:focus-visible {
     text-align: left;
   }
 }
+
+.settings-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.settings-toggle input {
+  margin: 3px 0 0;
+  accent-color: var(--accent);
+}
+
+.settings-toggle strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.settings-toggle .form-help {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+.quick-unlock-actions {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.settings-row .filter-select {
+  min-width: 190px;
+}

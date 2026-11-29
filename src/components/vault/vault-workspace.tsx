@@ -50,7 +50,6 @@ type VaultController = ReturnType<typeof useVault>;
 
 interface WorkspaceProps {
   preview: boolean;
-  autoLockSeconds: number;
   activeTab: VaultTab;
   email?: string;
   accessTeamDomain: string;
@@ -397,16 +396,12 @@ function AccountList({
 
 export function VaultWorkspace({
   preview,
-  autoLockSeconds,
   activeTab,
   email,
   accessTeamDomain,
   version,
 }: WorkspaceProps) {
-  const vault = useVault(
-    preview,
-    autoLockSeconds,
-  );
+  const vault = useVault(preview);
 
   if (vault.mode === "preview") {
     return (
@@ -470,7 +465,9 @@ export function VaultWorkspace({
           setup={vault.mode === "setup"}
           busy={vault.busy}
           error={vault.error}
+          quickUnlockReady={vault.quickUnlockReady}
           onUnlock={vault.authenticate}
+          onQuickUnlock={vault.quickUnlock}
         />
       </section>
     );
@@ -492,7 +489,6 @@ export function VaultWorkspace({
       ) : (
         <SettingsWorkspace
           vault={vault}
-          autoLockSeconds={autoLockSeconds}
           email={email}
           accessTeamDomain={accessTeamDomain}
           preview={preview}
