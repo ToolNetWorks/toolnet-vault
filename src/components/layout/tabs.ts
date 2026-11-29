@@ -1,1 +1,4 @@
-export type VaultTab = "authenticator" | "settings";
+export type VaultTab =
+  | "authenticator"
+  | "storage"
+  | "settings";

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { SettingsWorkspace } from "@/components/settings/settings-workspace";
+import { StorageWorkspace } from "@/components/storage/storage-workspace";
 
 import type { VaultTab } from "@/components/layout/tabs";
 
@@ -23,8 +24,12 @@ import {
 } from "@/core/vault/data";
 
 import type {
-  VaultData,
+  VaultDataV2,
 } from "@/core/vault/data";
+
+import {
+  getTotpItems,
+} from "@/core/vault/selectors/selectors";
 
 import type {
   AuthenticatorAccount,
@@ -57,7 +62,7 @@ interface WorkspaceProps {
 }
 
 interface AccountListProps {
-  data: VaultData;
+  data: VaultDataV2;
   vault: VaultController;
 }
 
@@ -140,9 +145,11 @@ function AccountList({
     AuthenticatorAccount | "new" | null
   >(null);
 
+  const accounts = getTotpItems(data);
+
   const categories = Array.from(
     new Set(
-      data.items
+      accounts
         .map((item) => item.category)
         .filter(Boolean),
     ),
@@ -150,7 +157,7 @@ function AccountList({
 
   const keyword = query.trim().toLowerCase();
 
-  const filtered = data.items
+  const filtered = accounts
     .filter((item) => {
       if (
         filter === "favorite" &&
@@ -295,7 +302,7 @@ function AccountList({
 
       {importOpen && (
         <ImportPanel
-          existing={data.items}
+          existing={accounts}
           busy={vault.busy}
           onClose={() => setImportOpen(false)}
           onSave={saveImported}
@@ -357,7 +364,7 @@ function AccountList({
 
       <div className="section-heading">
         <span>Tài khoản xác thực</span>
-        <span>{filtered.length}/{data.items.length}</span>
+        <span>{filtered.length}/{accounts.length}</span>
       </div>
 
       {filtered.length === 0 && (
@@ -406,7 +413,14 @@ export function VaultWorkspace({
   if (vault.mode === "preview") {
     return (
       <section className="content">
-        <PreviewWorkspace />
+        {activeTab === "storage" ? (
+          <StorageWorkspace
+            data={{ version: 2, items: [] }}
+            preview
+          />
+        ) : (
+          <PreviewWorkspace />
+        )}
       </section>
     );
   }
@@ -481,12 +495,18 @@ export function VaultWorkspace({
         </p>
       )}
 
-      {activeTab === "authenticator" ? (
+      {activeTab === "authenticator" && (
         <AccountList
           data={vault.data}
           vault={vault}
         />
-      ) : (
+      )}
+
+      {activeTab === "storage" && (
+        <StorageWorkspace data={vault.data} />
+      )}
+
+      {activeTab === "settings" && (
         <SettingsWorkspace
           vault={vault}
           email={email}

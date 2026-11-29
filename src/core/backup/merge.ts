@@ -1,5 +1,20 @@
-import { validateVaultData, MAX_ITEMS, type VaultData } from "../vault/data";
-import type { AuthenticatorAccount } from "../../modules/authenticator/types";
+import {
+  validateVaultData,
+} from "../vault/validation/validate";
+
+import {
+  normalizeVaultData,
+  resolveStoredData,
+} from "../vault/migrations/migrate";
+
+import {
+  MAX_ITEMS,
+} from "../vault/schema/limits";
+
+import type {
+  VaultData,
+  VaultItem,
+} from "../vault/schema/types";
 
 export interface MergeResult {
   data: VaultData;
@@ -8,56 +23,191 @@ export interface MergeResult {
   conflicts: number;
 }
 
-function identity(item: AuthenticatorAccount): string {
+function lower(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function totpIdentity(
+  item: Extract<VaultItem, { type: "totp" }>,
+): string {
   return JSON.stringify([
-    item.issuer.trim().toLowerCase(),
-    item.account.trim().toLowerCase(),
+    lower(item.issuer),
+    lower(item.account),
   ]);
 }
 
-function credentials(item: AuthenticatorAccount): string {
+function totpCredentials(
+  item: Extract<VaultItem, { type: "totp" }>,
+): string {
   return JSON.stringify([
-    item.secret.toUpperCase().replace(/\s+/g, "").replace(/=+$/, ""),
+    item.secret
+      .toUpperCase()
+      .replace(/\s+/g, "")
+      .replace(/=+$/, ""),
     item.algorithm,
     item.digits,
     item.period,
   ]);
 }
 
-export function mergeBackupData(current: VaultData, incoming: VaultData): MergeResult {
+function identity(item: VaultItem): string {
+  switch (item.type) {
+    case "totp":
+      return `totp:${totpIdentity(item)}`;
+    case "password":
+      return JSON.stringify([
+        item.type,
+        lower(item.serviceName),
+        lower(item.username),
+        lower(item.email),
+      ]);
+    case "api_key":
+      return JSON.stringify([
+        item.type,
+        lower(item.provider),
+        lower(item.keyName),
+      ]);
+    case "ssh":
+      return JSON.stringify([
+        item.type,
+        lower(item.serverName),
+        lower(item.host),
+        lower(item.username),
+      ]);
+    case "environment":
+      return JSON.stringify([
+        item.type,
+        lower(item.projectName),
+        lower(item.filename),
+        item.environment,
+      ]);
+    case "secure_note":
+      return JSON.stringify([
+        item.type,
+        lower(item.title),
+        lower(item.category),
+      ]);
+    case "recovery_codes":
+      return JSON.stringify([
+        item.type,
+        lower(item.service),
+        lower(item.account),
+      ]);
+    case "custom":
+      return JSON.stringify([
+        item.type,
+        lower(item.title),
+      ]);
+  }
+}
+
+function fingerprint(item: VaultItem): string {
+  switch (item.type) {
+    case "totp":
+      return totpCredentials(item);
+    case "password":
+      return JSON.stringify([
+        item.password,
+        item.websiteUrl,
+        item.totpId ?? "",
+      ]);
+    case "api_key":
+      return JSON.stringify([
+        item.apiKey,
+        item.accessToken,
+        item.endpoint,
+        item.environment,
+      ]);
+    case "ssh":
+      return JSON.stringify([
+        item.privateKey,
+        item.publicKey,
+        item.passphrase,
+        item.password,
+        item.port,
+      ]);
+    case "environment":
+      return JSON.stringify([
+        item.variables,
+        item.rawContent,
+      ]);
+    case "secure_note":
+      return JSON.stringify([item.content]);
+    case "recovery_codes":
+      return JSON.stringify([item.codes]);
+    case "custom":
+      return JSON.stringify([item.fields]);
+  }
+}
+
+export function mergeBackupData(
+  current: VaultData,
+  incoming: VaultData,
+): MergeResult {
   validateVaultData(current);
   validateVaultData(incoming);
-  if (!current.items.length) {
+
+  const base = normalizeVaultData(current);
+  const source = normalizeVaultData(incoming);
+
+  if (!base.items.length) {
+    const data = resolveStoredData(
+      source,
+      current.version,
+    );
+    validateVaultData(data);
     return {
-      data: { version: 1, items: [...incoming.items] },
-      added: incoming.items.length,
+      data,
+      added: source.items.length,
       duplicates: 0,
       conflicts: 0,
     };
   }
-  const items = [...current.items];
+
+  const items = [...base.items];
   let added = 0;
   let duplicates = 0;
   let conflicts = 0;
-  for (const item of incoming.items) {
-    const matches = items.filter((existing) =>
-      existing.id === item.id || identity(existing) === identity(item),
+
+  for (const item of source.items) {
+    const matches = items.filter(
+      (existing) =>
+        existing.id === item.id ||
+        identity(existing) === identity(item),
     );
+
     if (matches.length) {
-      if (matches.every((existing) => credentials(existing) === credentials(item))) {
+      if (
+        matches.every(
+          (existing) =>
+            existing.type === item.type &&
+            fingerprint(existing) ===
+              fingerprint(item),
+        )
+      ) {
         duplicates += 1;
       } else {
         conflicts += 1;
       }
       continue;
     }
+
     if (items.length >= MAX_ITEMS) {
-      throw new Error("Vượt quá giới hạn tài khoản. Backup chưa được lưu.");
+      throw new Error(
+        "Vượt quá giới hạn mục Vault. Backup chưa được lưu.",
+      );
     }
+
     items.push(item);
     added += 1;
   }
-  const data: VaultData = { version: 1, items };
+
+  const data = resolveStoredData(
+    { version: 2, items },
+    current.version,
+  );
+
   validateVaultData(data);
+
   return { data, added, duplicates, conflicts };
 }

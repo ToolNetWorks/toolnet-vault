@@ -47,6 +47,7 @@ const navigation: NavigationItem[] = [
     id: "storage",
     label: "Kho lưu trữ",
     icon: FolderClosed,
+    tab: "storage",
   },
   {
     id: "settings",

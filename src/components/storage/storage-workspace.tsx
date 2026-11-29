@@ -1,0 +1,167 @@
+"use client";
+
+import {
+  Box,
+  Braces,
+  Code2,
+  FileText,
+  KeyRound,
+  LifeBuoy,
+  Server,
+  StickyNote,
+  type LucideIcon,
+} from "lucide-react";
+
+import {
+  countByType,
+} from "@/core/vault/selectors/selectors";
+
+import type {
+  VaultDataV2,
+  VaultItemType,
+} from "@/core/vault/data";
+
+interface StorageGroupDefinition {
+  type: VaultItemType;
+  label: string;
+  description: string;
+  phase: string;
+  icon: LucideIcon;
+}
+
+const GROUPS: readonly StorageGroupDefinition[] = [
+  {
+    type: "password",
+    label: "Mật khẩu",
+    description:
+      "Tài khoản, mật khẩu và liên kết TOTP.",
+    phase: "10.2",
+    icon: KeyRound,
+  },
+  {
+    type: "api_key",
+    label: "API Keys & Tokens",
+    description:
+      "Khóa API, access token và môi trường sử dụng.",
+    phase: "10.3",
+    icon: Code2,
+  },
+  {
+    type: "ssh",
+    label: "VPS & SSH",
+    description:
+      "Máy chủ, thông tin đăng nhập và khóa SSH.",
+    phase: "10.4",
+    icon: Server,
+  },
+  {
+    type: "environment",
+    label: "Environment Variables",
+    description:
+      "Biến môi trường và nội dung file .env.",
+    phase: "10.5",
+    icon: Braces,
+  },
+  {
+    type: "secure_note",
+    label: "Ghi chú bảo mật",
+    description:
+      "Ghi chú, nội dung và nhãn phân loại.",
+    phase: "10.6",
+    icon: StickyNote,
+  },
+  {
+    type: "recovery_codes",
+    label: "Recovery Codes",
+    description:
+      "Mã khôi phục và trạng thái đã sử dụng.",
+    phase: "10.6",
+    icon: LifeBuoy,
+  },
+  {
+    type: "custom",
+    label: "Kho tùy chỉnh",
+    description:
+      "Trường dữ liệu tùy chỉnh với từng kiểu giá trị.",
+    phase: "10.7",
+    icon: Box,
+  },
+];
+
+interface Props {
+  data: VaultDataV2;
+  preview?: boolean;
+}
+
+export function StorageWorkspace({
+  data,
+  preview = false,
+}: Props) {
+  const counts = countByType(data);
+
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>Kho lưu trữ</h1>
+          <p>
+            Các nhóm dữ liệu bảo mật trong Vault của bạn.
+          </p>
+        </div>
+      </div>
+
+      <p className="storage-notice">
+        {preview
+          ? "Nền tảng đa loại dữ liệu đang được xây dựng. Chưa có dữ liệu trong bản xem trước."
+          : "Nền tảng schema V2 đã sẵn sàng. Chưa có biểu mẫu tạo hoặc chỉnh sửa cho các nhóm bên dưới."}
+      </p>
+
+      <div className="storage-grid">
+        {GROUPS.map((group) => (
+          <section
+            className="storage-group"
+            aria-labelledby={`storage-${group.type}`}
+            key={group.type}
+          >
+            <div className="storage-group-heading">
+              <group.icon
+                size={18}
+                strokeWidth={1.7}
+                aria-hidden="true"
+              />
+
+              <h2 id={`storage-${group.type}`}>
+                {group.label}
+              </h2>
+
+              <span className="storage-count">
+                {counts[group.type]}
+              </span>
+            </div>
+
+            <p className="storage-description">
+              {group.description}
+            </p>
+
+            <p className="storage-status">
+              Chưa triển khai · Giai đoạn {group.phase}
+            </p>
+          </section>
+        ))}
+      </div>
+
+      <p className="storage-footer">
+        Authenticator tiếp tục nằm ở tab riêng. Dữ liệu
+        mới được lưu trong cùng một envelope mã hóa và
+        không hiển thị secret trên danh sách.
+      </p>
+
+      <div className="storage-extra">
+        <FileText size={15} aria-hidden="true" />
+        Schema V2 chỉ đọc trong Giai đoạn 10.1; thao tác
+        ghi được bật ở giai đoạn triển khai module tương
+        ứng.
+      </div>
+    </>
+  );
+}

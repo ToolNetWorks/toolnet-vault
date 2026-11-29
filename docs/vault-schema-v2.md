@@ -1,0 +1,83 @@
+# Vault Schema V2
+
+VaultData V2 chuyển Vault từ một danh sách duy nhất
+(`AuthenticatorAccount[]`) sang một tập hợp các mục được phân loại. Mọi nội
+dung và metadata vẫn nằm bên trong envelope AES-256-GCM hiện tại; server chỉ
+thấy ciphertext.
+
+## Phiên bản hóa
+
+Có hai phiên bản độc lập:
+
+- **Envelope version 1**: định dạng mã hóa, KDF Argon2id, AAD
+  `toolnet-vault:v1`. Không đổi trong Giai đoạn 10.1. Quick Unlock, salt,
+  Master Password và khóa AES không thay đổi.
+- **Schema version** (`version` trong dữ liệu đã giải mã): `1` (chỉ TOTP) hoặc
+  `2` (đa loại). Migration chỉ đổi số này và cấu trúc mục bên trong.
+
+`VaultData` là discriminated union giữa `VaultDataV1` và `VaultDataV2`.
+Trong bộ nhớ ứng dụng luôn chuẩn hóa về `VaultDataV2` ngay sau khi mở khóa,
+bất kể phiên bản lưu trên server.
+
+## Cấu trúc chung
+
+Mọi mục đều có `id`, `type`, `favorite`, `createdAt`, `updatedAt`. Các mục mới
+có thêm `title`, `category`, `project`, `tags: string[]`. Mục `totp` giữ nguyên
+cấu trúc V1 gồm `issuer`, `account`, `secret`, `algorithm`, `digits`, `period`,
+`category`, `favorite` và timestamps; `title`, `project`, `tags` là tùy chọn
+để không ép tài khoản Authenticator hiện có thay đổi.
+
+## Các loại mục
+
+| `type` | Trường chính |
+| --- | --- |
+| `totp` | `issuer`, `account`, `secret`, `algorithm`, `digits`, `period` |
+| `password` | `serviceName`, `websiteUrl`, `username`, `email`, `password`, `notes`, `totpId?` |
+| `api_key` | `provider`, `keyName`, `apiKey`, `accessToken`, `endpoint`, `environment`, `expirationDate`, `notes` |
+| `ssh` | `serverName`, `host`, `port`, `username`, `password`, `privateKey`, `publicKey`, `passphrase`, `provider`, `region`, `notes` |
+| `environment` | `projectName`, `environment`, `filename`, `variables[]`, `rawContent`, `notes` |
+| `secure_note` | `content` |
+| `recovery_codes` | `service`, `account`, `codes[]` (`code`, `used`), `notes` |
+| `custom` | `fields[]` (`key`, `type`, `value`, `revealed`), `notes` |
+
+`environment` và `api_key` dùng `environment: "development" | "staging" |
+"production"`. `custom.fields[].type` là `text`, `secret`, `URL`, `number`,
+`multiline` hoặc `date`. Không lưu file nhị phân hoặc attachment lớn; không
+thực thi hay tự nạp nội dung `.env` vào môi trường server.
+
+## Giới hạn
+
+| Giới hạn | Giá trị |
+| --- | --- |
+| Số mục | 1.000 |
+| Toàn Vault (UTF-8) | 2 MiB |
+| Mỗi mục (UTF-8) | 256 KiB |
+| Secret / khóa / giá trị trường | 4 KiB (biến env: 8 KiB) |
+| Ghi chú | 8 KiB |
+| Nội dung `.env` thô | 128 KiB |
+| Số thẻ / biến / mã khôi phục / trường tùy chỉnh | 20 / 200 / 100 / 50 |
+
+Ciphertext dạng base64 bị giới hạn 4 MiB bởi `encryption.ts`; body sync tối đa
+4 MiB + 4 KiB và file backup tối đa 4 MiB + 8 KiB. Giới hạn plaintext 2 MiB
+được chọn để base64 (tăng khoảng 33%) và JSON overhead vẫn nằm an toàn trong
+cả ba giới hạn. Validation từ chối giá trị vượt giới hạn; không cắt ngắn secret.
+
+## Tổ chức module
+
+- `src/core/vault/schema/`: kiểu, hằng số phiên bản và giới hạn.
+- `src/core/vault/validation/`: kiểm tra từng loại, ID trùng, kích thước UTF-8.
+- `src/core/vault/migrations/`: chuẩn hóa V1/V2, xuống cấp về V1, negotiate.
+- `src/core/vault/selectors/`: truy vấn không làm thay đổi dữ liệu.
+- `src/core/vault/operations/`: CRUD thuần túy, bất biến.
+- `src/core/vault/controller.ts`: một controller dùng chung cho toàn ứng dụng.
+
+Module giao diện từng loại nằm trong `src/modules/<loai>/`. Giai đoạn 10.1 chỉ
+tạo nền tảng; form CRUD của các loại mới được triển khai ở các giai đoạn sau.
+
+## Trạng thái ghi
+
+Mặc định Giai đoạn 10.1 vẫn ghi schema V1 để sản xuất không thay đổi hành vi.
+Controller chuẩn hóa sang V2 trong bộ nhớ, nhưng `resolveStoredData` ghi lại
+đúng phiên bản đang lưu. Nếu Vault đã lưu V2 thì tiếp tục ghi V2. Ghi V2 mới
+chỉ bật khi đặt `NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE=true` sau khi client được
+cập nhật và di chuyển được gọi rõ ràng bởi người dùng.

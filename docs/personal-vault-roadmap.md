@@ -1,0 +1,89 @@
+# Lộ trình Kho dữ liệu cá nhân
+
+Mục tiêu: mở rộng ToolNet Vault từ Authenticator sang hệ thống quản lý dữ liệu
+bảo mật cá nhân, với nguyên tắc ưu tiên bảo toàn dữ liệu và khả năng tương thích
+ngược.
+
+## Trạng thái hiện tại
+
+| Giai đoạn | Phạm vi | Trạng thái |
+| --- | --- | --- |
+| 10.1 | Multi-Type Vault Architecture | Đã triển khai nền tảng; chưa có form CRUD cho loại mới |
+| 10.2 | Password Manager | Chưa triển khai |
+| 10.3 | API Key Manager | Chưa triển khai |
+| 10.4 | VPS & SSH Manager | Chưa triển khai |
+| 10.5 | Environment Variables Manager | Chưa triển khai |
+| 10.6 | Secure Notes & Recovery Codes | Chưa triển khai |
+| 10.7 | Custom Items & Password Generator | Chưa triển khai |
+| 10.8 | Dashboard & Global Search | Chưa triển khai |
+| 10.9 | Import & Export | Chưa triển khai |
+| 10.10 | Security Audit & Production Testing | Chưa triển khai |
+
+## 10.1 — Multi-Type Vault Architecture
+
+Đã có: schema V2 với discriminated unions, validation và giới hạn UTF-8,
+migration V1/V2 trong bộ nhớ, downgrade fail-closed, controller thống nhất,
+backup/restore và offline đọc được V2, tab Kho lưu trữ với số lượng thực tế,
+tài liệu và bộ regression. Chưa có: tạo/sửa/xóa dữ liệu mới, bảng điều khiển,
+tìm kiếm toàn cục, import/export riêng cho từng loại.
+
+Tiêu chí hoàn thành: V1 và V2 đều giải mã được; TOTP không đổi sau migration;
+không ghi V2 tự động; client cũ fail-closed; production giữ nguyên bản hiện tại
+nếu chưa đủ điều kiện deploy.
+
+## 10.2 — Password Manager
+
+Form thêm/sửa mật khẩu, liên kết TOTP theo ID, hiển thị/che giá trị, sao chép
+an toàn.Không tự tải favicon từ URL bên ngoài.
+
+## 10.3 — API Key Manager
+
+Quản lý provider, key, access token, endpoint, môi trường và ngày hết hạn.
+Không gửi key tới API bên thứ ba.
+
+## 10.4 — VPS & SSH Manager
+
+Quản lý máy chủ, cổng, username, mật khẩu, khóa SSH và passphrase. Không thực
+thi lệnh từ nội dung Vault.
+
+## 10.5 — Environment Variables Manager
+
+Quản lý key/value và nội dung `.env` gốc. Không thực thi hay nạp vào môi trường
+server.
+
+## 10.6 — Secure Notes & Recovery Codes
+
+Ghi chú bảo mật và danh sách mã khôi phục với trạng thái đã dùng. Không render
+nội dung bằng `dangerouslySetInnerHTML`.
+
+## 10.7 — Custom Items & Password Generator
+
+Trường tùy chỉnh với các kiểu `text`, `secret`, `URL`, `number`, `multiline`,
+`date` và trình tạo mật khẩu chạy hoàn toàn trên client.
+
+## 10.8 — Dashboard & Global Search
+
+Tổng hợp số lượng, tìm kiếm và lọc theo category, project, tags bằng controller
+hiện có. Không hiển thị secret trong kết quả.
+
+## 10.9 — Import & Export
+
+Nhập/xuất có kiểm soát theo từng loại, giữ định dạng backup hiện tại và kiểm tra
+giới hạn kích thước trước khi ghi.
+
+## 10.10 — Security Audit & Production Testing
+
+Kiểm tra bảo mật độc lập, thử nghiệm production với dữ liệu giả, xác nhận
+điện thoại/iPad/desktop, đánh giá rollback trước khi bật ghi V2.
+
+## Nguyên tắc khi phát triển module mới
+
+1. Định nghĩa kiểu trong `src/core/vault/schema/types.ts`, thêm validator riêng
+   và đưa vào `validateVaultItem`.
+2. Dùng `createItem`/`updateItem` của controller; không tự gọi `storage.save`.
+3. Mọi ghi đi qua `commit` để mã hóa, kiểm tra revision và generation.
+4. Không log secret, không đưa dữ liệu giải mã vào analytics hay AI.
+5. Cập nhật backup merge, offline engine và regression test trước khi bật ghi
+   schema V2 cho module đó.
+6. Giữ giao diện monochrome, không gradient, không hiệu ứng phát sáng, hỗ trợ
+   Dark/Light/System và không yêu cầu mở khóa lại khi chuyển tab nội bộ.

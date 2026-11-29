@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useCallback,
+  useMemo,
   useSyncExternalStore,
 } from "react";
 
@@ -24,9 +25,25 @@ import {
 
 import {
   validateVaultData,
+  validateV2Data,
+  normalizeVaultData,
+  resolveStoredData,
+  schemaVersionOf,
+  canWriteSchemaV2,
 } from "./data";
 
-import type { VaultData } from "./data";
+import type {
+  VaultData,
+  VaultDataV2,
+} from "./data";
+
+import type {
+  SchemaVersion,
+} from "./schema/version";
+
+import {
+  createVaultController,
+} from "./controller";
 import { createBackup, validateBackup, type VaultBackup } from "@/core/backup/format";
 import { mergeBackupData } from "@/core/backup/merge";
 import { rekeyVault } from "@/core/crypto/rekey";
@@ -66,6 +83,7 @@ type VaultMode =
 interface ActiveVault {
   session: UnlockedVault;
   revision: number;
+  schemaVersion: SchemaVersion;
 }
 
 export function useVault(
@@ -77,10 +95,12 @@ export function useVault(
     useState<VaultMode>("loading");
 
   const [data, setData] =
-    useState<VaultData | null>(null);
+    useState<VaultDataV2 | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [schemaVersion, setSchemaVersion] =
+    useState<SchemaVersion>(1);
   const [quickUnlockReady, setQuickUnlockReady] =
     useState(false);
 
@@ -220,16 +240,28 @@ export function useVault(
 
     validateVaultData(session.data);
 
+    const storedVersion = schemaVersionOf(
+      session.data,
+    );
+
+    const normalized = normalizeVaultData(
+      session.data,
+    );
+
+    validateV2Data(normalized);
+
     exists.current = true;
 
     active.current = {
-      session,
+      session: { ...session, data: normalized },
       revision,
+      schemaVersion: storedVersion,
     };
 
     lastActivity.current = Date.now();
 
-    setData(session.data);
+    setSchemaVersion(storedVersion);
+    setData(normalized);
     setMode("open");
   }
 
@@ -454,7 +486,71 @@ export function useVault(
     return true;
   }, [lock, timeout]);
 
-  const commit = async (
+  const securityOperation = useCallback(
+    async <T,>(
+      action: (
+        current: ActiveVault,
+        check: () => void,
+        markWrite: () => void,
+      ) => Promise<T>,
+    ): Promise<T> => {
+      if (running.current || !canUse()) {
+        throw new Error("Vault đang bận hoặc đã khóa.");
+      }
+      const current = active.current;
+      if (!current) {
+        throw new Error("Vault chưa mở khóa.");
+      }
+      const operation = ++generation.current;
+      let writeStarted = false;
+      running.current = true;
+      setBusy(true);
+      setError("");
+
+      function check(): void {
+        if (
+          operation !== generation.current ||
+          !canUse()
+        ) {
+          throw new Error(
+            "Phiên Vault đã kết thúc.",
+          );
+        }
+      }
+
+      function markWrite(): void {
+        check();
+        writeStarted = true;
+      }
+
+      try {
+        return await action(
+          current,
+          check,
+          markWrite,
+        );
+      } catch (cause) {
+        if (
+          writeStarted &&
+          operation === generation.current
+        ) {
+          lock();
+          setError(
+            "Trạng thái lưu chưa xác định. Hãy mở khóa lại để tải dữ liệu mới nhất.",
+          );
+        }
+        throw cause;
+      } finally {
+        if (operation === generation.current) {
+          running.current = false;
+          setBusy(false);
+        }
+      }
+    },
+    [lock, canUse],
+  );
+
+  const commit = useCallback(async (
     next: VaultData,
   ): Promise<boolean> => {
     if (running.current || !canUse()) {
@@ -474,9 +570,18 @@ export function useVault(
     try {
       validateVaultData(next);
 
+      const normalized = normalizeVaultData(next);
+
+      validateV2Data(normalized);
+
+      const stored = resolveStoredData(
+        normalized,
+        current.schemaVersion,
+      );
+
       const encrypted = await sealVault(
         current.session,
-        next,
+        stored,
       );
 
       if (operation !== generation.current) {
@@ -495,12 +600,13 @@ export function useVault(
       active.current = {
         session: {
           ...current.session,
-          data: next,
+          data: normalized,
         },
         revision,
+        schemaVersion: current.schemaVersion,
       };
 
-      setData(next);
+      setData(normalized);
 
       return true;
     } catch {
@@ -519,49 +625,7 @@ export function useVault(
         setBusy(false);
       }
     }
-  };
-
-  async function securityOperation<T>(
-    action: (
-      current: ActiveVault,
-      check: () => void,
-      markWrite: () => void,
-    ) => Promise<T>,
-  ): Promise<T> {
-    if (running.current || !canUse()) {
-      throw new Error("Vault đang bận hoặc đã khóa.");
-    }
-    const current = active.current;
-    if (!current) throw new Error("Vault chưa mở khóa.");
-    const operation = ++generation.current;
-    let writeStarted = false;
-    running.current = true;
-    setBusy(true);
-    setError("");
-    function check(): void {
-      if (operation !== generation.current || !canUse()) {
-        throw new Error("Phiên Vault đã kết thúc.");
-      }
-    }
-    function markWrite(): void {
-      check();
-      writeStarted = true;
-    }
-    try {
-      return await action(current, check, markWrite);
-    } catch (cause) {
-      if (writeStarted && operation === generation.current) {
-        lock();
-        setError("Trạng thái lưu chưa xác định. Hãy mở khóa lại để tải dữ liệu mới nhất.");
-      }
-      throw cause;
-    } finally {
-      if (operation === generation.current) {
-        running.current = false;
-        setBusy(false);
-      }
-    }
-  }
+  }, [canUse, storage, lock]);
 
   const exportBackup = async () => {
     return securityOperation(async (current, check) => {
@@ -581,17 +645,30 @@ export function useVault(
       check();
       validateVaultData(imported.data);
       validateVaultData(current.session.data);
-      const result = mergeBackupData(current.session.data, imported.data);
+      const result = mergeBackupData(
+        normalizeVaultData(current.session.data),
+        normalizeVaultData(imported.data),
+      );
       if (result.added > 0) {
-        const encrypted = await sealVault(current.session, result.data);
+        const merged = normalizeVaultData(result.data);
+        validateV2Data(merged);
+        const stored = resolveStoredData(
+          merged,
+          current.schemaVersion,
+        );
+        const encrypted = await sealVault(
+          current.session,
+          stored,
+        );
         markWrite();
         const revision = await storage.save(encrypted, current.revision);
         check();
         active.current = {
-          session: { ...current.session, data: result.data },
+          session: { ...current.session, data: merged },
           revision,
+          schemaVersion: current.schemaVersion,
         };
-        setData(result.data);
+        setData(merged);
       }
       return { added: result.added, duplicates: result.duplicates, conflicts: result.conflicts };
     });
@@ -626,6 +703,97 @@ export function useVault(
       return true;
     });
   };
+
+  const migrateToV2 = useCallback(
+    async (): Promise<boolean> =>
+      securityOperation(
+        async (current, check, markWrite) => {
+          if (!canWriteSchemaV2(current.session.data)) {
+            throw new Error(
+              "Ghi schema V2 chưa được kích hoạt cho bản dựng này.",
+            );
+          }
+
+          const stored = await storage.read();
+          check();
+
+          if (
+            !stored ||
+            stored.revision !== current.revision
+          ) {
+            throw new Error(
+              "Vault đã thay đổi. Hãy mở khóa lại trước khi di chuyển.",
+            );
+          }
+
+          const normalized = normalizeVaultData(
+            current.session.data,
+          );
+
+          validateV2Data(normalized);
+
+          const encrypted = await sealVault(
+            current.session,
+            normalized,
+          );
+
+          markWrite();
+
+          const revision = await storage.save(
+            encrypted,
+            current.revision,
+          );
+
+          check();
+
+          active.current = {
+            session: {
+              ...current.session,
+              data: normalized,
+            },
+            revision,
+            schemaVersion: 2,
+          };
+
+          setSchemaVersion(2);
+          setData(normalized);
+
+          return true;
+        },
+      ),
+    [securityOperation, storage],
+  );
+
+  const readData = useCallback(
+    (): VaultDataV2 | null =>
+      (active.current?.session.data as
+        | VaultDataV2
+        | undefined) ?? null,
+    [],
+  );
+
+  const isBusy = useCallback(
+    (): boolean => running.current,
+    [],
+  );
+
+  const controller = useMemo(
+    () =>
+      createVaultController(() => ({
+        read: readData,
+        write: (data: VaultData) => commit(data),
+        canUse: () => canUse(),
+        isBusy: () => isBusy(),
+        migrateToV2: () => migrateToV2(),
+      })),
+    [
+      readData,
+      commit,
+      canUse,
+      isBusy,
+      migrateToV2,
+    ],
+  );
 
   useEffect(() => {
     if (mode !== "open") return;
@@ -704,6 +872,8 @@ export function useVault(
   }, [lock, lockOnHide]);
 
   return {
+    ...controller,
+    schemaVersion,
     mode,
     data,
     busy,

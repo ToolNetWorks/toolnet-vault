@@ -3,7 +3,13 @@ import {
   deleteOfflineSnapshot,
 } from "../core/storage/offline-snapshot";
 import { unlockVault } from "../core/crypto/master-key";
-import { validateVaultData } from "../core/vault/data";
+import {
+  validateVaultData,
+  normalizeVaultData,
+} from "../core/vault/data";
+import {
+  getTotpItems,
+} from "../core/vault/selectors/selectors";
 import { generateTotp } from "../modules/authenticator/totp";
 import type { AuthenticatorAccount } from "../modules/authenticator/types";
 
@@ -195,12 +201,14 @@ async function unlock(masterPassword: string): Promise<void> {
     const session = await unlockVault(masterPassword, snapshot.vault.envelope);
     if (operation !== generation || document.hidden) return;
     validateVaultData(session.data);
+    const data = normalizeVaultData(session.data);
     opened = true;
     lastActivity = Date.now();
     info.textContent = "Bản sao ngày " +
       new Date(snapshot.savedAt).toLocaleString("vi-VN") +
-      " · Revision " + snapshot.vault.revision;
-    renderAccounts(session.data.items);
+      " · Revision " + snapshot.vault.revision +
+      " · Chỉ hiển thị Authenticator; bản sao mã hóa chứa toàn bộ mục V2.";
+    renderAccounts(getTotpItems(data));
     unlockPanel.hidden = true;
     accountsPanel.hidden = false;
     tick();
