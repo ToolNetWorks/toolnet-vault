@@ -18,6 +18,7 @@ import { AppInfoSettings } from "./app-info-settings";
 import { AppearanceSettings } from "./appearance-settings";
 import { BackupSettings } from "./backup-settings";
 import { SecuritySettings } from "./security-settings";
+import { DefaultTabSettings } from "./default-tab-settings";
 
 interface Props {
   vault: ReturnType<typeof useVault>;
@@ -94,6 +95,7 @@ export function SettingsWorkspace({
         </h2>
 
         <AppearanceSettings />
+        <DefaultTabSettings />
       </section>
 
       <section

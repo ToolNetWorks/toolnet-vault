@@ -1244,6 +1244,38 @@ async function run() {
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticCustomSecret)})`), false, "Custom Item password must be masked again after hiding");
     await browserClick(page, "Đóng chi tiết");
 
+    await browserClick(page, "Tổng quan");
+    await waitFor(() => page.evaluate(`document.querySelectorAll('.dashboard-category').length === 8`), "unlocked local dashboard");
+    assert.equal(await page.evaluate(`document.querySelector('.dashboard-total strong')?.textContent`), "8", "Dashboard must count each mixed-type item exactly once");
+    assert.equal(await page.evaluate(`document.body.innerText.includes('Revision 12')`), true, "Dashboard revision must reflect controller writes");
+    for (const secret of [syntheticCustomSecret, syntheticEnvSecret, syntheticNoteSecret, ...syntheticRecoveryCodes]) {
+      assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(secret)})`), false, "Dashboard and health must not render credential plaintext");
+    }
+    await browserClick(page, "Tìm kiếm toàn Vault", "button[aria-label='Tìm kiếm toàn Vault']");
+    const searchInput = 'input[aria-label="Tìm kiếm trong Vault"]';
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.global-search-dialog'))`), "local Global Search dialog");
+    const requestsBeforeSearch = networkPayloads.length;
+    await browserInput(page, searchInput, syntheticEnvSecret);
+    await waitFor(() => page.evaluate(`document.querySelectorAll('.global-search-result').length === 0`), "ENV values excluded from search");
+    await browserInput(page, searchInput, "DATABASE_TOKEN");
+    await waitFor(() => page.evaluate(`document.querySelectorAll('.global-search-result').length === 1`), "ENV key-only search result");
+    assert.equal(networkPayloads.length, requestsBeforeSearch, "Search must not send query payloads to the server");
+    await browserClick(page, "ToolNet Smoke ENV", ".global-search-result");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes('Variables Editor')`), "search opens exact ENV detail");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticEnvSecret)})`), false, "Search navigation must keep ENV values masked");
+    await browserClick(page, "Đóng chi tiết");
+    await browserClick(page, "Quay lại Tổng quan");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.dashboard-total'))`), "return from global-search target");
+    await page.command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await browserClick(page, "Tìm kiếm trong Vault...", ".dashboard-mobile-search");
+    await waitFor(() => page.evaluate(`document.querySelector('.global-search-dialog')?.getBoundingClientRect().width <= innerWidth`), "mobile full-screen Global Search");
+    assert.equal(await page.evaluate(`document.querySelector(${JSON.stringify(searchInput)})?.value`), "", "Reopening Search clears its query");
+    await browserInput(page, searchInput, "Synthetic Smoke Custom");
+    await waitFor(() => page.evaluate(`document.querySelectorAll('.global-search-result').length === 1`), "mobile metadata search");
+    await browserClick(page, "Hủy", ".global-search-cancel");
+    await page.command("Emulation.clearDeviceMetricsOverride");
+    assert.equal(db.getRevision(), 12, "Dashboard and search must be read-only");
+
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "settings tab before backup export");
@@ -1379,7 +1411,7 @@ async function run() {
   const hydrationWarnings = browserWarnings.filter((warning) => /hydration|did not match|server html/i.test(warning));
   assert.deepEqual(hydrationWarnings, [], "React hydration must not produce warnings");
   console.log("Production HTTPS security smoke: PASS");
-  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, Web Crypto passphrase and token generation with form integration, encrypted Custom Item templates/secrets/CRUD/masking and backup restore, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, encrypted ENV create/detail/masked values/copy and safe template export, Secure Notes CRUD/reveal/Markdown XSS and URL policy, Recovery Codes local bulk import/preview/masking/usage state and Password/TOTP links, no plaintext sensitive data in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
+  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, Web Crypto passphrase and token generation with form integration, encrypted Custom Item templates/secrets/CRUD/masking and backup restore, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, encrypted ENV create/detail/masked values/copy and safe template export, Secure Notes CRUD/reveal/Markdown XSS and URL policy, Recovery Codes local bulk import/preview/masking/usage state and Password/TOTP links, local Dashboard counts/revision and masked health, metadata-only Global Search without query requests, target navigation and mobile search query cleanup, no plaintext sensitive data in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
   console.log("Database: isolated HTTPS Hrana-compatible in-memory fixture; no production database or real 2FA data used.");
 }
 

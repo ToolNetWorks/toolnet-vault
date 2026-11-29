@@ -12,8 +12,8 @@ import { CustomItemRow } from "./custom-item-row";
 import { duplicateCustomInput, toCustomInput, type CustomItemInput } from "../utils/custom-item";
 import { searchCustomItems } from "../utils/custom-item-search";
 
-export function CustomItemList({ vault, onBack }: { vault: ReturnType<typeof useVault>; onBack: () => void }) {
-  const manager = usePrivateManager(vault);
+export function CustomItemList({ vault, onBack, initialId, initialCreate }: { vault: ReturnType<typeof useVault>; onBack: () => void; initialId?: string; initialCreate?: boolean }) {
+  const manager = usePrivateManager(vault, initialId, initialCreate);
   const [filters, setFilters] = useState(DEFAULT_ITEM_FILTERS);
   const items: CustomItem[] = vault.getItemsByType("custom");
   const selected = items.find((item) => item.id === manager.detailId);

@@ -1,8 +1,6 @@
 "use client";
 
-import {
-  useState,
-} from "react";
+import { useState } from "react";
 
 import {
   Box,
@@ -24,10 +22,9 @@ import type {
   useVault,
 } from "@/core/vault/use-vault";
 
-import type {
-  VaultDataV2,
-  VaultItemType,
-} from "@/core/vault/data";
+import type { VaultDataV2, VaultItemType } from "@/core/vault/data";
+import type { DashboardAction } from "@/modules/dashboard/components/dashboard-workspace";
+import type { VaultTab } from "@/components/layout/tabs";
 
 import {
   PasswordList,
@@ -121,7 +118,9 @@ interface Props {
   data: VaultDataV2;
   vault?: VaultController;
   preview?: boolean;
-  onOpenAuthenticator?: () => void;
+  onOpenAuthenticator?: (id?: string) => void;
+  navigationTarget?: { module?: VaultItemType; itemId?: string; action?: DashboardAction; returnTab: VaultTab } | null;
+  onReturnFromTarget?: () => void;
 }
 
 export function StorageWorkspace({
@@ -129,18 +128,28 @@ export function StorageWorkspace({
   vault,
   preview = false,
   onOpenAuthenticator,
+  navigationTarget,
+  onReturnFromTarget,
 }: Props) {
   const [openGroup, setOpenGroup] =
-    useState<VaultItemType | null>(null);
-  const [linkedItemId, setLinkedItemId] = useState<string | undefined>();
+    useState<VaultItemType | null>(navigationTarget?.module ?? null);
+  const [linkedItemId, setLinkedItemId] = useState<string | undefined>(navigationTarget?.itemId);
   const openLinked = (type: VaultItemType, id: string) => {
     if (!vault?.canUse()) return;
     setLinkedItemId(id);
     setOpenGroup(type);
   };
-  const back = () => { setOpenGroup(null); setLinkedItemId(undefined); };
+  const back = () => {
+    setOpenGroup(null);
+    setLinkedItemId(undefined);
+    if (navigationTarget?.module) onReturnFromTarget?.();
+  };
 
   const counts = countByType(data);
+
+  if (linkedItemId && vault && openGroup && !vault.getItemById(linkedItemId)) {
+    return <div className="empty-state"><h2>Mục không còn tồn tại</h2><p>Mục đã bị xóa hoặc không còn khả dụng trong Vault đang mở.</p><button type="button" className="secondary-button" onClick={back}>Quay lại</button></div>;
+  }
 
   if (
     openGroup === "password" &&
@@ -152,6 +161,7 @@ export function StorageWorkspace({
         vault={vault}
         onBack={back}
         initialId={linkedItemId}
+        initialAction={navigationTarget?.module === "password" && (navigationTarget.action === "create" || navigationTarget.action === "generate") ? navigationTarget.action : undefined}
         onOpenRecovery={(id) => openLinked("recovery_codes", id)}
         onOpenAuthenticator={onOpenAuthenticator}
       />
@@ -165,7 +175,9 @@ export function StorageWorkspace({
     return (
       <ApiKeyList
         vault={vault}
-        onBack={() => setOpenGroup(null)}
+        onBack={back}
+        initialId={linkedItemId}
+        initialAction={navigationTarget?.module === "api_key" && (navigationTarget.action === "create" || navigationTarget.action === "import") ? navigationTarget.action : undefined}
       />
     );
   }
@@ -177,7 +189,9 @@ export function StorageWorkspace({
     return (
       <SshList
         vault={vault}
-        onBack={() => setOpenGroup(null)}
+        onBack={back}
+        initialId={linkedItemId}
+        initialAction={navigationTarget?.module === "ssh" && (navigationTarget.action === "create" || navigationTarget.action === "import") ? navigationTarget.action : undefined}
       />
     );
   }
@@ -189,23 +203,25 @@ export function StorageWorkspace({
     return (
       <EnvironmentList
         vault={vault}
-        onBack={() => setOpenGroup(null)}
+        onBack={back}
+        initialId={linkedItemId}
+        initialAction={navigationTarget?.module === "environment" && (navigationTarget.action === "create" || navigationTarget.action === "import") ? navigationTarget.action : undefined}
       />
     );
   }
 
   if (openGroup === "secure_note" && vault) {
-    return <SecureNoteList vault={vault} onBack={back} />;
+    return <SecureNoteList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={navigationTarget?.module === "secure_note" && navigationTarget.action === "create"} />;
   }
 
   if (openGroup === "recovery_codes" && vault) {
-    return <RecoveryList vault={vault} onBack={back} initialId={linkedItemId}
+    return <RecoveryList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={navigationTarget?.module === "recovery_codes" && navigationTarget.action === "create"}
       onOpenPassword={(id) => openLinked("password", id)}
       onOpenAuthenticator={onOpenAuthenticator ?? (() => {})} />;
   }
 
   if (openGroup === "custom" && vault) {
-    return <CustomItemList vault={vault} onBack={back} />;
+    return <CustomItemList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={navigationTarget?.module === "custom" && navigationTarget.action === "create"} />;
   }
 
   return (

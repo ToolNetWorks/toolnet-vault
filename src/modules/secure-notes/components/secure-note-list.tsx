@@ -9,8 +9,8 @@ import { SecureNoteDetail } from "./secure-note-detail";
 import { SecureNoteRow } from "./secure-note-row";
 import { searchSecureNotes } from "../utils/secure-note-search";
 
-export function SecureNoteList({ vault, onBack }: { vault: PrivateVault; onBack: () => void }) {
-  const manager = usePrivateManager(vault);
+export function SecureNoteList({ vault, onBack, initialId, initialCreate }: { vault: PrivateVault; onBack: () => void; initialId?: string; initialCreate?: boolean }) {
+  const manager = usePrivateManager(vault, initialId, initialCreate);
   const [filters, setFilters] = useState(DEFAULT_ITEM_FILTERS);
   const items = vault.getItemsByType("secure_note");
   const selected = items.find((item) => item.id === manager.detailId);

@@ -15,7 +15,7 @@ ngược.
 | 10.5 | Environment Variables Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.6 | Secure Notes & Recovery Codes | Đã triển khai; Schema V2 Write vẫn theo flag hiện hành |
 | 10.7 | Custom Items & Password Generator | Đã triển khai; ghi Schema V2 production vẫn theo flag hiện hành |
-| 10.8 | Dashboard & Global Search | Chưa triển khai |
+| 10.8 | Dashboard, Global Search & Security Health | Đã triển khai cục bộ; không tự migrate hoặc bật ghi Schema V2 |
 | 10.9 | Import & Export | Chưa triển khai |
 | 10.10 | Security Audit & Production Testing | Chưa triển khai |
 
@@ -24,8 +24,7 @@ ngược.
 Đã có: schema V2 với discriminated unions, validation và giới hạn UTF-8,
 migration V1/V2 trong bộ nhớ, downgrade fail-closed, controller thống nhất,
 backup/restore và offline đọc được V2, tab Kho lưu trữ với số lượng thực tế,
-tài liệu và bộ regression. Chưa có: tạo/sửa/xóa dữ liệu mới, bảng điều khiển,
-tìm kiếm toàn cục, import/export riêng cho từng loại.
+tài liệu và bộ regression. Import/export riêng cho từng loại thuộc giai đoạn 10.9.
 
 Tiêu chí hoàn thành: V1 và V2 đều giải mã được; TOTP không đổi sau migration;
 không ghi V2 tự động; client cũ fail-closed; production giữ nguyên bản hiện tại
@@ -39,8 +38,8 @@ nhận, icon cục bộ, URL an toàn, migration V1→V2 tường minh và bảo
 server bằng `X-ToolNet-Vault-Write-Protocol`. Không tự tải favicon bên ngoài,
 không lưu plaintext trên server và không hiển thị mật khẩu ngoại tuyến.
 
-Chưa có: import Chrome/Apple Passwords/Bitwarden/1Password, generator mật khẩu
-và dashboard/search toàn cục. Ghi V2 production cần rollout riêng.
+Chưa có: import Chrome/Apple Passwords/Bitwarden/1Password. Ghi V2 production
+cần rollout riêng.
 
 ## 10.3 — API Key Manager
 
@@ -49,8 +48,8 @@ tracking, copy tools (Authorization Header/env var/JSON), secret ẩn mặc đ�
 mixed-type backup/restore và bảo vệ ghi phía server. Không gọi API provider,
 không tải logo bên ngoài và không export credential plaintext.
 
-Chưa có: import từ trình duyệt/password manager khác, generator và dashboard
-toàn cục. Ghi V2 production cần rollout riêng.
+Chưa có: import từ trình duyệt/password manager khác. Ghi V2 production cần
+rollout riêng.
 
 ## 10.4 — VPS & SSH Manager
 
@@ -102,10 +101,22 @@ vào Password Manager hoặc field secret. Cờ ghi Schema V2 production không 
 
 Không có backend/database/service mới, attachment hoặc plaintext export riêng.
 
-## 10.8 — Dashboard & Global Search
+## 10.8 — Dashboard, Global Search & Security Health
 
-Tổng hợp số lượng, tìm kiếm và lọc theo category, project, tags bằng controller
-hiện có. Không hiển thị secret trong kết quả.
+Đã có Dashboard với số lượng theo loại, favorites, mục cập nhật gần đây, giới
+hạn JSON trong bộ nhớ, revision/sync, snapshot ngoại tuyến và trạng thái backup
+thận trọng; có lựa chọn tab mặc định lưu trên thiết bị. Global Search lập index
+cục bộ trên metadata được phép, lọc theo loại/project/category/tag/favorite và
+điều hướng tới module/item. ENV chỉ tìm tên biến; không tìm credential, nội dung
+ENV, body Secure Note hoặc Recovery Code. Security Health chạy heuristic password,
+phát hiện trùng chính xác, ngày hết hạn/gia hạn, recovery codes, liên kết hỏng và
+chi phí theo tiền tệ; không gọi dịch vụ breach/provider/tỷ giá. Các cảnh báo
+không chứa credential plaintext.
+
+Điều hướng dùng chung Vault Controller; thêm item V2 bị khóa khi Schema V2 Write
+không được phép. Không tự migrate Vault V1, bật cờ ghi, thêm backend, database,
+telemetry hoặc dịch vụ ngoài. Chi tiết: [Dashboard](dashboard.md), [Global
+Search](global-search.md), [Security Health](security-health.md).
 
 ## 10.9 — Import & Export
 

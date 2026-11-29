@@ -15,8 +15,8 @@ export function toPrivateInput<T extends PrivateItem>(item: T): PrivateInput<T> 
   return input as PrivateInput<T>;
 }
 
-export function usePrivateManager(vault: PrivateVault, initialId?: string) {
-  const [editor, setEditor] = useState<"new" | PrivateItem | null>(null);
+export function usePrivateManager(vault: PrivateVault, initialId?: string, initialCreate = false) {
+  const [editor, setEditor] = useState<"new" | PrivateItem | null>(initialCreate ? "new" : null);
   const [detailId, setDetailId] = useState<string | null>(initialId ?? null);
   const [error, setError] = useState("");
   const [upgrading, setUpgrading] = useState(false);

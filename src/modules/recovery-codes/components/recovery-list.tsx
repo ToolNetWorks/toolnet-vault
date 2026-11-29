@@ -11,8 +11,8 @@ import { searchRecoveryCodes } from "../utils/recovery-search";
 import { recoveryEntries } from "../utils/recovery-validation";
 import { RECOVERY_INDEPENDENT_WARNING } from "../utils/recovery-export";
 
-export function RecoveryList({ vault, onBack, initialId, onOpenPassword, onOpenAuthenticator }: { vault: PrivateVault; onBack: () => void; initialId?: string; onOpenPassword: (id: string) => void; onOpenAuthenticator: () => void }) {
-  const manager = usePrivateManager(vault, initialId);
+export function RecoveryList({ vault, onBack, initialId, initialCreate, onOpenPassword, onOpenAuthenticator }: { vault: PrivateVault; onBack: () => void; initialId?: string; initialCreate?: boolean; onOpenPassword: (id: string) => void; onOpenAuthenticator: (id?: string) => void }) {
+  const manager = usePrivateManager(vault, initialId, initialCreate);
   const [filters, setFilters] = useState(DEFAULT_ITEM_FILTERS);
   const items = vault.getItemsByType("recovery_codes");
   const passwords = vault.getItemsByType("password");

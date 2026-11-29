@@ -63,11 +63,15 @@ interface EditorState {
 interface Props {
   vault: VaultController;
   onBack: () => void;
+  initialId?: string;
+  initialAction?: "create" | "import";
 }
 
 export function ApiKeyList({
   vault,
   onBack,
+  initialId,
+  initialAction,
 }: Props) {
   const [filters, setFilters] =
     useState<ApiKeyFilterState>(
@@ -75,10 +79,10 @@ export function ApiKeyList({
     );
   const [editor, setEditor] = useState<
     EditorState | "new" | null
-  >(null);
+  >(initialAction ? "new" : null);
   const [detailId, setDetailId] = useState<
     string | null
-  >(null);
+  >(initialId ?? null);
   const [error, setError] = useState("");
   const [upgrading, setUpgrading] = useState(false);
 

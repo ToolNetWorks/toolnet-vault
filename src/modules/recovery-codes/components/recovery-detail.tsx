@@ -11,7 +11,7 @@ import { recoveryStatus, nextUnusedCode } from "../utils/recovery-status";
 import { RecoveryCodeRow } from "./recovery-code-row";
 import { RecoveryImport } from "./recovery-import";
 
-export function RecoveryDetail({ item, password, totp, busy, canUse, onClose, onEdit, onDelete, onDuplicate, onFavorite, onSaveCodes, onOpenPassword, onOpenAuthenticator, error }: { item: RecoveryCodesItem; password?: PasswordItem; totp?: TotpItem; busy: boolean; canUse: () => boolean; onClose: () => void; onEdit: () => void; onDelete: () => void; onDuplicate: () => void; onFavorite: () => void; onSaveCodes: (codes: IdentifiedRecoveryCode[]) => Promise<boolean>; onOpenPassword: (id: string) => void; onOpenAuthenticator: () => void; error?: string }) {
+export function RecoveryDetail({ item, password, totp, busy, canUse, onClose, onEdit, onDelete, onDuplicate, onFavorite, onSaveCodes, onOpenPassword, onOpenAuthenticator, error }: { item: RecoveryCodesItem; password?: PasswordItem; totp?: TotpItem; busy: boolean; canUse: () => boolean; onClose: () => void; onEdit: () => void; onDelete: () => void; onDuplicate: () => void; onFavorite: () => void; onSaveCodes: (codes: IdentifiedRecoveryCode[]) => Promise<boolean>; onOpenPassword: (id: string) => void; onOpenAuthenticator: (id?: string) => void; error?: string }) {
   const [filter, setFilter] = useState("all");
   const [replace, setReplace] = useState(false);
   const [message, setMessage] = useState("");
@@ -35,7 +35,7 @@ export function RecoveryDetail({ item, password, totp, busy, canUse, onClose, on
     <SecretField label="Ghi chú khôi phục" value={item.notes} canUse={canUse} multiline />
     <div className="detail-actions">
       {password ? <button className="secondary-button" onClick={() => { if (canUse()) onOpenPassword(password.id); }}>Mở Password: {password.title}</button> : item.passwordId ? <p role="status">Liên kết Password không còn tồn tại. Chỉnh sửa để chọn lại.</p> : <p>Không liên kết Password.</p>}
-      {totp ? <button className="secondary-button" onClick={() => { if (canUse()) onOpenAuthenticator(); }}>Mở Authenticator: {totp.issuer} · {totp.account}</button> : item.totpId ? <p role="status">Liên kết Authenticator không còn tồn tại. Chỉnh sửa để chọn lại.</p> : <p>Không liên kết Authenticator.</p>}
+      {totp ? <button className="secondary-button" onClick={() => { if (canUse()) onOpenAuthenticator(totp.id); }}>Mở Authenticator: {totp.issuer} · {totp.account}</button> : item.totpId ? <p role="status">Liên kết Authenticator không còn tồn tại. Chỉnh sửa để chọn lại.</p> : <p>Không liên kết Authenticator.</p>}
     </div>
     <p className="form-help">Used là trạng thái do bạn quản lý, không phải kết quả xác minh từ nhà cung cấp. Copy không tự đánh dấu đã dùng. Clipboard xuất plaintext; hãy cẩn thận khi sao chép từng mã.</p>
     <div className="detail-actions"><button className="secondary-button" disabled={!next || busy} onClick={() => { if (next) void copy(next.code); }}>Copy mã chưa sử dụng tiếp theo</button><button className="secondary-button" disabled={!status.remaining || busy} onClick={() => void copy(recoveryExportText(entries, true))}>Copy các mã chưa sử dụng</button></div>

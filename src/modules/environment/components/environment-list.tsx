@@ -60,11 +60,15 @@ interface EditorState {
 interface Props {
   vault: VaultController;
   onBack: () => void;
+  initialId?: string;
+  initialAction?: "create" | "import";
 }
 
 export function EnvironmentList({
   vault,
   onBack,
+  initialId,
+  initialAction,
 }: Props) {
   const [filters, setFilters] =
     useState<EnvironmentFilterState>(
@@ -72,10 +76,10 @@ export function EnvironmentList({
     );
   const [editor, setEditor] = useState<
     EditorState | "new" | null
-  >(null);
+  >(initialAction ? "new" : null);
   const [detailId, setDetailId] = useState<
     string | null
-  >(null);
+  >(initialId ?? null);
   const [error, setError] = useState("");
   const [upgrading, setUpgrading] = useState(false);
 

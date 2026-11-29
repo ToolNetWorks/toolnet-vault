@@ -1,9 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SettingsWorkspace } from "@/components/settings/settings-workspace";
 import { StorageWorkspace } from "@/components/storage/storage-workspace";
+import { DashboardWorkspace, type DashboardAction } from "@/modules/dashboard/components/dashboard-workspace";
+import { GlobalSearch } from "@/modules/global-search/components/global-search";
+import { getVaultStatistics } from "@/modules/dashboard/utils/vault-statistics";
+import { useCloseOnBackground } from "./private-item-ui";
+import type { NavigationTarget } from "@/components/layout/vault-navigation";
+import { canQuickCreate } from "@/components/layout/vault-navigation";
 
 import type { VaultTab } from "@/components/layout/tabs";
 
@@ -25,6 +31,7 @@ import {
 
 import type {
   VaultDataV2,
+  VaultItemType,
 } from "@/core/vault/data";
 
 import {
@@ -59,12 +66,17 @@ interface WorkspaceProps {
   email?: string;
   accessTeamDomain: string;
   version: string;
-  onNavigate?: (tab: VaultTab) => void;
+  onNavigate?: (tab: VaultTab, module?: VaultItemType, itemId?: string, action?: DashboardAction) => void;
+  navigationTarget?: NavigationTarget | null;
+  onReturnFromTarget?: () => void;
+  onClearNavigation?: () => void;
 }
 
 interface AccountListProps {
   data: VaultDataV2;
   vault: VaultController;
+  initialAccountId?: string;
+  initialAction?: DashboardAction;
 }
 
 function EmptyState({
@@ -136,15 +148,17 @@ function PreviewWorkspace() {
 function AccountList({
   data,
   vault,
+  initialAccountId,
+  initialAction,
 }: AccountListProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
 
-  const [importOpen, setImportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(initialAction === "import");
 
   const [editor, setEditor] = useState<
     AuthenticatorAccount | "new" | null
-  >(null);
+  >(initialAction === "create" ? "new" : null);
 
   const accounts = getTotpItems(data);
 
@@ -160,6 +174,7 @@ function AccountList({
 
   const filtered = accounts
     .filter((item) => {
+      if (initialAccountId && item.id !== initialAccountId) return false;
       if (
         filter === "favorite" &&
         !item.favorite
@@ -409,8 +424,15 @@ export function VaultWorkspace({
   accessTeamDomain,
   version,
   onNavigate,
+  navigationTarget,
+  onReturnFromTarget,
+  onClearNavigation,
 }: WorkspaceProps) {
   const vault = useVault(preview);
+
+  useEffect(() => {
+    if (vault.mode !== "open") onClearNavigation?.();
+  }, [vault.mode, onClearNavigation]);
 
   if (vault.mode === "preview") {
     return (
@@ -420,6 +442,8 @@ export function VaultWorkspace({
             data={{ version: 2, items: [] }}
             preview
           />
+        ) : activeTab === "overview" ? (
+          <div className="empty-state"><h2>Tổng quan</h2><p>Bản xem trước không đọc dữ liệu Vault. Mở khóa để xem số liệu thực tế.</p></div>
         ) : (
           <PreviewWorkspace />
         )}
@@ -489,6 +513,43 @@ export function VaultWorkspace({
     );
   }
 
+  return <OpenVaultWorkspace vault={vault} preview={preview} activeTab={activeTab} email={email} accessTeamDomain={accessTeamDomain} version={version} onNavigate={onNavigate} navigationTarget={navigationTarget} onReturnFromTarget={onReturnFromTarget} />;
+}
+
+function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain, version, onNavigate, navigationTarget, onReturnFromTarget }: WorkspaceProps & { vault: VaultController }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchReturnFocus = useRef<HTMLElement | null>(null);
+  const canUse = vault.canUse;
+  const facets = useMemo(() => getVaultStatistics(vault.data!), [vault.data]);
+  useCloseOnBackground(() => {
+    searchReturnFocus.current = null;
+    setSearchOpen(false);
+  });
+  useEffect(() => {
+    if (!searchOpen && !document.hidden) searchReturnFocus.current?.focus();
+  }, [searchOpen]);
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!canUse()) return;
+        if (searchOpen) setSearchOpen(false);
+        else {
+          searchReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          setSearchOpen(true);
+        }
+      }
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [canUse, searchOpen]);
+  if (!vault.data) return null;
+  function navigate(tab: VaultTab, module?: VaultItemType, id?: string, action?: DashboardAction) {
+    if (!vault.canUse()) return;
+    if (action && module && !canQuickCreate(module, vault.schemaVersion, vault.v2WriteEnabled)) return;
+    setSearchOpen(false);
+    onNavigate?.(tab, module, id, action);
+  }
   return (
     <section className="content">
       {preview && (
@@ -497,20 +558,39 @@ export function VaultWorkspace({
         </p>
       )}
 
-      {activeTab === "authenticator" && (
-        <AccountList
+      {activeTab !== "overview" && <div className="import-toolbar"><button type="button" className="secondary-button" onClick={openSearch}><Search size={17} />Tìm trong toàn Vault <kbd>⌘K / Ctrl+K</kbd></button></div>}
+      {navigationTarget?.module && <div className="import-toolbar"><button type="button" className="secondary-button" onClick={onReturnFromTarget}>← Quay lại {navigationTarget.returnTab === "overview" ? "Tổng quan" : "vị trí trước"}</button></div>}
+
+      {activeTab === "overview" && (
+        <DashboardWorkspace
           data={vault.data}
           vault={vault}
+          preview={preview}
+          onNavigate={navigate}
+          onSearch={openSearch}
+        />
+      )}
+
+      {activeTab === "authenticator" && (
+        <AccountList
+          key={`${navigationTarget?.itemId ?? ""}:${navigationTarget?.action ?? ""}`}
+          data={vault.data}
+          vault={vault}
+          initialAccountId={navigationTarget?.module === "totp" ? navigationTarget.itemId : undefined}
+          initialAction={navigationTarget?.module === "totp" ? navigationTarget.action : undefined}
         />
       )}
 
       {activeTab === "storage" && (
         <StorageWorkspace
+          key={`${navigationTarget?.module ?? ""}:${navigationTarget?.itemId ?? ""}:${navigationTarget?.action ?? ""}`}
           data={vault.data}
           vault={vault}
-          onOpenAuthenticator={() => {
-            onNavigate?.("authenticator");
+          onOpenAuthenticator={(id) => {
+            navigate("authenticator", id ? "totp" : undefined, id);
           }}
+          navigationTarget={navigationTarget}
+          onReturnFromTarget={onReturnFromTarget}
         />
       )}
 
@@ -523,6 +603,13 @@ export function VaultWorkspace({
           version={version}
         />
       )}
+      {searchOpen && <GlobalSearch data={vault.data} open onClose={() => setSearchOpen(false)} onOpenItem={(item) => navigate(item.type === "totp" ? "authenticator" : "storage", item.type, item.id)} projects={facets.projects} categories={facets.categories} tags={facets.tags} />}
     </section>
   );
+
+  function openSearch() {
+    if (!canUse()) return;
+    searchReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSearchOpen(true);
+  }
 }

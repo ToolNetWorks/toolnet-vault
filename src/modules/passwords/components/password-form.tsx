@@ -36,6 +36,7 @@ interface Props {
   busy: boolean;
   onClose: () => void;
   onSave: (input: PasswordItemInput) => Promise<void>;
+  initialGenerator?: boolean;
 }
 
 export function PasswordForm({
@@ -45,6 +46,7 @@ export function PasswordForm({
   busy,
   onClose,
   onSave,
+  initialGenerator = false,
 }: Props) {
   useCloseOnBackground(onClose);
   const [title, setTitle] = useState(
@@ -84,7 +86,7 @@ export function PasswordForm({
     initial?.favorite ?? false,
   );
   const [visible, setVisible] = useState(false);
-  const [generatorOpen, setGeneratorOpen] = useState(false);
+  const [generatorOpen, setGeneratorOpen] = useState(initialGenerator);
   const [error, setError] = useState("");
 
   async function submit(

@@ -105,6 +105,10 @@ export function useVault(
   const [error, setError] = useState("");
   const [schemaVersion, setSchemaVersion] =
     useState<SchemaVersion>(1);
+  const [revision, setRevision] = useState<number | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+  const [syncStatus, setSyncStatus] = useState<"synced" | "saving" | "offline" | "conflict" | "error" | "unknown">("unknown");
+  const [isOnline, setIsOnline] = useState(true);
   const [quickUnlockReady, setQuickUnlockReady] =
     useState(false);
 
@@ -133,6 +137,17 @@ export function useVault(
   const exists = useRef(false);
   const generation = useRef(0);
   const lastActivity = useRef(0);
+
+  useEffect(() => {
+    const updateConnection = () => setIsOnline(navigator.onLine);
+    updateConnection();
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
+    return () => {
+      window.removeEventListener("online", updateConnection);
+      window.removeEventListener("offline", updateConnection);
+    };
+  }, []);
 
   const lock = useCallback(() => {
     generation.current += 1;
@@ -239,6 +254,7 @@ export function useVault(
     session: UnlockedVault,
     revision: number,
     operation: number,
+    syncedAt?: number,
   ): void {
     if (operation !== generation.current) return;
 
@@ -265,6 +281,9 @@ export function useVault(
     lastActivity.current = Date.now();
 
     setSchemaVersion(storedVersion);
+    setRevision(revision);
+    setLastSyncedAt(syncedAt ?? null);
+    setSyncStatus("synced");
     setData(normalized);
     setMode("open");
   }
@@ -333,7 +352,11 @@ export function useVault(
         session = created.session;
       }
 
-      activate(session, revision, operation);
+      activate(session, revision, operation, stored?.updatedAt ?? Date.now());
+      if (stored) {
+        setLastSyncedAt(stored.updatedAt ?? null);
+        setSyncStatus("synced");
+      }
     } catch (cause) {
       if (operation !== generation.current) {
         return;
@@ -344,6 +367,7 @@ export function useVault(
           ? cause.message
           : "Không thể mở Vault.",
       );
+      setSyncStatus(!navigator.onLine ? "offline" : "error");
     } finally {
       if (operation === generation.current) {
         running.current = false;
@@ -435,7 +459,7 @@ export function useVault(
         window.location.hostname,
       );
 
-      activate(session, stored.revision, operation);
+      activate(session, stored.revision, operation, stored.updatedAt);
     } catch (cause) {
       if (operation !== generation.current) {
         return;
@@ -525,6 +549,7 @@ export function useVault(
       function markWrite(): void {
         check();
         writeStarted = true;
+        setSyncStatus("saving");
       }
 
       try {
@@ -538,6 +563,7 @@ export function useVault(
           writeStarted &&
           operation === generation.current
         ) {
+          setSyncStatus(!navigator.onLine ? "offline" : cause instanceof Error && cause.message.includes("thiết bị khác") ? "conflict" : "error");
           lock();
           setError(
             "Trạng thái lưu chưa xác định. Hãy mở khóa lại để tải dữ liệu mới nhất.",
@@ -570,6 +596,7 @@ export function useVault(
     running.current = true;
     setBusy(true);
     setError("");
+    setSyncStatus("saving");
 
     try {
       validateVaultData(next);
@@ -610,11 +637,16 @@ export function useVault(
         schemaVersion: current.schemaVersion,
       };
 
+      setRevision(revision);
+      setLastSyncedAt(Date.now());
+      setSyncStatus("synced");
+
       setData(normalized);
 
       return true;
-    } catch {
+    } catch (cause) {
       if (operation === generation.current) {
+        setSyncStatus(!navigator.onLine ? "offline" : cause instanceof Error && cause.message.includes("thiết bị khác") ? "conflict" : "error");
         lock();
 
         setError(
@@ -672,6 +704,9 @@ export function useVault(
           revision,
           schemaVersion: current.schemaVersion,
         };
+        setRevision(revision);
+        setLastSyncedAt(Date.now());
+        setSyncStatus("synced");
         setData(merged);
       }
       return { added: result.added, duplicates: result.duplicates, conflicts: result.conflicts };
@@ -759,6 +794,9 @@ export function useVault(
             schemaVersion: 2,
           };
 
+          setRevision(revision);
+          setLastSyncedAt(Date.now());
+          setSyncStatus("synced");
           setSchemaVersion(2);
           setData(normalized);
 
@@ -878,6 +916,10 @@ export function useVault(
   return {
     ...controller,
     schemaVersion,
+    revision,
+    lastSyncedAt,
+    syncStatus,
+    syncStatusLabel: !isOnline ? "Ngoại tuyến" : syncStatus === "synced" ? "Đã đồng bộ" : syncStatus === "saving" ? "Đang lưu" : syncStatus === "offline" ? "Ngoại tuyến" : syncStatus === "conflict" ? "Xung đột revision" : syncStatus === "error" ? "Lỗi kết nối" : "Chưa xác định",
     v2WriteEnabled: canPersistSchemaV2(),
     mode,
     data,

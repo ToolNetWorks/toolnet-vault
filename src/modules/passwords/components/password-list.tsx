@@ -60,9 +60,10 @@ interface EditorState {
 interface Props {
   vault: VaultController;
   onBack: () => void;
-  onOpenAuthenticator: () => void;
+  onOpenAuthenticator: (id?: string) => void;
   initialId?: string;
   onOpenRecovery?: (id: string) => void;
+  initialAction?: "create" | "generate";
 }
 
 export function PasswordList({
@@ -71,6 +72,7 @@ export function PasswordList({
   onOpenAuthenticator,
   initialId,
   onOpenRecovery,
+  initialAction,
 }: Props) {
   const [filters, setFilters] =
     useState<PasswordFilterState>(
@@ -78,7 +80,7 @@ export function PasswordList({
     );
   const [editor, setEditor] = useState<
     EditorState | "new" | null
-  >(null);
+  >(initialAction ? "new" : null);
   const [detailId, setDetailId] = useState<
     string | null
   >(initialId ?? null);
@@ -320,6 +322,7 @@ export function PasswordList({
           totpAccounts={totpAccounts}
           projects={projects}
           busy={vault.busy}
+          initialGenerator={initialAction === "generate" && editor === "new"}
           onClose={() => setEditor(null)}
           onSave={save}
         />

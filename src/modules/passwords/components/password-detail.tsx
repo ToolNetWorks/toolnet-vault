@@ -45,7 +45,7 @@ interface Props {
   onDelete: () => void;
   onDuplicate: () => void;
   onFavorite: () => void;
-  onOpenAuthenticator: () => void;
+  onOpenAuthenticator: (id?: string) => void;
   linkedRecovery?: RecoveryCodesItem[];
   onOpenRecovery?: (id: string) => void;
 }
@@ -383,7 +383,7 @@ export function PasswordDetail({
               <button
                 type="button"
                 className="secondary-button"
-                onClick={onOpenAuthenticator}
+                onClick={() => onOpenAuthenticator(item.totpId)}
               >
                 Mở Authenticator
               </button>

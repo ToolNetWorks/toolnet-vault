@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 
 import {
   ChevronDown,
@@ -16,6 +16,9 @@ import {
 import { VaultWorkspace } from "@/components/vault/vault-workspace";
 
 import type { VaultTab } from "./tabs";
+import type { VaultItemType } from "@/core/vault/schema/types";
+import type { NavigationTarget, VaultAction } from "./vault-navigation";
+import { getDefaultTabServerSnapshot, getDefaultTabSnapshot, setActiveVaultTab, subscribeDefaultTab } from "./default-tab-preferences";
 
 interface NavigationItem {
   id: string;
@@ -36,6 +39,7 @@ const navigation: NavigationItem[] = [
     id: "overview",
     label: "Tổng quan",
     icon: LayoutGrid,
+    tab: "overview",
   },
   {
     id: "authenticator",
@@ -63,11 +67,26 @@ export function AppShell({
   accessTeamDomain,
   version,
 }: AppShellProps) {
-  const [activeTab, setActiveTab] =
-    useState<VaultTab>("authenticator");
+  const activeTab = useSyncExternalStore(subscribeDefaultTab, getDefaultTabSnapshot, getDefaultTabServerSnapshot);
+  const [navigationTarget, setNavigationTarget] = useState<NavigationTarget | null>(null);
+  const clearNavigation = useCallback(() => setNavigationTarget(null), []);
+
+  function navigate(tab: VaultTab, module?: VaultItemType, itemId?: string, action?: VaultAction) {
+    if (module) setNavigationTarget({ module, itemId, action, returnTab: activeTab });
+    else setNavigationTarget(null);
+    setActiveVaultTab(tab);
+  }
+
+  function returnFromTarget() {
+    const returnTab = navigationTarget?.returnTab ?? "storage";
+    setNavigationTarget(null);
+    setActiveVaultTab(returnTab);
+  }
 
   function select(item: NavigationItem) {
-    if (item.tab) setActiveTab(item.tab);
+    if (!item.tab) return;
+    setNavigationTarget(null);
+    setActiveVaultTab(item.tab);
   }
 
   return (
@@ -156,7 +175,10 @@ export function AppShell({
           email={email}
           accessTeamDomain={accessTeamDomain}
           version={version}
-          onNavigate={setActiveTab}
+          onNavigate={navigate}
+          navigationTarget={navigationTarget}
+          onReturnFromTarget={returnFromTarget}
+          onClearNavigation={clearNavigation}
         />
       </main>
 
