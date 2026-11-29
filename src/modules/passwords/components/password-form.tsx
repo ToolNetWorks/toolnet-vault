@@ -19,12 +19,15 @@ import type {
 import {
   validateVaultItem,
 } from "@/core/vault/data";
+import { useCloseOnBackground } from "@/components/vault/private-item-ui";
 
 import {
   safeWebUrl,
   SUGGESTED_CATEGORIES,
   type PasswordItemInput,
 } from "../utils/password-display";
+
+import { PasswordGeneratorPanel } from "@/modules/password-generator/components/password-generator-panel";
 
 interface Props {
   initial?: PasswordItemInput;
@@ -43,6 +46,7 @@ export function PasswordForm({
   onClose,
   onSave,
 }: Props) {
+  useCloseOnBackground(onClose);
   const [title, setTitle] = useState(
     initial?.title ?? "",
   );
@@ -80,6 +84,7 @@ export function PasswordForm({
     initial?.favorite ?? false,
   );
   const [visible, setVisible] = useState(false);
+  const [generatorOpen, setGeneratorOpen] = useState(false);
   const [error, setError] = useState("");
 
   async function submit(
@@ -259,6 +264,11 @@ export function PasswordForm({
                 : <Eye size={18} />}
             </button>
           </div>
+
+          <button type="button" className="secondary-button generator-toggle" onClick={() => setGeneratorOpen(!generatorOpen)} aria-expanded={generatorOpen}>
+            {generatorOpen ? "Ẩn trình tạo mật khẩu" : "Mở trình tạo mật khẩu"}
+          </button>
+          {generatorOpen && <PasswordGeneratorPanel onUse={(value) => { setPassword(value); setGeneratorOpen(false); setVisible(false); }} />}
 
           <label htmlFor="pw-category">Danh mục</label>
           <input

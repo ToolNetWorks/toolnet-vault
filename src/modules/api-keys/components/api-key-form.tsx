@@ -15,6 +15,8 @@ import {
 import {
   validateVaultItem,
 } from "@/core/vault/data";
+import { useCloseOnBackground } from "@/components/vault/private-item-ui";
+import { PasswordGeneratorPanel } from "@/modules/password-generator";
 
 import type {
   ApiKeyAuthorizationType,
@@ -97,7 +99,9 @@ export function ApiKeyForm({
     initial?.tags.join(", ") ?? "",
   );
   const [visible, setVisible] = useState(false);
+  const [generatorOpen, setGeneratorOpen] = useState(false);
   const [error, setError] = useState("");
+  useCloseOnBackground(onClose);
 
   function set<K extends keyof ApiKeyItemInput>(
     field: K,
@@ -289,6 +293,9 @@ export function ApiKeyForm({
                 : <Eye size={18} />}
             </button>
           </div>
+
+          <button type="button" className="secondary-button generator-toggle" aria-expanded={generatorOpen} onClick={() => setGeneratorOpen(!generatorOpen)}>{generatorOpen ? "Ẩn trình tạo token" : "Tạo API secret"}</button>
+          {generatorOpen && <PasswordGeneratorPanel onUse={(value) => { set("apiKey", value); setGeneratorOpen(false); setVisible(false); }} />}
 
           <label htmlFor="ak-access-token">
             Access Token

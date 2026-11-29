@@ -46,6 +46,7 @@ import {
 } from "@/modules/environment";
 import { SecureNoteList } from "@/modules/secure-notes";
 import { RecoveryList } from "@/modules/recovery-codes";
+import { CustomItemList } from "@/modules/custom-items";
 
 type VaultController = ReturnType<typeof useVault>;
 
@@ -203,6 +204,10 @@ export function StorageWorkspace({
       onOpenAuthenticator={onOpenAuthenticator ?? (() => {})} />;
   }
 
+  if (openGroup === "custom" && vault) {
+    return <CustomItemList vault={vault} onBack={back} />;
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -230,6 +235,7 @@ export function StorageWorkspace({
               group.type === "environment" ||
               group.type === "secure_note" ||
               group.type === "recovery_codes" ||
+              group.type === "custom" ||
               (group.type === "password" &&
                 Boolean(onOpenAuthenticator)));
 

@@ -3,6 +3,7 @@ import {
 } from "../schema/types";
 
 import type {
+  CustomItem,
   EnvironmentItem,
   SshItem,
   VaultDataV2,
@@ -10,6 +11,13 @@ import type {
   VaultItemFor,
   VaultItemType,
 } from "../schema/types";
+
+function customSearchFields(item: CustomItem): string[] {
+  return item.fields.flatMap((field) => [
+    field.key,
+    field.label ?? "",
+  ]);
+}
 
 function sshSearchFields(item: SshItem): string[] {
   return [
@@ -119,9 +127,11 @@ export function searchItems(
               ? sshSearchFields(item).join(" ")
               : item.type === "environment"
                 ? environmentSearchFields(item).join(" ")
-                : item.type === "recovery_codes"
-                  ? item.service
-                  : "",
+                  : item.type === "recovery_codes"
+                    ? item.service
+                    : item.type === "custom"
+                      ? customSearchFields(item).join(" ")
+                    : "",
     ];
 
     return fields.some((field) =>

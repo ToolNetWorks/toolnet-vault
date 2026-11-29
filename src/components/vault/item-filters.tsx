@@ -1,6 +1,6 @@
 "use client";
 
-import type { SecureNoteItem, RecoveryCodesItem } from "@/core/vault/schema/types";
+import type { CustomItem, SecureNoteItem, RecoveryCodesItem } from "@/core/vault/schema/types";
 
 export interface ItemFilterState {
   query: string;
@@ -17,7 +17,7 @@ export function SearchInput({ value, onChange }: { value: string; onChange: (val
   return <input type="search" className="search-input" aria-label="Tìm kiếm metadata" placeholder="Tìm tiêu đề, danh mục, project, tags…" value={value} onChange={(e) => onChange(e.target.value)} />;
 }
 
-export function ItemFilters({ items, value, onChange, recovery = false }: { items: (SecureNoteItem | RecoveryCodesItem)[]; value: ItemFilterState; onChange: (value: ItemFilterState) => void; recovery?: boolean }) {
+export function ItemFilters({ items, value, onChange, recovery = false }: { items: (SecureNoteItem | RecoveryCodesItem | CustomItem)[]; value: ItemFilterState; onChange: (value: ItemFilterState) => void; recovery?: boolean }) {
   const set = (patch: Partial<ItemFilterState>) => onChange({ ...value, ...patch });
   const options = (field: "category" | "project" | "provider") => [...new Set(items.map((item) => field === "provider" ? (item.type === "recovery_codes" ? item.provider ?? "" : "") : item[field]).filter(Boolean))].sort();
   return <div className="password-filters private-filters">

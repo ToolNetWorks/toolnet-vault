@@ -2,7 +2,7 @@
 /* Cache shell for Schema V2 snapshots including encrypted VPS, SSH and ENV items.
  * Phase 10.6 adds encrypted notes/recovery codes; offline UI remains TOTP only. */
 const PREFIX = "toolnet-vault-shell-";
-const CACHE_NAME = PREFIX + "9b238dc786dbd17d";
+const CACHE_NAME = PREFIX + "d98c59c742f18cbe";
 const ASSETS = {
   "/vault-offline.html": "text/html",
   "/vault-offline.css": "text/css",

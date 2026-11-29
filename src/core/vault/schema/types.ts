@@ -191,16 +191,28 @@ export interface RecoveryCodesItem
 export type CustomFieldType =
   | "text"
   | "secret"
+  | "password"
   | "URL"
+  | "email"
   | "number"
   | "multiline"
-  | "date";
+  | "date"
+  | "boolean"
+  | "code";
 
 export interface CustomField {
+  /** Stable identifier for the field inside an item. Legacy fields may omit it. */
+  id?: string;
   key: string;
+  /** Human-readable label. Legacy fields use key as their label. */
+  label?: string;
   type: CustomFieldType;
   value: string;
   revealed: boolean;
+  /** Whether the field should be masked in detail views. */
+  sensitive?: boolean;
+  /** Explicit display order. Legacy fields use their array position. */
+  order?: number;
 }
 
 export interface CustomItem
@@ -208,6 +220,8 @@ export interface CustomItem
   type: "custom";
   fields: CustomField[];
   notes: string;
+  description?: string;
+  templateId?: string;
 }
 
 export type VaultItem =

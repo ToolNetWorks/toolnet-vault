@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import type { useVault } from "@/core/vault/use-vault";
-import type { NewVaultItem, RecoveryCodesItem, SecureNoteItem } from "@/core/vault/schema/types";
+import type { CustomItem, NewVaultItem, RecoveryCodesItem, SecureNoteItem } from "@/core/vault/schema/types";
 import { useCloseOnBackground } from "./private-item-ui";
 
 export type PrivateVault = ReturnType<typeof useVault>;
-export type PrivateItem = SecureNoteItem | RecoveryCodesItem;
+export type PrivateItem = SecureNoteItem | RecoveryCodesItem | CustomItem;
 export type PrivateInput<T extends PrivateItem> = T extends PrivateItem ? Omit<T, "id" | "createdAt" | "updatedAt"> : never;
 
 export function toPrivateInput<T extends PrivateItem>(item: T): PrivateInput<T> {

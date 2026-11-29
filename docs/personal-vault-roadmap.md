@@ -14,7 +14,7 @@ ngược.
 | 10.4 | VPS & SSH Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.5 | Environment Variables Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.6 | Secure Notes & Recovery Codes | Đã triển khai; Schema V2 Write vẫn theo flag hiện hành |
-| 10.7 | Custom Items & Password Generator | Chưa triển khai |
+| 10.7 | Custom Items & Password Generator | Đã triển khai; ghi Schema V2 production vẫn theo flag hiện hành |
 | 10.8 | Dashboard & Global Search | Chưa triển khai |
 | 10.9 | Import & Export | Chưa triển khai |
 | 10.10 | Security Audit & Production Testing | Chưa triển khai |
@@ -91,8 +91,16 @@ tại [secure-notes.md](secure-notes.md) và [recovery-codes.md](recovery-codes.
 
 ## 10.7 — Custom Items & Password Generator
 
-Trường tùy chỉnh với các kiểu `text`, `secret`, `URL`, `number`, `multiline`,
-`date` và trình tạo mật khẩu chạy hoàn toàn trên client.
+Đã có: Custom Items CRUD qua Vault Controller, nhân bản với ID riêng, favorite,
+tìm kiếm/lọc/sắp xếp, templates cục bộ, trường động có stable ID/label/order và
+sensitivity, HTTP(S) URL an toàn, email/number/date/boolean validation, mã hóa
+cùng envelope hiện có và backup merge mixed-type. Chi tiết nhạy cảm mặc định bị
+che; thao tác copy yêu cầu xác nhận khi là secret. Password, passphrase (wordlist
+cục bộ), PIN, token/API secret và UUID sử dụng Web Crypto với rejection sampling;
+không có `Math.random()` hoặc network call. Password generator có thể điền thẳng
+vào Password Manager hoặc field secret. Cờ ghi Schema V2 production không đổi.
+
+Không có backend/database/service mới, attachment hoặc plaintext export riêng.
 
 ## 10.8 — Dashboard & Global Search
 

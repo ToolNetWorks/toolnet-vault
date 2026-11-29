@@ -738,6 +738,8 @@ function validateCustomItem(
   validateMetadata(value);
   if (
     !isText(value.notes, MAX_NOTES_BYTES) ||
+    !isOptionalText(value, "description", MAX_NOTES_BYTES) ||
+    !isOptionalText(value, "templateId", MAX_SHORT_TEXT_BYTES) ||
     !Array.isArray(value.fields) ||
     value.fields.length > MAX_CUSTOM_FIELDS
   ) {
@@ -745,20 +747,41 @@ function validateCustomItem(
   }
 
   const keys = new Set<string>();
+  const ids = new Set<string>();
+  const orders = new Set<number>();
   const fieldTypes: CustomFieldType[] = [
     "text",
     "secret",
+    "password",
     "URL",
+    "email",
     "number",
     "multiline",
     "date",
+    "boolean",
+    "code",
   ];
 
   for (const entry of value.fields) {
+    if (!isRecord(entry)) {
+      throw new Error("Trường tùy chỉnh không hợp lệ.");
+    }
+    const legacyValue = entry.id === undefined &&
+      (entry.type === "URL" || entry.type === "number" || entry.type === "date");
+    const maxValueBytes = entry.type === "code" || entry.type === "multiline"
+      ? MAX_CONTENT_BYTES
+      : entry.type === "URL"
+        ? legacyValue ? MAX_SECRET_BYTES : MAX_URL_BYTES
+        : entry.type === "email"
+          ? MAX_SHORT_TEXT_BYTES
+          : entry.type === "number" || entry.type === "date"
+            ? legacyValue ? MAX_SECRET_BYTES : MAX_SHORT_TEXT_BYTES
+            : entry.type === "boolean"
+              ? 5
+              : MAX_SECRET_BYTES;
     if (
-      !isRecord(entry) ||
       !isText(entry.key, MAX_SHORT_TEXT_BYTES, true) ||
-      !isText(entry.value, MAX_SECRET_BYTES) ||
+      !isText(entry.value, maxValueBytes) ||
       typeof entry.revealed !== "boolean" ||
       !fieldTypes.includes(entry.type as CustomFieldType)
     ) {
@@ -768,6 +791,45 @@ function validateCustomItem(
       throw new Error("Trường tùy chỉnh bị trùng.");
     }
     keys.add(entry.key);
+
+    if (entry.id !== undefined) {
+      if (!isText(entry.id, MAX_ID_BYTES, true) || ids.has(entry.id)) {
+        throw new Error("ID trường tùy chỉnh không hợp lệ hoặc bị trùng.");
+      }
+      ids.add(entry.id);
+    }
+    if (entry.label !== undefined && !isText(entry.label, MAX_SHORT_TEXT_BYTES, true)) {
+      throw new Error("Nhãn trường tùy chỉnh không hợp lệ.");
+    }
+    if (entry.sensitive !== undefined && typeof entry.sensitive !== "boolean") {
+      throw new Error("Trạng thái nhạy cảm của trường không hợp lệ.");
+    }
+    if (entry.order !== undefined && (typeof entry.order !== "number" || !Number.isSafeInteger(entry.order) || entry.order < 0 || entry.order >= MAX_CUSTOM_FIELDS)) {
+      throw new Error("Thứ tự trường tùy chỉnh không hợp lệ.");
+    }
+    if (typeof entry.order === "number") {
+      if (orders.has(entry.order)) throw new Error("Thứ tự trường tùy chỉnh bị trùng.");
+      orders.add(entry.order);
+    }
+
+    // Older V2 clients accepted arbitrary strings for URL, number and date.
+    // Preserve those legacy fields while validating every newly introduced type.
+    if (legacyValue) continue;
+    if (entry.type === "URL" && entry.value !== "" && (!isText(entry.value, MAX_URL_BYTES) || !isSafeHttpUrl(entry.value as string))) {
+      throw new Error("URL trường tùy chỉnh không hợp lệ.");
+    }
+    if (entry.type === "email" && entry.value !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.value as string)) {
+      throw new Error("Email trường tùy chỉnh không hợp lệ.");
+    }
+    if (entry.type === "number" && entry.value !== "" && (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(entry.value as string) || !Number.isFinite(Number(entry.value)))) {
+      throw new Error("Số trường tùy chỉnh không hợp lệ.");
+    }
+    if (entry.type === "date" && entry.value !== "" && (!/^\d{4}-\d{2}-\d{2}$/.test(entry.value as string) || !isDateText(entry.value as string) || new Date(entry.value as string).toISOString().slice(0, 10) !== entry.value)) {
+      throw new Error("Ngày trường tùy chỉnh không hợp lệ.");
+    }
+    if (entry.type === "boolean" && entry.value !== "true" && entry.value !== "false") {
+      throw new Error("Giá trị boolean của trường tùy chỉnh không hợp lệ.");
+    }
   }
 }
 

@@ -38,11 +38,14 @@ cấu trúc V1 gồm `issuer`, `account`, `secret`, `algorithm`, `digits`, `peri
 | `environment` | `projectName`, `environment`, `filename`, `rawContent` (nguồn dữ liệu duy nhất), `notes`; tùy chọn: `variables[]` legacy, `serviceName`, `relativePath` |
 | `secure_note` | `content`, optional legacy-compatible `format` (`plaintext` / `markdown`), `pinned` |
 | `recovery_codes` | `service`, `account`, `codes[]` (`id?`, `code`, `used`, `createdAt?`, `usedAt?`), `notes`, optional provider/account fields and Password/TOTP foreign IDs |
-| `custom` | `fields[]` (`key`, `type`, `value`, `revealed`), `notes` |
+| `custom` | `fields[]` (`id?`, `key`, `label?`, `type`, `value`, `revealed`, `sensitive?`, `order?`), `notes`, optional `description`, `templateId` |
 
 `environment` và `api_key` dùng `environment: "development" | "staging" |
-"production"`. `custom.fields[].type` là `text`, `secret`, `URL`, `number`,
-`multiline` hoặc `date`. Không lưu file nhị phân hoặc attachment lớn; không
+"production"`. `custom.fields[].type` hỗ trợ `text`, `secret`, `password`, `URL`,
+`email`, `number`, `multiline`, `date`, `boolean` và `code`. Stable field ID,
+nhãn, sensitivity và thứ tự là tùy chọn để đọc các mục legacy; các mục mới ghi
+đủ metadata cho trường. URL chỉ chấp nhận HTTP(S) không chứa thông tin xác thực;
+email, số, ngày và boolean được kiểm tra theo kiểu. Không lưu file nhị phân hoặc attachment lớn; không
 thực thi hay tự nạp nội dung `.env` vào môi trường server.
 
 ## Giới hạn

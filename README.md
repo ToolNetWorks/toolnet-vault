@@ -11,6 +11,8 @@ Personal encrypted vault and two-factor authenticator.
 - Encrypted environment variables manager with lossless ENV editing
 - Encrypted Secure Notes with local Markdown preview
 - Encrypted Recovery Codes with local import and usage tracking
+- Encrypted Custom Items with typed fields and local templates
+- Client-only password, passphrase, PIN, token and UUID generator (Web Crypto)
 - QR camera and image import
 - Google Authenticator migration
 - AES-256-GCM encryption
@@ -66,6 +68,7 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 - [Environment variables manager](docs/environment-manager.md)
 - [Secure Notes](docs/secure-notes.md)
 - [Recovery Codes](docs/recovery-codes.md)
+- [Custom Items & Password Generator](docs/custom-items-password-generator.md)
 - [Personal vault roadmap](docs/personal-vault-roadmap.md)
 
 ## Security notice

@@ -50,10 +50,10 @@ const servers = [];
 const browserErrors = [];
 const browserWarnings = [];
 const networkPayloads = [];
-const syntheticPassword = " Synthesized·Smoke! 2026 ";
-const syntheticPasswordVisible = syntheticPassword.trim();
-const syntheticApiKey = "  smoke_api·secret! 2026  ";
-const syntheticApiKeyVisible = syntheticApiKey.trim();
+let syntheticPassword = "";
+let syntheticPasswordVisible = "";
+let syntheticApiKey = "";
+let syntheticApiKeyVisible = "";
 const syntheticSshPassword = "  Synthesized·SSH·password! 2026  ";
 const syntheticSshPasswordVisible = syntheticSshPassword.trim();
 const syntheticSshPrivateKey = " -----BEGIN OPENSSH PRIVATE KEY-----\n  synthetic·line  \n-----END OPENSSH PRIVATE KEY----- ";
@@ -912,6 +912,16 @@ async function run() {
     await browserInput(page, "#pw-url", "https://github.example.invalid");
     await browserInput(page, "#pw-username", "synthetic-user");
     await browserInput(page, "#pw-email", "synthetic@example.invalid");
+    await browserClick(page, "Mở trình tạo mật khẩu");
+    await browserSelect(page, ".generator-controls select", "passphrase");
+    await browserClick(page, "Sinh");
+    syntheticPassword = await waitFor(() => page.evaluate(`document.querySelector(".generator-output code")?.textContent || false`), "generated passphrase");
+    syntheticPasswordVisible = syntheticPassword;
+    assert.match(syntheticPassword, /^[A-Z][a-z]+(?:-[A-Z][a-z]+)*-\d{2}$/,
+      "Passphrase generator must create local word strings with the requested number suffix");
+    await browserClick(page, "Dùng giá trị");
+    assert.equal(await page.evaluate(`document.querySelector("#pw-password")?.value`), syntheticPassword,
+      "Generated password must be passed directly to the password editor");
     await browserInput(page, "#pw-password", syntheticPassword);
     await browserInput(page, "#pw-category", "Development");
     await browserInput(page, "#pw-project", "ToolNet");
@@ -960,6 +970,15 @@ async function run() {
     await browserInput(page, "#ak-title", "ToolNet Smoke Key");
     await browserInput(page, "#ak-provider", "ToolNet API");
     await browserInput(page, "#ak-key-name", "smoke-key");
+    await browserClick(page, "Tạo API secret");
+    await browserSelect(page, ".generator-controls select", "token");
+    await browserClick(page, "Sinh");
+    syntheticApiKey = await waitFor(() => page.evaluate(`document.querySelector(".generator-output code")?.textContent || false`), "generated API token");
+    syntheticApiKeyVisible = syntheticApiKey;
+    assert.match(syntheticApiKey, /^[A-Za-z0-9_-]{43}$/, "32 random bytes must produce a base64url API token");
+    await browserClick(page, "Dùng giá trị");
+    assert.equal(await page.evaluate(`document.querySelector("#ak-api-key")?.value`), syntheticApiKey,
+      "Generated API secret must be passed directly to the API Key editor");
     await browserInput(page, "#ak-api-key", syntheticApiKey);
     await browserInput(page, "#ak-access-token", "synthetic-access-token");
     await browserInput(page, "#ak-base-url", "https://api.example.invalid/v1");
@@ -1196,6 +1215,35 @@ async function run() {
     await browserClick(page, "Đóng chi tiết");
     await browserClick(page, "Quay lại kho lưu trữ");
 
+    await browserClick(page, "Mở Kho tùy chỉnh", "button[aria-label='Mở Kho tùy chỉnh']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Thêm mục tùy chỉnh")`), "Custom Items module");
+    await browserClick(page, "Thêm mục tùy chỉnh");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector("#custom-template"))`), "Custom Item editor");
+    await browserInput(page, "#custom-title", "Synthetic Smoke Custom Item");
+    await browserInput(page, "#custom-category", "Synthetic");
+    await browserSelect(page, "#custom-template", "login");
+    await browserClick(page, "Áp dụng");
+    await waitFor(() => page.evaluate(`document.querySelectorAll(".custom-field-editor").length === 3`), "login field template");
+    const customValueIds = await page.evaluate(`[...document.querySelectorAll(".custom-field-editor input[id^='custom-value-']")].map((input) => input.id)`);
+    assert.equal(customValueIds.length, 3, "Login template must expose username, password and URL fields");
+    await browserInput(page, `#${customValueIds[0]}`, "synthetic-custom-user");
+    await browserClick(page, "Sinh giá trị");
+    const syntheticCustomSecret = await page.evaluate(`document.querySelector(".custom-field-editor input[type=password]")?.value`);
+    assert.ok(syntheticCustomSecret && syntheticCustomSecret.length === 20, "Custom password field should generate a secure value");
+    await browserInput(page, `#${customValueIds[2]}`, "https://custom.example.invalid/login");
+    await browserClick(page, "Lưu mục");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết Synthetic Smoke Custom Item"]'))`), "saved encrypted Custom Item");
+    assert.equal(db.getRevision(), 12, "Custom Item creation must update the encrypted vault revision after Recovery Codes usage updates");
+    assert.equal(db.getVault().includes(syntheticCustomSecret), false, "Server storage must never contain a plaintext Custom Item secret");
+    assert.equal(networkPayloads.some((body) => body.includes(syntheticCustomSecret)), false, "Network payloads must never contain a plaintext Custom Item secret");
+    await browserClick(page, "Xem chi tiết Synthetic Smoke Custom Item", "button[aria-label='Xem chi tiết Synthetic Smoke Custom Item']");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticCustomSecret)})`), false, "Custom Item password fields must be masked by default");
+    await browserClick(page, "Hiện trường", "button[aria-label='Hiện trường']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticCustomSecret)})`), "explicitly revealed Custom Item password");
+    await browserClick(page, "Ẩn trường", "button[aria-label='Ẩn trường']");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticCustomSecret)})`), false, "Custom Item password must be masked again after hiding");
+    await browserClick(page, "Đóng chi tiết");
+
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "settings tab before backup export");
@@ -1224,8 +1272,9 @@ async function run() {
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Mở API Keys & Tokens"]') &&
       document.querySelector('[aria-labelledby="storage-api_key"] .storage-count')?.textContent === "1" &&
       document.querySelector('[aria-labelledby="storage-ssh"] .storage-count')?.textContent === "1" &&
-      document.querySelector('[aria-labelledby="storage-environment"] .storage-count')?.textContent === "1")`),
-      "API key, VPS and ENV preserved through encrypted backup and restore");
+      document.querySelector('[aria-labelledby="storage-environment"] .storage-count')?.textContent === "1" &&
+      document.querySelector('[aria-labelledby="storage-custom"] .storage-count')?.textContent === "1")`),
+      "API key, VPS, ENV and Custom Item preserved through encrypted backup and restore");
     await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     await browserClick(page, "Xem chi tiết GitHub", "button[aria-label='Xem chi tiết GitHub']");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhân bản")`),
@@ -1233,7 +1282,7 @@ async function run() {
     await browserClick(page, "Xóa", "button");
     await waitFor(() => page.evaluate(`!document.querySelector('button[aria-label="Xem chi tiết GitHub"]')`),
       "confirmed password deletion");
-    assert.equal(db.getRevision(), 12, "Password deletion must update the encrypted vault revision");
+    assert.equal(db.getRevision(), 13, "Password deletion must update the encrypted vault revision after Custom Item persistence");
 
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Tải bản sao")`),
@@ -1330,7 +1379,7 @@ async function run() {
   const hydrationWarnings = browserWarnings.filter((warning) => /hydration|did not match|server html/i.test(warning));
   assert.deepEqual(hydrationWarnings, [], "React hydration must not produce warnings");
   console.log("Production HTTPS security smoke: PASS");
-  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, encrypted ENV create/detail/masked values/copy and safe template export, Secure Notes CRUD/reveal/Markdown XSS and URL policy, Recovery Codes local bulk import/preview/masking/usage state and Password/TOTP links, no plaintext sensitive data in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
+  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, Web Crypto passphrase and token generation with form integration, encrypted Custom Item templates/secrets/CRUD/masking and backup restore, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, encrypted ENV create/detail/masked values/copy and safe template export, Secure Notes CRUD/reveal/Markdown XSS and URL policy, Recovery Codes local bulk import/preview/masking/usage state and Password/TOTP links, no plaintext sensitive data in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
   console.log("Database: isolated HTTPS Hrana-compatible in-memory fixture; no production database or real 2FA data used.");
 }
 
