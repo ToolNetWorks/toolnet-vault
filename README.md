@@ -49,6 +49,7 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 ## Documentation
 
 - [Security](docs/security.md)
+- [Deployment](docs/deployment.md)
 - [PWA and offline mode](docs/pwa-offline.md)
 - [Backup and restore](docs/backup-restore.md)
 
