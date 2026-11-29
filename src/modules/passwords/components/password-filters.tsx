@@ -3,6 +3,7 @@
 import {
   Search,
 } from "lucide-react";
+import { ImportExportShortcut } from "@/modules/import-export/components/import-export-shortcut";
 
 import type {
   PasswordFilterState,
@@ -78,6 +79,7 @@ export function PasswordFilters({
             </option>
           ))}
         </select>
+        <ImportExportShortcut />
       </div>
 
       <div className="password-filters">

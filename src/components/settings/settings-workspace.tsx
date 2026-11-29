@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import {
+  ArrowLeftRight,
   Database,
   Info,
   Palette,
@@ -12,6 +14,13 @@ import {
 import { OfflineControls } from "@/components/pwa/offline-controls";
 
 import type { useVault } from "@/core/vault/use-vault";
+import { ImportExportWorkspace } from "@/modules/import-export/components/import-export-workspace";
+import {
+  clearImportExportShortcut,
+  getImportExportShortcut,
+  getImportExportShortcutServer,
+  subscribeImportExportShortcut,
+} from "@/modules/import-export/utils/import-export-shortcut";
 
 import { AccountSettings } from "./account-settings";
 import { AppInfoSettings } from "./app-info-settings";
@@ -35,6 +44,19 @@ export function SettingsWorkspace({
   preview,
   version,
 }: Props) {
+  const shortcut = useSyncExternalStore(
+    subscribeImportExportShortcut,
+    getImportExportShortcut,
+    getImportExportShortcutServer,
+  );
+  const importExportRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!shortcut) return;
+    importExportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    clearImportExportShortcut();
+  }, [shortcut]);
+
   return (
     <>
       <div className="page-heading">
@@ -66,6 +88,23 @@ export function SettingsWorkspace({
         </h2>
 
         <BackupSettings vault={vault} />
+      </section>
+
+      <section
+        ref={importExportRef}
+        className="settings-group"
+        id="settings-import-export"
+        aria-labelledby="settings-import-export-title"
+      >
+        <h2 id="settings-import-export-title">
+          <ArrowLeftRight size={19} aria-hidden="true" />
+          Nhập &amp; xuất dữ liệu
+        </h2>
+
+        <ImportExportWorkspace
+          vault={vault}
+          initialMode={shortcut?.mode ?? "import"}
+        />
       </section>
 
       {!preview && (

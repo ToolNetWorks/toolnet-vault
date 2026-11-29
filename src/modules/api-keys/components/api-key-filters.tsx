@@ -3,6 +3,7 @@
 import {
   Search,
 } from "lucide-react";
+import { ImportExportShortcut } from "@/modules/import-export/components/import-export-shortcut";
 
 import type {
   ItemEnvironment,
@@ -89,6 +90,7 @@ export function ApiKeyFilters({
             </option>
           ))}
         </select>
+        <ImportExportShortcut />
       </div>
 
       <div className="password-filters">

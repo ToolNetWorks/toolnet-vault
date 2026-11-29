@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
-  ArrowRight, Braces, Check, Clock3, Code2, Database, FileText,
+  ArrowLeftRight, ArrowRight, Braces, Check, Clock3, Code2, Database, FileText,
   Fingerprint, FolderClosed, KeyRound, LifeBuoy, LockKeyhole, Plus,
   Search, Server, ShieldCheck, Smartphone, Star, StickyNote, TriangleAlert,
   Upload, Vault, type LucideIcon,
@@ -15,6 +15,7 @@ import { itemDisplayMetadata, itemTypeLabel } from "@/modules/global-search/comp
 import { calculateStorageUsage, getVaultStatistics } from "../utils/vault-statistics";
 import { analyzeSecurityHealth } from "../utils/security-health";
 import { canQuickCreate } from "@/components/layout/vault-navigation";
+import { requestImportExport } from "@/modules/import-export/utils/import-export-shortcut";
 
 type VaultController = ReturnType<typeof useVault>;
 export type DashboardAction = "create" | "import" | "generate";
@@ -145,6 +146,7 @@ export function DashboardWorkspace({ data, vault, preview, onNavigate, onSearch 
             </button>;
           })}
           <button className="dashboard-action" type="button" disabled={vault.busy || !canQuickCreate("password", vault.schemaVersion, vault.v2WriteEnabled)} title={vault.schemaVersion !== 2 ? "Cần nâng cấp Schema V2 tường minh trước khi tạo mục." : !vault.v2WriteEnabled ? "Ghi Schema V2 chưa được bật cho bản dựng này." : undefined} onClick={() => navigateAction("password", "generate")}><Fingerprint size={17} /><span>Tạo mật khẩu</span></button>
+          <button className="dashboard-action" type="button" disabled={vault.busy || !vault.canUse()} onClick={() => { requestImportExport("import"); onNavigate("settings"); }}><ArrowLeftRight size={17} /><span>Nhập/Xuất dữ liệu</span></button>
           <button className="dashboard-action" type="button" onClick={() => onNavigate("settings")}><Database size={17} /><span>Sao lưu Vault</span></button>
           <button className="dashboard-action" type="button" onClick={vault.lock}><LockKeyhole size={17} /><span>Khóa Vault</span></button>
         </div>

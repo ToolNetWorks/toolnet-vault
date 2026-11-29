@@ -22,6 +22,8 @@ Personal encrypted vault and two-factor authenticator.
 - PWA for mobile and desktop
 - Read-only offline mode
 - Encrypted backup and restore
+- Universal import from 13 password managers/formats with an 8-step wizard
+- Encrypted full/subset backup and controlled plaintext export with reauthentication
 - Master password rotation
 - Cloudflare Zero Trust Access
 - Automatic vault locking
@@ -73,6 +75,10 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 - [Dashboard](docs/dashboard.md)
 - [Global Search](docs/global-search.md)
 - [Security Health](docs/security-health.md)
+- [Import & Export](docs/import-export.md)
+- [Import formats](docs/import-formats.md)
+- [Import security](docs/import-security.md)
+- [Export security](docs/export-security.md)
 - [Personal vault roadmap](docs/personal-vault-roadmap.md)
 
 ## Security notice

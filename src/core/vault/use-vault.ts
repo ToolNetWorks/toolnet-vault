@@ -674,6 +674,44 @@ export function useVault(
     });
   };
 
+  /**
+   * Encrypted backup of a selected subset. Reuses the current unlocked session
+   * and the exact existing envelope format; links to items outside the subset
+   * are removed so no extra credential is included silently.
+   */
+  const exportBackupSubset = async (ids: string[]) => {
+    return securityOperation(async (current, check) => {
+      if (!Array.isArray(ids) || ids.length === 0) {
+        throw new Error("Chưa chọn item để sao lưu.");
+      }
+      const selected = new Set(ids);
+      const source = current.session.data as VaultDataV2;
+      const items = source.items
+        .filter((item) => selected.has(item.id))
+        .map((item) => {
+          if (item.type === "password" && item.totpId && !selected.has(item.totpId)) {
+            const next = { ...item };
+            delete next.totpId;
+            return next;
+          }
+          if (item.type === "recovery_codes") {
+            const next = { ...item };
+            if (next.passwordId && !selected.has(next.passwordId)) delete next.passwordId;
+            if (next.totpId && !selected.has(next.totpId)) delete next.totpId;
+            return next;
+          }
+          return item;
+        });
+      const subset: VaultDataV2 = { version: 2, items };
+      validateV2Data(subset);
+      const stored = resolveStoredData(subset, current.schemaVersion);
+      validateVaultData(stored);
+      const encrypted = await sealVault(current.session, stored);
+      check();
+      return createBackup(encrypted);
+    });
+  };
+
   const restoreBackup = async (backup: VaultBackup, password: string) => {
     return securityOperation(async (current, check, markWrite) => {
       validateBackup(backup);
@@ -936,6 +974,7 @@ export function useVault(
     updateLockOnAppSwitch,
     commit,
     exportBackup,
+    exportBackupSubset,
     restoreBackup,
     changeMasterPassword,
     canUse,

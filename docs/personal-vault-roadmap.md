@@ -16,7 +16,7 @@ ngược.
 | 10.6 | Secure Notes & Recovery Codes | Đã triển khai; Schema V2 Write vẫn theo flag hiện hành |
 | 10.7 | Custom Items & Password Generator | Đã triển khai; ghi Schema V2 production vẫn theo flag hiện hành |
 | 10.8 | Dashboard, Global Search & Security Health | Đã triển khai cục bộ; không tự migrate hoặc bật ghi Schema V2 |
-| 10.9 | Import & Export | Chưa triển khai |
+| 10.9 | Import & Export | Đã triển khai; không bật ghi V2 production |
 | 10.10 | Security Audit & Production Testing | Chưa triển khai |
 
 ## 10.1 — Multi-Type Vault Architecture
@@ -120,8 +120,22 @@ Search](global-search.md), [Security Health](security-health.md).
 
 ## 10.9 — Import & Export
 
-Nhập/xuất có kiểm soát theo từng loại, giữ định dạng backup hiện tại và kiểm tra
-giới hạn kích thước trước khi ghi.
+Đã triển khai `src/modules/import-export/`: Settings → Nhập & xuất dữ liệu (không
+thêm tab), lối tắt từ Dashboard và từ toolbar Password/API Key/SSH/ENV. Import
+wizard 8 bước với nhận diện định dạng theo nội dung, parser CSV/JSON/XML tự xây
+và kiểm thử, 13 adapter nguồn, intermediate model chung, ánh xạ Custom CSV,
+phát hiện trùng/xung đột dùng chung luật backup merge, và **một** encrypted
+commit duy nhất qua Vault Controller. Export gồm backup mã hóa toàn bộ/tập con
+(theo loại, project, item đã chọn) và các xuất plaintext có xác nhận + xác thực
+lại Master Password.
+
+Giữ nguyên 4 tab Bottom Navigation, PWA offline chỉ TOTP và cache version được
+làm mới. Không upload file import, không gửi dữ liệu tới AI/analytics, không
+endpoint plaintext, không crypto session hay database mới. Item V2 bị chặn rõ
+ràng nếu Vault đang lưu V1 hoặc cờ `NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE=false`.
+Không tự migrate, không bật ghi V2 production và không triển khai 10.10.
+Chi tiết: [Import & Export](import-export.md), [Import formats](import-formats.md),
+[Import security](import-security.md), [Export security](export-security.md).
 
 ## 10.10 — Security Audit & Production Testing
 

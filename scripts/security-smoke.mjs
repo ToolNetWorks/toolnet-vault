@@ -33,6 +33,18 @@ function findChrome() {
   throw new Error("Chrome/Chromium not found; set CHROME_BIN");
 }
 
+function runImportExportSmoke() {
+  const result = spawnSync(
+    process.execPath,
+    ["--import", "tsx", "scripts/import-export-smoke.ts"],
+    { cwd: root, encoding: "utf8" },
+  );
+  if (result.status !== 0) {
+    throw new Error(`Import/export security smoke failed: ${result.stderr || result.stdout}`);
+  }
+  console.log(result.stdout.trim());
+}
+
 const chromePath = findChrome();
 const expectedDbToken = `smoke-${randomBytes(18).toString("hex")}`;
 const testEmail = "security-smoke@example.invalid";
@@ -1410,8 +1422,9 @@ async function run() {
   assert.deepEqual(browserErrors, [], "Browser console and runtime errors must be empty");
   const hydrationWarnings = browserWarnings.filter((warning) => /hydration|did not match|server html/i.test(warning));
   assert.deepEqual(hydrationWarnings, [], "React hydration must not produce warnings");
+  runImportExportSmoke();
   console.log("Production HTTPS security smoke: PASS");
-  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, Web Crypto passphrase and token generation with form integration, encrypted Custom Item templates/secrets/CRUD/masking and backup restore, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, encrypted ENV create/detail/masked values/copy and safe template export, Secure Notes CRUD/reveal/Markdown XSS and URL policy, Recovery Codes local bulk import/preview/masking/usage state and Password/TOTP links, local Dashboard counts/revision and masked health, metadata-only Global Search without query requests, target navigation and mobile search query cleanup, no plaintext sensitive data in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
+  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, Web Crypto passphrase and token generation with form integration, encrypted Custom Item templates/secrets/CRUD/masking and backup restore, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, encrypted ENV create/detail/masked values/copy and safe template export, Secure Notes CRUD/reveal/Markdown XSS and URL policy, Recovery Codes local bulk import/preview/masking/usage state and Password/TOTP links, local Dashboard counts/revision and masked health, metadata-only Global Search without query requests, target navigation and mobile search query cleanup, no plaintext sensitive data in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, import/export synthetic parser and session guards, and clean browser console.");
   console.log("Database: isolated HTTPS Hrana-compatible in-memory fixture; no production database or real 2FA data used.");
 }
 

@@ -3,6 +3,7 @@
 import {
   Search,
 } from "lucide-react";
+import { ImportExportShortcut } from "@/modules/import-export/components/import-export-shortcut";
 
 import type {
   SshAuthMethod,
@@ -104,6 +105,7 @@ export function SshFilters({
             </option>
           ))}
         </select>
+        <ImportExportShortcut />
       </div>
 
       <div className="password-filters ssh-filters">

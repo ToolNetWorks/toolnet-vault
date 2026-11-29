@@ -2475,3 +2475,491 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Import & Export workspace (phase 10.9)
+   Monochrome, no gradients/glow/glass; reuses existing design tokens.
+   --------------------------------------------------------------------------- */
+
+.ie-workspace {
+  display: block;
+}
+
+.ie-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ie-tab {
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.ie-tab.active {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.ie-step {
+  padding-top: 10px;
+}
+
+.ie-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.ie-step-dot {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ie-step-dot.active {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.ie-top-actions {
+  justify-content: flex-end;
+  margin-top: 0;
+}
+
+.ie-source-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.ie-source {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  min-height: 64px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ie-source:hover {
+  background: var(--hover);
+}
+
+.ie-source.active {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+
+.ie-source strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ie-source span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ie-unsupported {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.ie-unsupported h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ie-unsupported-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ie-unsupported-row strong {
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.ie-unsupported-row span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ie-dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.ie-dropzone.active {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+
+.ie-paste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ie-paste label,
+.ie-mapping-row label {
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.ie-paste textarea {
+  width: 100%;
+  font-size: 12px;
+}
+
+.ie-file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.ie-file-info strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ie-file-info span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ie-candidates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.ie-candidate {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ie-candidate.active {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+
+.ie-candidate strong {
+  font-size: 12px;
+}
+
+.ie-candidate span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ie-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.ie-summary-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.ie-summary-grid strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ie-summary-grid span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ie-type-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ie-note-list {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ie-note-list li {
+  margin-bottom: 4px;
+}
+
+.ie-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 14px 0 8px;
+}
+
+.filter-chip {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.ie-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.ie-item-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.ie-item-select {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ie-item-select input {
+  accent-color: var(--accent);
+}
+
+.ie-item-title {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.ie-item-meta,
+.ie-item-secret,
+.ie-item-warning,
+.ie-item-error {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ie-item-error {
+  color: #d94e4e;
+}
+
+.ie-conflict-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.ie-conflict-controls label,
+.ie-check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.ie-conflict-controls input,
+.ie-check input {
+  accent-color: var(--accent);
+}
+
+.ie-conflict-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.ie-mapping-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.ie-mapping-row input {
+  width: 100%;
+  max-width: 320px;
+}
+
+.ie-mapping-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.ie-mapping-table .ie-mapping-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ie-mapping-source {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ie-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ie-scope-grid {
+  margin: 12px 0;
+}
+
+.ie-warning {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--muted);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.ie-warning strong {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.ie-warning p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.ie-shortcut {
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+@media (max-width: 768px) {
+  .ie-source-grid,
+  .ie-candidates {
+    grid-template-columns: 1fr;
+  }
+
+  .ie-stepper {
+    gap: 4px;
+  }
+
+  .ie-step-dot {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+
+  .wizard-actions {
+    justify-content: stretch;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .wizard-actions button {
+    flex: 1 1 auto;
+  }
+
+  .ie-mapping-table .ie-mapping-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ie-mapping-row input,
+  .ie-mapping-row select {
+    max-width: 100%;
+  }
+}

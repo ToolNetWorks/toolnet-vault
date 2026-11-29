@@ -94,3 +94,24 @@ có thể từ chối client cũ qua header `X-ToolNet-Vault-Write-Protocol` và
 Trong Giai đoạn 10.6, biến production vẫn phải là
 `NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE=false`; các bài security smoke dùng một build
 isolated với cờ `true` và database in-memory, không phải production.
+
+## Giai đoạn 10.9 — Import & Export
+
+Import/export không định nghĩa thêm phiên bản schema hay envelope. Backup vẫn dùng
+`format: "toolnet-vault-backup"`, `version: 1` và envelope AES-256-GCM `version: 1`;
+nội dung giải mã có thể là V1 hoặc V2 và được chuẩn hóa trong bộ nhớ.
+
+- Restore backup V1/V2 và mixed-type vẫn dùng `mergeBackupData` hiện có.
+- Backup tập con dùng `exportBackupSubset(ids)`: lọc `VaultDataV2` trong bộ nhớ,
+  bỏ liên kết tới item ngoài phạm vi, `resolveStoredData` theo schema đang lưu,
+  seal bằng khóa phiên hiện tại (IV mới). Không đổi Master Password/Quick Unlock.
+- Import dùng `commitImportItems()` → một lời gọi `vault.commit(candidate)`;
+  controller vẫn ghi đúng phiên bản đang lưu.
+- Với item `totp`, import tiếp tục tương thích Vault V1. Với 7 loại còn lại,
+  `assertV2Writable()` yêu cầu stored schema V2 **và** cờ public write V2; nếu
+  không, wizard chặn trước khi ghi. Không gọi `migrateToV2()` tự động, không
+  downgrade Vault V2 đã có item mới.
+- `Custom JSON` (`toolnet-vault-export` v1) tạo ID mới cho từng item trong batch
+  và ánh xạ lại liên kết Password ↔ TOTP ↔ Recovery Codes, tránh collision ID nguồn.
+
+Xem [import-export.md](import-export.md) và [import-security.md](import-security.md).

@@ -240,3 +240,11 @@ export function mergeBackupData(
 
   return { data, added, duplicates, conflicts };
 }
+
+/**
+ * Reused by the universal import pipeline so duplicate/conflict classification
+ * follows exactly the same identity and credential rules as backup restore.
+ * These are aliases — no second identity implementation is introduced.
+ */
+export const vaultItemIdentity = identity;
+export const vaultItemFingerprint = fingerprint;
