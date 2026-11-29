@@ -207,7 +207,7 @@ async function unlock(masterPassword: string): Promise<void> {
     info.textContent = "Bản sao ngày " +
       new Date(snapshot.savedAt).toLocaleString("vi-VN") +
       " · Revision " + snapshot.vault.revision +
-      " · Chỉ hiển thị Authenticator; bản sao mã hóa chứa toàn bộ mục V2, gồm cả VPS & SSH.";
+      " · Chỉ hiển thị Authenticator; bản sao mã hóa chứa toàn bộ mục V2, gồm VPS & SSH và Environment.";
     renderAccounts(getTotpItems(data));
     unlockPanel.hidden = true;
     accountsPanel.hidden = false;

@@ -2040,3 +2040,260 @@ input:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+/* Environment variables manager */
+.env-form-section,
+.env-meta,
+.env-variables,
+.env-raw-editor,
+.env-import,
+.env-export {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.env-form-section h3,
+.env-raw-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.env-monospace {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.env-import-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.env-import .secondary-button {
+  cursor: pointer;
+}
+
+.env-file-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.env-file-input::file-selector-button {
+  display: none;
+}
+
+.env-import-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.env-variables-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.env-issues {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 10px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.env-issue-error {
+  color: #d94e4e;
+}
+
+.env-issue-warning {
+  color: var(--muted);
+}
+
+.env-variable-head,
+.env-variable-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(120px, 2fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.env-variable-head {
+  padding: 0 8px 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.env-variable-row {
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.env-variable-key,
+.env-variable-value,
+.env-variable-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.env-variable-key code,
+.env-variable-value code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.env-variable-key input,
+.env-variable-value input {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.env-variable-actions {
+  justify-content: flex-end;
+}
+
+.env-variable-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 8px;
+}
+
+.env-variable-add input {
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.env-editor-switch {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.env-editor-switch button {
+  flex: 1;
+}
+
+.env-raw-body {
+  display: flex;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.env-line-numbers {
+  display: flex;
+  flex-direction: column;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: right;
+  user-select: none;
+}
+
+.env-raw-body textarea {
+  flex: 1;
+  min-height: 260px;
+  min-width: 0;
+  resize: vertical;
+  border: 0;
+  background: var(--background);
+  color: var(--text);
+}
+
+.env-save-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background: var(--surface);
+}
+
+.env-compare-selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.env-compare-list {
+  display: grid;
+  gap: 4px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.env-compare-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.env-compare-values {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+@media (max-width: 768px) {
+  .env-variable-head {
+    display: none;
+  }
+
+  .env-variable-row,
+  .env-variable-add {
+    grid-template-columns: 1fr;
+  }
+
+  .env-variable-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .env-compare-selects {
+    grid-template-columns: 1fr;
+  }
+}

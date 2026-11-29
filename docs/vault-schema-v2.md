@@ -35,7 +35,7 @@ cấu trúc V1 gồm `issuer`, `account`, `secret`, `algorithm`, `digits`, `peri
 | `password` | `serviceName`, `websiteUrl`, `username`, `email`, `password`, `notes`, `totpId?` |
 | `api_key` | `provider`, `keyName`, `apiKey`, `accessToken`, `endpoint`, `environment`, `expirationDate`, `notes` |
 | `ssh` | `serverName`, `host`, `port`, `username`, `password`, `privateKey`, `publicKey`, `passphrase`, `provider`, `region`, `notes`; tùy chọn: `hostname`, `ipv4`, `ipv6`, `authMethod`, `operatingSystem`, `cpu`, `ram`, `storage`, `price`, `currency`, `billingCycle`, `expiresAt`, `nextRenewalAt`, ... |
-| `environment` | `projectName`, `environment`, `filename`, `variables[]`, `rawContent`, `notes` |
+| `environment` | `projectName`, `environment`, `filename`, `rawContent` (nguồn dữ liệu duy nhất), `notes`; tùy chọn: `variables[]` legacy, `serviceName`, `relativePath` |
 | `secure_note` | `content` |
 | `recovery_codes` | `service`, `account`, `codes[]` (`code`, `used`), `notes` |
 | `custom` | `fields[]` (`key`, `type`, `value`, `revealed`), `notes` |
@@ -54,7 +54,7 @@ thực thi hay tự nạp nội dung `.env` vào môi trường server.
 | Mỗi mục (UTF-8) | 256 KiB |
 | Secret / khóa / giá trị trường | 4 KiB (SSH private/public key: 16 KiB; biến env: 8 KiB) |
 | Ghi chú | 8 KiB |
-| Nội dung `.env` thô | 128 KiB |
+| Nội dung `.env` thô | 128 KiB (từ 10.5: `variables` tùy chọn, không lưu trùng secret) |
 | Số thẻ / biến / mã khôi phục / trường tùy chỉnh | 20 / 200 / 100 / 50 |
 
 Ciphertext dạng base64 bị giới hạn 4 MiB bởi `encryption.ts`; body sync tối đa

@@ -149,9 +149,11 @@ export interface EnvironmentItem
   projectName: string;
   environment: ItemEnvironment;
   filename: string;
-  variables: EnvironmentVariable[];
+  variables?: EnvironmentVariable[];
   rawContent: string;
   notes: string;
+  serviceName?: string;
+  relativePath?: string;
 }
 
 export interface SecureNoteItem

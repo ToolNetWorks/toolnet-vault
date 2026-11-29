@@ -322,7 +322,7 @@ test("Encrypted V2 envelope contains no plaintext secret", async () => {
     apiKeyItem.accessToken!,
     sshItem.privateKey,
     sshItem.passphrase,
-    environmentItem.variables[0].value,
+    environmentItem.variables![0].value,
     secureNoteItem.content,
     recoveryCodesItem.codes[0].code,
     customItem.fields[0].value,

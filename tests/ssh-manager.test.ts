@@ -1336,5 +1336,5 @@ test("UI and offline source keep secrets masked and avoid storage or network", (
     "utf8",
   );
   assert.ok(worker.includes("__BUILD_VERSION__"));
-  assert.ok(worker.includes("VPS & SSH"));
+  assert.ok(worker.includes("VPS, SSH and ENV"));
 });

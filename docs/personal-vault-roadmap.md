@@ -12,7 +12,7 @@ ngược.
 | 10.2 | Password Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.3 | API Key Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.4 | VPS & SSH Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
-| 10.5 | Environment Variables Manager | Chưa triển khai |
+| 10.5 | Environment Variables Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.6 | Secure Notes & Recovery Codes | Chưa triển khai |
 | 10.7 | Custom Items & Password Generator | Chưa triển khai |
 | 10.8 | Dashboard & Global Search | Chưa triển khai |
@@ -68,8 +68,16 @@ riêng. Chi tiết tại [ssh-manager.md](ssh-manager.md).
 
 ## 10.5 — Environment Variables Manager
 
-Quản lý key/value và nội dung `.env` gốc. Không thực thi hay nạp vào môi trường
-server.
+Đã có: tạo file trống/import file/dán nội dung, CRUD, favorite, tìm kiếm và lọc
+theo project/service/environment/duplicate/warning, parser dotenv thuần túy
+không thực thi, lossless round-trip kể cả BOM/CRLF/comment/duplicate, Variables
+Editor và Raw Editor, copy/tải ENV và template an toàn, so sánh A/B không auto
+merge, backup/restore mixed-type theo project+service+filename+path+environment
+và offline vẫn chỉ render TOTP. `rawContent` là nguồn dữ liệu duy nhất.
+
+Chưa có: dialect shell/Docker Compose đầy đủ, kiểm tra giá trị với provider,
+đồng bộ tới dịch vụ khác và Web SSH (không thuộc giai đoạn này). Ghi V2 production
+cần rollout riêng. Chi tiết tại [environment-manager.md](environment-manager.md).
 
 ## 10.6 — Secure Notes & Recovery Codes
 

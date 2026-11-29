@@ -587,6 +587,48 @@ function validateEnvironmentItem(
     !isText(value.filename, MAX_SHORT_TEXT_BYTES) ||
     !isText(value.rawContent, MAX_ENV_FILE_BYTES) ||
     !isText(value.notes, MAX_NOTES_BYTES) ||
+    !isOptionalText(
+      value,
+      "serviceName",
+      MAX_SHORT_TEXT_BYTES,
+    ) ||
+    !isOptionalText(
+      value,
+      "relativePath",
+      MAX_URL_BYTES,
+    )
+  ) {
+    throw new Error(
+      "Thông tin biến môi trường không hợp lệ.",
+    );
+  }
+
+  if (
+    (typeof value.filename === "string" &&
+      (value.filename.startsWith("/") ||
+        value.filename.includes("..") ||
+        /[\u0000-\u001F\u007F-\u009F\\:]/.test(
+          value.filename,
+        ))) ||
+    (typeof value.relativePath === "string" &&
+      (value.relativePath.startsWith("/") ||
+        value.relativePath.split("/").some(
+          (part) => part === "..",
+        ) ||
+        /[\u0000-\u001F\u007F-\u009F\\:]/.test(
+          value.relativePath,
+        )))
+  ) {
+    throw new Error(
+      "Đường dẫn file ENV không hợp lệ.",
+    );
+  }
+
+  if (value.variables === undefined) {
+    return;
+  }
+
+  if (
     !Array.isArray(value.variables) ||
     value.variables.length > MAX_ENV_VARIABLES
   ) {
@@ -595,7 +637,6 @@ function validateEnvironmentItem(
     );
   }
 
-  const keys = new Set<string>();
   for (const entry of value.variables) {
     if (
       !isRecord(entry) ||
@@ -606,10 +647,6 @@ function validateEnvironmentItem(
         "Biến môi trường không hợp lệ.",
       );
     }
-    if (keys.has(entry.key)) {
-      throw new Error("Biến môi trường bị trùng.");
-    }
-    keys.add(entry.key);
   }
 }
 

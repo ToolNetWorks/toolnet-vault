@@ -1,7 +1,7 @@
 "use strict";
-/* Cache shell for Schema V2 snapshots including encrypted VPS & SSH items. */
+/* Cache shell for Schema V2 snapshots including encrypted VPS, SSH and ENV items. */
 const PREFIX = "toolnet-vault-shell-";
-const CACHE_NAME = PREFIX + "d0b7d1771aa23077";
+const CACHE_NAME = PREFIX + "aad625ce83b740f6";
 const ASSETS = {
   "/vault-offline.html": "text/html",
   "/vault-offline.css": "text/css",

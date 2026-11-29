@@ -84,7 +84,9 @@ function identity(item: VaultItem): string {
       return JSON.stringify([
         item.type,
         lower(item.projectName),
+        lower(item.serviceName ?? ""),
         lower(item.filename),
+        lower(item.relativePath ?? ""),
         item.environment,
       ]);
     case "secure_note":
@@ -144,8 +146,8 @@ function fingerprint(item: VaultItem): string {
       ]);
     case "environment":
       return JSON.stringify([
-        item.variables,
         item.rawContent,
+        item.variables ?? [],
       ]);
     case "secure_note":
       return JSON.stringify([item.content]);

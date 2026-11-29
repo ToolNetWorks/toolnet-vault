@@ -41,6 +41,10 @@ import {
   SshList,
 } from "@/modules/ssh";
 
+import {
+  EnvironmentList,
+} from "@/modules/environment";
+
 type VaultController = ReturnType<typeof useVault>;
 
 interface StorageGroupDefinition {
@@ -166,6 +170,18 @@ export function StorageWorkspace({
     );
   }
 
+  if (
+    openGroup === "environment" &&
+    vault
+  ) {
+    return (
+      <EnvironmentList
+        vault={vault}
+        onBack={() => setOpenGroup(null)}
+      />
+    );
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -180,7 +196,7 @@ export function StorageWorkspace({
       <p className="storage-notice">
         {preview
           ? "Bản xem trước không chứa dữ liệu thật. Nhóm Mật khẩu cần Vault đã mở khóa."
-          : "Nhóm Mật khẩu, API Keys và VPS & SSH đã sẵn sàng. Các nhóm khác đang được xây dựng ở giai đoạn tiếp theo."}
+          : "Nhóm Mật khẩu, API Keys, VPS & SSH và Environment Variables đã sẵn sàng. Các nhóm khác đang được xây dựng ở giai đoạn tiếp theo."}
       </p>
 
       <div className="storage-grid">
@@ -190,6 +206,7 @@ export function StorageWorkspace({
             !preview &&
             (group.type === "api_key" ||
               group.type === "ssh" ||
+              group.type === "environment" ||
               (group.type === "password" &&
                 Boolean(onOpenAuthenticator)));
 

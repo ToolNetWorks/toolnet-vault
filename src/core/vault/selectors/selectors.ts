@@ -3,6 +3,7 @@ import {
 } from "../schema/types";
 
 import type {
+  EnvironmentItem,
   SshItem,
   VaultDataV2,
   VaultItem,
@@ -28,6 +29,32 @@ function sshSearchFields(item: SshItem): string[] {
     item.category,
     item.instanceType ?? "",
     ...(item.tags ?? []),
+  ];
+}
+
+function environmentSearchFields(
+  item: EnvironmentItem,
+): string[] {
+  const keys = item.rawContent
+    .split(/\r?\n/)
+    .map((line) =>
+      /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(
+        line,
+      )?.[1] ?? "",
+    )
+    .filter(Boolean);
+
+  return [
+    item.title,
+    item.projectName,
+    item.serviceName ?? "",
+    item.filename,
+    item.relativePath ?? "",
+    item.environment,
+    item.project,
+    item.category,
+    ...(item.tags ?? []),
+    ...keys,
   ];
 }
 
@@ -91,7 +118,7 @@ export function searchItems(
             : item.type === "ssh"
               ? sshSearchFields(item).join(" ")
               : item.type === "environment"
-                ? item.projectName
+                ? environmentSearchFields(item).join(" ")
                 : item.type === "recovery_codes"
                   ? item.service
                   : "",
