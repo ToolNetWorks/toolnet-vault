@@ -7,6 +7,8 @@ import type {
 } from "../storage/indexed-db";
 
 import {
+  WRITE_PROTOCOL_HEADER,
+  VAULT_WRITE_PROTOCOL_V2,
   validateSyncEnvelope,
 } from "./protocol";
 
@@ -37,6 +39,12 @@ async function requestVault(
   if (response.status === 409) {
     throw new Error(
       "Vault đã được cập nhật trên thiết bị khác.",
+    );
+  }
+
+  if (response.status === 426) {
+    throw new Error(
+      "Ứng dụng cần được cập nhật trước khi ghi Vault. Vui lòng tải lại trang.",
     );
   }
 
@@ -97,6 +105,9 @@ export async function saveRemoteVault(
 
     headers: {
       "Content-Type": "application/json",
+      [WRITE_PROTOCOL_HEADER]: String(
+        VAULT_WRITE_PROTOCOL_V2,
+      ),
     },
 
     body: JSON.stringify({

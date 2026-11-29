@@ -80,4 +80,7 @@ Mặc định Giai đoạn 10.1 vẫn ghi schema V1 để sản xuất không th
 Controller chuẩn hóa sang V2 trong bộ nhớ, nhưng `resolveStoredData` ghi lại
 đúng phiên bản đang lưu. Nếu Vault đã lưu V2 thì tiếp tục ghi V2. Ghi V2 mới
 chỉ bật khi đặt `NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE=true` sau khi client được
-cập nhật và di chuyển được gọi rõ ràng bởi người dùng.
+cập nhật và di chuyển được gọi rõ ràng bởi người dùng. Từ Giai đoạn 10.2, server
+có thể từ chối client cũ qua header `X-ToolNet-Vault-Write-Protocol` và biến
+`VAULT_MIN_WRITE_PROTOCOL=2`, độc lập với cờ public của client. Xem
+[password-manager.md](password-manager.md).

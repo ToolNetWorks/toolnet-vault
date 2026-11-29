@@ -59,6 +59,7 @@ interface WorkspaceProps {
   email?: string;
   accessTeamDomain: string;
   version: string;
+  onNavigate?: (tab: VaultTab) => void;
 }
 
 interface AccountListProps {
@@ -407,6 +408,7 @@ export function VaultWorkspace({
   email,
   accessTeamDomain,
   version,
+  onNavigate,
 }: WorkspaceProps) {
   const vault = useVault(preview);
 
@@ -503,7 +505,13 @@ export function VaultWorkspace({
       )}
 
       {activeTab === "storage" && (
-        <StorageWorkspace data={vault.data} />
+        <StorageWorkspace
+          data={vault.data}
+          vault={vault}
+          onOpenAuthenticator={() => {
+            onNavigate?.("authenticator");
+          }}
+        />
       )}
 
       {activeTab === "settings" && (

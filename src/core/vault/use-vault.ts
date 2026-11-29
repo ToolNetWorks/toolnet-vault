@@ -42,6 +42,10 @@ import type {
 } from "./schema/version";
 
 import {
+  canPersistSchemaV2,
+} from "./schema/version";
+
+import {
   createVaultController,
 } from "./controller";
 import { createBackup, validateBackup, type VaultBackup } from "@/core/backup/format";
@@ -874,6 +878,7 @@ export function useVault(
   return {
     ...controller,
     schemaVersion,
+    v2WriteEnabled: canPersistSchemaV2(),
     mode,
     data,
     busy,

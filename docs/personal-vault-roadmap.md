@@ -9,7 +9,7 @@ ngược.
 | Giai đoạn | Phạm vi | Trạng thái |
 | --- | --- | --- |
 | 10.1 | Multi-Type Vault Architecture | Đã triển khai nền tảng; chưa có form CRUD cho loại mới |
-| 10.2 | Password Manager | Chưa triển khai |
+| 10.2 | Password Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.3 | API Key Manager | Chưa triển khai |
 | 10.4 | VPS & SSH Manager | Chưa triển khai |
 | 10.5 | Environment Variables Manager | Chưa triển khai |
@@ -33,8 +33,14 @@ nếu chưa đủ điều kiện deploy.
 
 ## 10.2 — Password Manager
 
-Form thêm/sửa mật khẩu, liên kết TOTP theo ID, hiển thị/che giá trị, sao chép
-an toàn.Không tự tải favicon từ URL bên ngoài.
+Đã có: danh sách, form trong sheet, chi tiết với che/hiện và copy từng trường,
+liên kết TOTP theo ID, tìm kiếm/lọc/sắp xếp, favorite, nhân bản, xóa có xác
+nhận, icon cục bộ, URL an toàn, migration V1→V2 tường minh và bảo vệ ghi phía
+server bằng `X-ToolNet-Vault-Write-Protocol`. Không tự tải favicon bên ngoài,
+không lưu plaintext trên server và không hiển thị mật khẩu ngoại tuyến.
+
+Chưa có: import Chrome/Apple Passwords/Bitwarden/1Password, generator mật khẩu
+và dashboard/search toàn cục. Ghi V2 production cần rollout riêng.
 
 ## 10.3 — API Key Manager
 

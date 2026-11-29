@@ -90,6 +90,20 @@ function isText(
   );
 }
 
+function isSafeHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return (
+      (parsed.protocol === "http:" ||
+        parsed.protocol === "https:") &&
+      !parsed.username &&
+      !parsed.password
+    );
+  } catch {
+    return false;
+  }
+}
+
 function isTimestamp(value: unknown): value is number {
   return (
     typeof value === "number" &&
@@ -249,6 +263,15 @@ function validatePasswordItem(
   ) {
     throw new Error("Thông tin mật khẩu không hợp lệ.");
   }
+
+  if (
+    typeof value.websiteUrl === "string" &&
+    value.websiteUrl.length > 0 &&
+    !isSafeHttpUrl(value.websiteUrl)
+  ) {
+    throw new Error("Website không hợp lệ.");
+  }
+
   if (
     value.totpId !== undefined &&
     !isText(value.totpId, MAX_FOREIGN_ID_BYTES, true)

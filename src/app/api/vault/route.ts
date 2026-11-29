@@ -14,6 +14,10 @@ import {
 
 import {
   MAX_BODY_BYTES,
+  WRITE_PROTOCOL_HEADER,
+  isWriteProtocolAllowed,
+  minimumWriteProtocol,
+  parseWriteProtocol,
   parseWriteRequest,
 } from "@/core/sync/protocol";
 import { isAllowedWrite } from "@/core/security/request-policy";
@@ -146,6 +150,38 @@ export async function PUT(
     return json(
       { error: "INVALID_ORIGIN" },
       403,
+    );
+  }
+
+  let clientProtocol: number;
+
+  try {
+    clientProtocol = parseWriteProtocol(
+      request.headers.get(WRITE_PROTOCOL_HEADER),
+    );
+  } catch {
+    return json(
+      { error: "UNSUPPORTED_WRITE_PROTOCOL" },
+      426,
+    );
+  }
+
+  const requiredProtocol = minimumWriteProtocol(
+    process.env.VAULT_MIN_WRITE_PROTOCOL,
+  );
+
+  if (
+    !isWriteProtocolAllowed(
+      clientProtocol,
+      requiredProtocol,
+    )
+  ) {
+    return json(
+      {
+        error: "CLIENT_UPDATE_REQUIRED",
+        requiredProtocol,
+      },
+      426,
     );
   }
 

@@ -156,6 +156,7 @@ export function AppShell({
           email={email}
           accessTeamDomain={accessTeamDomain}
           version={version}
+          onNavigate={setActiveTab}
         />
       </main>
 

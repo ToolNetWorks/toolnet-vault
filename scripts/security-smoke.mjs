@@ -49,6 +49,9 @@ const children = [];
 const servers = [];
 const browserErrors = [];
 const browserWarnings = [];
+const networkPayloads = [];
+const syntheticPassword = " Synthesized·Smoke! 2026 ";
+const syntheticPasswordVisible = syntheticPassword.trim();
 
 function trackServer(server) {
   servers.push(server);
@@ -415,6 +418,18 @@ async function browserInput(page, selector, value) {
   assert.equal(await page.evaluate(expression), true, `Missing input ${selector}`);
 }
 
+async function browserSelect(page, selector, value) {
+  const expression = `(() => {
+    const element = document.querySelector(${JSON.stringify(selector)});
+    if (!element) return false;
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+    descriptor.set.call(element, ${JSON.stringify(value)});
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  })()`;
+  assert.equal(await page.evaluate(expression), true, `Missing select ${selector}`);
+}
+
 async function browserClick(page, text, selector = "button, label, summary") {
   const expression = `(() => {
     const element = [...document.querySelectorAll(${JSON.stringify(selector)})]
@@ -633,6 +648,7 @@ async function run() {
     TURSO_AUTH_TOKEN: expectedDbToken,
     VAULT_AUTO_LOCK_SECONDS: "300",
     VAULT_UI_PREVIEW: "false",
+    NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE: "true",
     NEXT_TELEMETRY_DISABLED: "1",
   };
   const nextBin = join(root, "node_modules/next/dist/bin/next");
@@ -780,6 +796,9 @@ async function run() {
     page.on("Runtime.exceptionThrown", ({ exceptionDetails }) => {
       browserErrors.push(exceptionDetails.exception?.description ?? exceptionDetails.text);
     });
+    page.on("Network.requestWillBeSent", ({ request: outgoing }) => {
+      networkPayloads.push(outgoing.postData ?? "");
+    });
     page.on("Page.javascriptDialogOpening", () => {
       void page.command("Page.handleJavaScriptDialog", { accept: true });
     });
@@ -853,6 +872,64 @@ async function run() {
     assert.ok(await page.evaluate(`document.body.innerText.includes("Đã sao chép")`),
       `Clipboard write must succeed (UI result: ${clipboardStatus})`);
 
+    await browserClick(page, "Kho lưu trữ");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Mật khẩu")`),
+      "storage tab with password group");
+    await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Vault đang lưu ở Schema V1")`),
+      "explicit V2 upgrade prompt before storing passwords");
+    await browserClick(page, "Nâng cấp Vault lên V2");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Thêm mật khẩu") &&
+      !document.body.innerText.includes("Vault đang lưu ở Schema V1")`),
+      "client-side V1 to V2 migration", 60000);
+    assert.equal(db.getRevision(), 3, "V2 migration must pass the revision check");
+
+    await browserClick(page, "Thêm mật khẩu");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector("#pw-password"))`),
+      "password editor");
+    await browserInput(page, "#pw-title", "GitHub ToolNet");
+    await browserInput(page, "#pw-service", "GitHub");
+    await browserInput(page, "#pw-url", "https://github.example.invalid");
+    await browserInput(page, "#pw-username", "synthetic-user");
+    await browserInput(page, "#pw-email", "synthetic@example.invalid");
+    await browserInput(page, "#pw-password", syntheticPassword);
+    await browserInput(page, "#pw-category", "Development");
+    await browserInput(page, "#pw-project", "ToolNet");
+    await browserInput(page, "#pw-notes", "Synthetic password note");
+    const totpId = await page.evaluate(`document.querySelector("#pw-totp")?.querySelector("option:not([value=''])")?.value`);
+    assert.ok(totpId, "Imported authenticator must be available as a TOTP link");
+    await browserSelect(page, "#pw-totp", totpId);
+    await browserClick(page, "Lưu mật khẩu");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết GitHub"]'))`),
+      "saved synthetic password item");
+    assert.equal(db.getRevision(), 4, "Password creation must update the encrypted vault revision");
+    assert.equal(db.getVault().includes(syntheticPassword), false,
+      "Server storage must never contain a plaintext password");
+    assert.equal(networkPayloads.some((body) => body.includes(syntheticPassword)), false,
+      "Network payloads must never contain a plaintext password");
+
+    await browserClick(page, "Xem chi tiết GitHub", "button[aria-label='Xem chi tiết GitHub']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Mã 2FA liên kết")`),
+      "password detail with linked authenticator");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
+      false, "Password must be masked when the detail view opens");
+    await browserClick(page, "Hiện mật khẩu");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
+      "explicitly revealed password");
+    await browserClick(page, "Ẩn mật khẩu");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
+      false, "Password must be masked again after hiding");
+    await browserClick(page, "Sao chép mật khẩu");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép mật khẩu")`),
+      "explicit password copy");
+    await browserClick(page, "Mở Authenticator");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhập tài khoản / QR")`),
+      "linked authenticator opened from the password detail");
+    await browserClick(page, "Kho lưu trữ");
+    await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
+      false, "Switching tabs must not keep a revealed password in the UI");
+
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "settings tab before backup export");
@@ -873,6 +950,21 @@ async function run() {
     await browserClick(page, "Khôi phục tài khoản", "form button[type=submit]");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("mục trùng")`), "backup restore and duplicate handling", 60000);
 
+    await browserClick(page, "Kho lưu trữ");
+    await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết GitHub"]'))`),
+      "password preserved through encrypted backup and restore");
+    await browserClick(page, "Xem chi tiết GitHub", "button[aria-label='Xem chi tiết GitHub']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhân bản")`),
+      "password detail after restore");
+    await browserClick(page, "Xóa", "button");
+    await waitFor(() => page.evaluate(`!document.querySelector('button[aria-label="Xem chi tiết GitHub"]')`),
+      "confirmed password deletion");
+    assert.equal(db.getRevision(), 5, "Password deletion must update the encrypted vault revision");
+
+    await browserClick(page, "Cài đặt");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Tải bản sao")`),
+      "settings tab before offline snapshot");
     await browserClick(page, "Tải bản sao");
     const pwaResult = await waitFor(() => page.evaluate(`
       document.body.innerText.includes("Đã lưu bản sao mã hóa trên thiết bị này")
@@ -965,7 +1057,7 @@ async function run() {
   const hydrationWarnings = browserWarnings.filter((warning) => /hydration|did not match|server html/i.test(warning));
   assert.deepEqual(hydrationWarnings, [], "React hydration must not produce warnings");
   console.log("Production HTTPS security smoke: PASS");
-  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
+  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, no plaintext password in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
   console.log("Database: isolated HTTPS Hrana-compatible in-memory fixture; no production database or real 2FA data used.");
 }
 

@@ -1,6 +1,10 @@
 "use client";
 
 import {
+  useState,
+} from "react";
+
+import {
   Box,
   Braces,
   Code2,
@@ -17,9 +21,19 @@ import {
 } from "@/core/vault/selectors/selectors";
 
 import type {
+  useVault,
+} from "@/core/vault/use-vault";
+
+import type {
   VaultDataV2,
   VaultItemType,
 } from "@/core/vault/data";
+
+import {
+  PasswordList,
+} from "@/modules/passwords";
+
+type VaultController = ReturnType<typeof useVault>;
 
 interface StorageGroupDefinition {
   type: VaultItemType;
@@ -90,14 +104,35 @@ const GROUPS: readonly StorageGroupDefinition[] = [
 
 interface Props {
   data: VaultDataV2;
+  vault?: VaultController;
   preview?: boolean;
+  onOpenAuthenticator?: () => void;
 }
 
 export function StorageWorkspace({
   data,
+  vault,
   preview = false,
+  onOpenAuthenticator,
 }: Props) {
+  const [openGroup, setOpenGroup] =
+    useState<VaultItemType | null>(null);
+
   const counts = countByType(data);
+
+  if (
+    openGroup === "password" &&
+    vault &&
+    onOpenAuthenticator
+  ) {
+    return (
+      <PasswordList
+        vault={vault}
+        onBack={() => setOpenGroup(null)}
+        onOpenAuthenticator={onOpenAuthenticator}
+      />
+    );
+  }
 
   return (
     <>
@@ -112,42 +147,60 @@ export function StorageWorkspace({
 
       <p className="storage-notice">
         {preview
-          ? "Nền tảng đa loại dữ liệu đang được xây dựng. Chưa có dữ liệu trong bản xem trước."
-          : "Nền tảng schema V2 đã sẵn sàng. Chưa có biểu mẫu tạo hoặc chỉnh sửa cho các nhóm bên dưới."}
+          ? "Bản xem trước không chứa dữ liệu thật. Nhóm Mật khẩu cần Vault đã mở khóa."
+          : "Nhóm Mật khẩu đã sẵn sàng. Các nhóm khác đang được xây dựng ở các giai đoạn tiếp theo."}
       </p>
 
       <div className="storage-grid">
-        {GROUPS.map((group) => (
-          <section
-            className="storage-group"
-            aria-labelledby={`storage-${group.type}`}
-            key={group.type}
-          >
-            <div className="storage-group-heading">
-              <group.icon
-                size={18}
-                strokeWidth={1.7}
-                aria-hidden="true"
-              />
+        {GROUPS.map((group) => {
+          const available =
+            group.type === "password" &&
+            Boolean(vault && onOpenAuthenticator) &&
+            !preview;
 
-              <h2 id={`storage-${group.type}`}>
-                {group.label}
-              </h2>
+          return (
+            <section
+              className="storage-group"
+              aria-labelledby={`storage-${group.type}`}
+              key={group.type}
+            >
+              <div className="storage-group-heading">
+                <group.icon
+                  size={18}
+                  strokeWidth={1.7}
+                  aria-hidden="true"
+                />
 
-              <span className="storage-count">
-                {counts[group.type]}
-              </span>
-            </div>
+                <h2 id={`storage-${group.type}`}>
+                  {group.label}
+                </h2>
 
-            <p className="storage-description">
-              {group.description}
-            </p>
+                <span className="storage-count">
+                  {counts[group.type]}
+                </span>
+              </div>
 
-            <p className="storage-status">
-              Chưa triển khai · Giai đoạn {group.phase}
-            </p>
-          </section>
-        ))}
+              <p className="storage-description">
+                {group.description}
+              </p>
+
+              {available ? (
+                <button
+                  type="button"
+                  className="secondary-button storage-open"
+                  aria-label={`Mở ${group.label}`}
+                  onClick={() => setOpenGroup(group.type)}
+                >
+                  Mở mật khẩu
+                </button>
+              ) : (
+                <p className="storage-status">
+                  Chưa triển khai · Giai đoạn {group.phase}
+                </p>
+              )}
+            </section>
+          );
+        })}
       </div>
 
       <p className="storage-footer">
@@ -158,9 +211,9 @@ export function StorageWorkspace({
 
       <div className="storage-extra">
         <FileText size={15} aria-hidden="true" />
-        Schema V2 chỉ đọc trong Giai đoạn 10.1; thao tác
-        ghi được bật ở giai đoạn triển khai module tương
-        ứng.
+        {vault?.v2WriteEnabled
+          ? "Ghi Schema V2 đã được kích hoạt cho bản dựng này; nâng cấp Vault được yêu cầu trước khi lưu mật khẩu."
+          : "Ghi Schema V2 chưa được kích hoạt; mật khẩu chỉ có thể lưu sau khi rollout client."}
       </div>
     </>
   );

@@ -5,6 +5,7 @@ Personal encrypted vault and two-factor authenticator.
 ## Features
 
 - TOTP authenticator
+- Encrypted password manager with TOTP links
 - QR camera and image import
 - Google Authenticator migration
 - AES-256-GCM encryption
@@ -52,6 +53,10 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 - [Deployment](docs/deployment.md)
 - [PWA and offline mode](docs/pwa-offline.md)
 - [Backup and restore](docs/backup-restore.md)
+- [Vault schema V2](docs/vault-schema-v2.md)
+- [Vault migration](docs/vault-migration.md)
+- [Password manager](docs/password-manager.md)
+- [Personal vault roadmap](docs/personal-vault-roadmap.md)
 
 ## Security notice
 

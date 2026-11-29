@@ -9,6 +9,65 @@ import {
 export const MAX_BODY_BYTES =
   4 * 1024 * 1024 + 4096;
 
+export const WRITE_PROTOCOL_HEADER =
+  "x-toolnet-vault-write-protocol";
+
+export const VAULT_WRITE_PROTOCOL_V1 = 1;
+export const VAULT_WRITE_PROTOCOL_V2 = 2;
+
+export const SUPPORTED_WRITE_PROTOCOL =
+  VAULT_WRITE_PROTOCOL_V2;
+
+export function parseWriteProtocol(
+  value: string | null,
+): number {
+  if (value === null) {
+    return VAULT_WRITE_PROTOCOL_V1;
+  }
+
+  if (!/^\d+$/.test(value)) {
+    throw new Error("Invalid write protocol");
+  }
+
+  const protocol = Number(value.trim());
+
+  if (
+    !Number.isSafeInteger(protocol) ||
+    protocol < VAULT_WRITE_PROTOCOL_V1 ||
+    protocol > SUPPORTED_WRITE_PROTOCOL
+  ) {
+    throw new Error("Unsupported write protocol");
+  }
+
+  return protocol;
+}
+
+export function minimumWriteProtocol(
+  value: string | undefined,
+): number {
+  if (!value) return 0;
+
+  const parsed = Number(value.trim());
+
+  if (
+    !/^\d+$/.test(value.trim()) ||
+    !Number.isSafeInteger(parsed) ||
+    parsed < VAULT_WRITE_PROTOCOL_V1 ||
+    parsed > SUPPORTED_WRITE_PROTOCOL
+  ) {
+    return SUPPORTED_WRITE_PROTOCOL + 1;
+  }
+
+  return parsed;
+}
+
+export function isWriteProtocolAllowed(
+  client: number,
+  minimum: number,
+): boolean {
+  return client >= minimum;
+}
+
 export interface VaultWriteRequest {
   expectedRevision: number;
   envelope: VaultEnvelope;

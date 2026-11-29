@@ -1516,3 +1516,315 @@ input:focus-visible {
     padding: 16px;
   }
 }
+
+/* Password manager */
+.storage-open {
+  margin-top: 14px;
+}
+
+.password-toolbar {
+  margin-bottom: 10px;
+}
+
+.password-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.password-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.password-check input {
+  accent-color: var(--accent);
+}
+
+.password-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.password-banner > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.password-banner p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.password-banner .banner-note {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+
+.password-list {
+  display: grid;
+  gap: 8px;
+}
+
+.password-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--background);
+}
+
+.password-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.password-open > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.service-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.password-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.password-info strong {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.password-subtitle,
+.password-meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.password-meta::before {
+  content: "· ";
+}
+
+.password-linked {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.pw-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.pw-sheet {
+  width: min(100%, 560px);
+  max-height: min(92vh, 900px);
+  overflow-y: auto;
+  padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+  border: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  background: var(--background);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
+}
+
+.password-form {
+  display: grid;
+  gap: 8px;
+}
+
+.password-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.detail-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-title h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.detail-title small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.detail-field {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-field > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.detail-field > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.detail-field code {
+  overflow-wrap: anywhere;
+  font-family: inherit;
+}
+
+.detail-field a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.detail-secret code {
+  flex: 1;
+  letter-spacing: 0.04em;
+  white-space: pre-wrap;
+}
+
+.detail-notes {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.linked-totp strong {
+  font-size: 17px;
+  letter-spacing: 0.08em;
+}
+
+.linked-totp small {
+  color: var(--muted);
+}
+
+@media (min-width: 769px) {
+  .pw-overlay {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .pw-sheet {
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .password-filters .filter-select {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .password-form input,
+  .password-form select,
+  .password-form textarea {
+    font-size: 16px;
+  }
+
+  .detail-actions .secondary-button,
+  .detail-actions .danger-button {
+    flex: 1 1 auto;
+  }
+}
