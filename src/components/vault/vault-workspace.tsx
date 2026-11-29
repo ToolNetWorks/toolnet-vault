@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { OfflineControls } from "@/components/pwa/offline-controls";
-import { SecurityPanel } from "@/components/security/security-panel";
+
+import { SettingsWorkspace } from "@/components/settings/settings-workspace";
+
+import type { VaultTab } from "@/components/layout/tabs";
 
 import {
   Plus,
@@ -49,6 +51,10 @@ type VaultController = ReturnType<typeof useVault>;
 interface WorkspaceProps {
   preview: boolean;
   autoLockSeconds: number;
+  activeTab: VaultTab;
+  email?: string;
+  accessTeamDomain: string;
+  version: string;
 }
 
 interface AccountListProps {
@@ -392,6 +398,10 @@ function AccountList({
 export function VaultWorkspace({
   preview,
   autoLockSeconds,
+  activeTab,
+  email,
+  accessTeamDomain,
+  version,
 }: WorkspaceProps) {
   const vault = useVault(
     preview,
@@ -474,15 +484,19 @@ export function VaultWorkspace({
         </p>
       )}
 
-      <AccountList
-        data={vault.data}
-        vault={vault}
-      />
-      <SecurityPanel vault={vault} />
-      {!preview && (
-        <OfflineControls
-          canUse={vault.canUse}
-          vaultBusy={vault.busy}
+      {activeTab === "authenticator" ? (
+        <AccountList
+          data={vault.data}
+          vault={vault}
+        />
+      ) : (
+        <SettingsWorkspace
+          vault={vault}
+          autoLockSeconds={autoLockSeconds}
+          email={email}
+          accessTeamDomain={accessTeamDomain}
+          preview={preview}
+          version={version}
         />
       )}
     </section>

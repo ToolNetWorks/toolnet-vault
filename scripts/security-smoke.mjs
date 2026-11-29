@@ -821,13 +821,17 @@ async function run() {
     await browserInput(page, "#master-password", "Synthetic-Smoke-Password-2026!");
     await browserInput(page, "#confirm-password", "Synthetic-Smoke-Password-2026!");
     await browserClick(page, "Tạo Vault");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Sao lưu và bảo mật")`),
+    await browserClick(page, "Cài đặt");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "encrypted vault creation through the local test database", 60000);
     assert.equal(db.getRevision(), 1, "Vault setup must persist only in the synthetic in-memory database");
 
     const qrPath = join(tempDir, "synthetic-qr.png");
     const qrUri = "otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP&issuer=Example";
     await writeFile(qrPath, qrImage(qrUri), { mode: 0o600 });
+    await browserClick(page, "Authenticator");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhập tài khoản / QR")`),
+      "authenticator tab");
     await browserClick(page, "Nhập tài khoản / QR");
     await setFile(page, 'input[accept="image/*"]', qrPath);
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xem trước")`), "QR image import preview");
@@ -849,6 +853,9 @@ async function run() {
     assert.ok(await page.evaluate(`document.body.innerText.includes("Đã sao chép")`),
       `Clipboard write must succeed (UI result: ${clipboardStatus})`);
 
+    await browserClick(page, "Cài đặt");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
+      "settings tab before backup export");
     await browserClick(page, "Xuất bản sao mã hóa", "details > summary");
     await browserClick(page, "Chuẩn bị backup mới");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Backup đã sẵn sàng")`), "backup export preparation");
@@ -881,9 +888,12 @@ async function run() {
     await hideInBackground(page, browserTools, pageTarget.id);
     await browserInput(page, "#master-password", "Synthetic-Smoke-Password-2026!");
     await browserClick(page, "Mở khóa");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Sao lưu và bảo mật")`),
-      "unlock after switching back to the tab", 60000);
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
+      "unlock after switching back to the settings tab", 60000);
 
+    await browserClick(page, "Authenticator");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhập tài khoản / QR")`),
+      "authenticator tab after unlock");
     await page.command("Page.setInterceptFileChooserDialog", { enabled: true });
     await browserClick(page, "Nhập tài khoản / QR");
     const qrPicker = page.waitEvent("Page.fileChooserOpened");
@@ -895,8 +905,11 @@ async function run() {
 
     await browserInput(page, "#master-password", "Synthetic-Smoke-Password-2026!");
     await browserClick(page, "Mở khóa");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Sao lưu và bảo mật")`),
-      "unlock before opening the backup picker", 60000);
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhập tài khoản / QR")`),
+      "unlock before switching to the backup picker", 60000);
+    await browserClick(page, "Cài đặt");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Khôi phục bản sao")`),
+      "settings tab before opening the backup picker");
     await browserClick(page, "Khôi phục bản sao", "details > summary");
     const backupPicker = page.waitEvent("Page.fileChooserOpened");
     await browserClick(page, "Chọn file backup", "label.backup-file");
