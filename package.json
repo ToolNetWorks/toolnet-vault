@@ -1,0 +1,38 @@
+{
+  "name": "toolnet-vault",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "npm run pwa:build",
+    "dev": "next dev",
+    "pwa:build": "node scripts/build-pwa.mjs",
+    "prebuild": "npm run pwa:build",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --import tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0",
+    "@noble/hashes": "2.4.0",
+    "idb-keyval": "6.3.0",
+    "jose": "^6.2.18",
+    "jsqr": "1.4.0",
+    "lucide-react": "^1.83.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "esbuild": "0.28.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "sharp": "0.35.6",
+    "tsx": "4.23.15",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <title>ToolNet Vault - Offline</title>
+  <link rel="stylesheet" href="/vault-offline.css">
+  <script src="/vault-offline.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/vault-icon-192.png" alt="" width="32" height="32">
+      <strong>ToolNet Vault</strong>
+    </div>
+    <span class="status">Ngoại tuyến</span>
+  </header>
+  <main>
+    <section id="unlock-panel">
+      <h1>Mở khóa Vault</h1>
+      <p class="muted">Đọc bản sao mã hóa đã lưu trên thiết bị.</p>
+      <form id="unlock-form" autocomplete="off">
+        <label for="password">Master Password</label>
+        <input id="password" type="password" autocomplete="off" spellcheck="false" maxlength="1024" required>
+        <button id="unlock-button" type="submit">Mở khóa</button>
+      </form>
+      <p id="error" role="alert"></p>
+    </section>
+    <section id="accounts-panel" hidden>
+      <div class="heading">
+        <h1>Authenticator</h1>
+        <button id="lock-button" type="button">Khóa</button>
+      </div>
+      <p id="snapshot-info" class="muted"></p>
+      <input id="search" type="search" placeholder="Tìm kiếm tài khoản..." aria-label="Tìm kiếm tài khoản" autocomplete="off">
+      <div id="accounts"></div>
+      <p id="copy-status" role="status"></p>
+    </section>
+    <footer>
+      <p>Chế độ ngoại tuyến chỉ hỗ trợ xem và sao chép OTP.</p>
+      <a href="/">Quay lại chế độ trực tuyến</a>
+      <button id="delete-snapshot" type="button">Xóa bản sao khỏi thiết bị</button>
+      <p id="delete-status" role="status"></p>
+    </footer>
+  </main>
+</body>
+</html>
