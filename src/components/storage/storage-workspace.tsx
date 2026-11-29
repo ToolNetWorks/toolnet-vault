@@ -37,6 +37,10 @@ import {
   ApiKeyList,
 } from "@/modules/api-keys";
 
+import {
+  SshList,
+} from "@/modules/ssh";
+
 type VaultController = ReturnType<typeof useVault>;
 
 interface StorageGroupDefinition {
@@ -150,6 +154,18 @@ export function StorageWorkspace({
     );
   }
 
+  if (
+    openGroup === "ssh" &&
+    vault
+  ) {
+    return (
+      <SshList
+        vault={vault}
+        onBack={() => setOpenGroup(null)}
+      />
+    );
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -164,7 +180,7 @@ export function StorageWorkspace({
       <p className="storage-notice">
         {preview
           ? "Bản xem trước không chứa dữ liệu thật. Nhóm Mật khẩu cần Vault đã mở khóa."
-          : "Nhóm Mật khẩu và API Keys đã sẵn sàng. Các nhóm khác đang được xây dựng ở giai đoạn tiếp theo."}
+          : "Nhóm Mật khẩu, API Keys và VPS & SSH đã sẵn sàng. Các nhóm khác đang được xây dựng ở giai đoạn tiếp theo."}
       </p>
 
       <div className="storage-grid">
@@ -173,6 +189,7 @@ export function StorageWorkspace({
             Boolean(vault) &&
             !preview &&
             (group.type === "api_key" ||
+              group.type === "ssh" ||
               (group.type === "password" &&
                 Boolean(onOpenAuthenticator)));
 
@@ -211,7 +228,9 @@ export function StorageWorkspace({
                 >
                   {group.type === "password"
                     ? "Mở mật khẩu"
-                    : "Mở API Keys"}
+                    : group.type === "api_key"
+                      ? "Mở API Keys"
+                      : `Mở ${group.label}`}
                 </button>
               ) : (
                 <p className="storage-status">

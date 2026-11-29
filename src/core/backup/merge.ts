@@ -74,6 +74,10 @@ function identity(item: VaultItem): string {
         item.type,
         lower(item.serverName),
         lower(item.host),
+        lower(item.hostname ?? ""),
+        lower(item.ipv4 ?? ""),
+        lower(item.ipv6 ?? ""),
+        item.port,
         lower(item.username),
       ]);
     case "environment":
@@ -134,6 +138,9 @@ function fingerprint(item: VaultItem): string {
         item.passphrase,
         item.password,
         item.port,
+        item.authMethod ?? "",
+        item.keyLabel ?? "",
+        item.knownHostFingerprint ?? "",
       ]);
     case "environment":
       return JSON.stringify([

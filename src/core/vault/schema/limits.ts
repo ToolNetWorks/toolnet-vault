@@ -45,6 +45,8 @@ export const MAX_DATE_BYTES = 32;
 
 export const MAX_PORT = 65535;
 
+export const MAX_SSH_KEY_BYTES = 16 * 1024;
+
 export const VAULT_LIMITS = {
   maxItems: MAX_ITEMS,
   maxVaultPlaintextBytes: MAX_VAULT_PLAINTEXT_BYTES,

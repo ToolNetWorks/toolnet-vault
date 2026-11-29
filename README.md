@@ -7,6 +7,7 @@ Personal encrypted vault and two-factor authenticator.
 - TOTP authenticator
 - Encrypted password manager with TOTP links
 - Encrypted API key and token manager with copy tools
+- Encrypted VPS and SSH credential manager with connection tools
 - QR camera and image import
 - Google Authenticator migration
 - AES-256-GCM encryption
@@ -58,6 +59,7 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 - [Vault migration](docs/vault-migration.md)
 - [Password manager](docs/password-manager.md)
 - [API key manager](docs/api-key-manager.md)
+- [VPS and SSH manager](docs/ssh-manager.md)
 - [Personal vault roadmap](docs/personal-vault-roadmap.md)
 
 ## Security notice

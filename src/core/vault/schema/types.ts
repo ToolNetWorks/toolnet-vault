@@ -45,6 +45,21 @@ export type ApiKeyAuthorizationType =
   | "none"
   | "custom";
 
+export type SshAuthMethod =
+  | "password"
+  | "ssh_key"
+  | "both";
+
+export type SshArchitecture =
+  | "x86_64"
+  | "arm64";
+
+export type SshBillingCycle =
+  | "monthly"
+  | "quarterly"
+  | "yearly"
+  | "custom";
+
 export interface PasswordItem
   extends VaultItemMetadata {
   type: "password";
@@ -94,6 +109,33 @@ export interface SshItem
   provider: string;
   region: string;
   notes: string;
+  hostname?: string;
+  ipv4?: string;
+  ipv6?: string;
+  datacenter?: string;
+  operatingSystem?: string;
+  osVersion?: string;
+  serverId?: string;
+  dashboardUrl?: string;
+  authMethod?: SshAuthMethod;
+  keyLabel?: string;
+  knownHostFingerprint?: string;
+  cpu?: string;
+  ram?: string;
+  storage?: string;
+  bandwidth?: string;
+  trafficLimit?: string;
+  architecture?: SshArchitecture;
+  instanceType?: string;
+  registeredAt?: string;
+  expiresAt?: string;
+  nextRenewalAt?: string;
+  price?: number;
+  currency?: string;
+  billingCycle?: SshBillingCycle;
+  autoRenew?: boolean;
+  billingNotes?: string;
+  serverStatus?: string;
 }
 
 export interface EnvironmentVariable {

@@ -3,11 +3,33 @@ import {
 } from "../schema/types";
 
 import type {
+  SshItem,
   VaultDataV2,
   VaultItem,
   VaultItemFor,
   VaultItemType,
 } from "../schema/types";
+
+function sshSearchFields(item: SshItem): string[] {
+  return [
+    item.serverName,
+    item.host,
+    item.hostname ?? "",
+    item.ipv4 ?? "",
+    item.ipv6 ?? "",
+    item.username,
+    item.provider,
+    item.region ?? "",
+    item.operatingSystem ?? "",
+    item.osVersion ?? "",
+    item.datacenter ?? "",
+    item.serverId ?? "",
+    item.project ?? "",
+    item.category,
+    item.instanceType ?? "",
+    ...(item.tags ?? []),
+  ];
+}
 
 export function itemTitle(
   item: VaultItem,
@@ -67,7 +89,7 @@ export function searchItems(
           : item.type === "api_key"
             ? item.provider
             : item.type === "ssh"
-              ? item.serverName
+              ? sshSearchFields(item).join(" ")
               : item.type === "environment"
                 ? item.projectName
                 : item.type === "recovery_codes"

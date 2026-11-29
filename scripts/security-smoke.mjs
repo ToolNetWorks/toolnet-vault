@@ -54,6 +54,13 @@ const syntheticPassword = " Synthesized·Smoke! 2026 ";
 const syntheticPasswordVisible = syntheticPassword.trim();
 const syntheticApiKey = "  smoke_api·secret! 2026  ";
 const syntheticApiKeyVisible = syntheticApiKey.trim();
+const syntheticSshPassword = "  Synthesized·SSH·password! 2026  ";
+const syntheticSshPasswordVisible = syntheticSshPassword.trim();
+const syntheticSshPrivateKey = " -----BEGIN OPENSSH PRIVATE KEY-----\n  synthetic·line  \n-----END OPENSSH PRIVATE KEY----- ";
+const syntheticSshPrivateKeyVisible = syntheticSshPrivateKey.trim();
+const syntheticSshPassphrase = "  ssh·passphrase 2026  ";
+const syntheticSshPassphraseVisible = syntheticSshPassphrase.trim();
+const syntheticSshPublicKey = `ssh-ed25519 ${Buffer.from("synthetic-smoke-ed25519-blob").toString("base64")} smoke@synthetic.invalid`;
 
 function trackServer(server) {
   servers.push(server);
@@ -984,6 +991,81 @@ async function run() {
       "connection JSON copy");
     await browserClick(page, "Đóng chi tiết");
 
+    await browserClick(page, "Quay lại kho lưu trữ");
+    await browserClick(page, "Mở VPS & SSH", "button[aria-label='Mở VPS & SSH']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Thêm VPS")`),
+      "VPS & SSH manager");
+    await browserClick(page, "Thêm VPS");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector("#ssh-private-key"))`),
+      "VPS editor");
+    await browserInput(page, "#ssh-title", "ToolNet Smoke Server");
+    await browserInput(page, "#ssh-server-name", "ToolNet Smoke Server");
+    await browserInput(page, "#ssh-provider", "Hetzner");
+    await browserInput(page, "#ssh-region", "eu-central");
+    await browserInput(page, "#ssh-os", "Ubuntu");
+    await browserInput(page, "#ssh-host", "203.0.113.10");
+    await browserInput(page, "#ssh-ipv4", "203.0.113.10");
+    await browserInput(page, "#ssh-ipv6", "2001:db8::10");
+    await browserInput(page, "#ssh-port", "2222");
+    await browserInput(page, "#ssh-username", "deploy");
+    await browserSelect(page, "#ssh-auth-method", "both");
+    await browserInput(page, "#ssh-password", syntheticSshPassword);
+    await browserInput(page, "#ssh-private-key", syntheticSshPrivateKey);
+    await browserInput(page, "#ssh-public-key", syntheticSshPublicKey);
+    await browserInput(page, "#ssh-passphrase", syntheticSshPassphrase);
+    await browserInput(page, "#ssh-next-renewal", "2030-01-01");
+    await browserInput(page, "#ssh-price", "120000");
+    await browserInput(page, "#ssh-currency", "VND");
+    await browserInput(page, "#ssh-project", "ToolNet Vault");
+    await browserClick(page, "Lưu VPS");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết ToolNet Smoke Server"]'))`),
+      "saved synthetic VPS item");
+    assert.equal(db.getRevision(), 6, "VPS creation must update the encrypted vault revision");
+    for (const [secret, label] of [
+      [syntheticSshPassword, "SSH password"],
+      [syntheticSshPrivateKey, "SSH private key"],
+      [syntheticSshPassphrase, "SSH passphrase"],
+    ]) {
+      assert.equal(db.getVault().includes(secret), false,
+        `Server storage must never contain a plaintext ${label}`);
+      assert.equal(networkPayloads.some((body) => body.includes(secret)), false,
+        `Network payloads must never contain a plaintext ${label}`);
+    }
+
+    await browserClick(page, "Xem chi tiết ToolNet Smoke Server", "button[aria-label='Xem chi tiết ToolNet Smoke Server']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("SSH Connection Tools")`),
+      "VPS detail with connection tools");
+    for (const [visible, label] of [
+      [syntheticSshPasswordVisible, "SSH password"],
+      [syntheticSshPrivateKeyVisible, "SSH private key"],
+      [syntheticSshPassphraseVisible, "SSH passphrase"],
+    ]) {
+      assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(visible)})`),
+        false, `${label} must be masked when the detail view opens`);
+    }
+    assert.ok(await page.evaluate(`document.body.innerText.includes("Còn hạn")`),
+      "Renewal tracking must show a valid status");
+    await browserClick(page, "Hiện Password");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticSshPasswordVisible)})`),
+      "explicitly revealed SSH password");
+    await browserClick(page, "Ẩn Password");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticSshPasswordVisible)})`),
+      false, "SSH password must be masked again after hiding");
+    await browserClick(page, "Hiện SSH Private Key");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticSshPrivateKeyVisible)})`),
+      "explicitly revealed SSH private key");
+    await browserClick(page, "Ẩn SSH Private Key");
+    await browserClick(page, "Sao chép SSH Command");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép SSH Command")`),
+      "SSH command copy");
+    await browserClick(page, "Sao chép SSH Config");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép SSH Config")`),
+      "SSH config copy");
+    await browserClick(page, "Tải SSH Config");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã tải SSH Config")`),
+      "SSH config download");
+    await browserClick(page, "Đóng chi tiết");
+
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "settings tab before backup export");
@@ -1010,8 +1092,9 @@ async function run() {
       "password preserved through encrypted backup and restore");
     await browserClick(page, "Quay lại kho lưu trữ");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Mở API Keys & Tokens"]') &&
-      document.querySelector('[aria-labelledby="storage-api_key"] .storage-count')?.textContent === "1")`),
-      "API key preserved through encrypted backup and restore");
+      document.querySelector('[aria-labelledby="storage-api_key"] .storage-count')?.textContent === "1" &&
+      document.querySelector('[aria-labelledby="storage-ssh"] .storage-count')?.textContent === "1")`),
+      "API key and VPS preserved through encrypted backup and restore");
     await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     await browserClick(page, "Xem chi tiết GitHub", "button[aria-label='Xem chi tiết GitHub']");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhân bản")`),
@@ -1019,7 +1102,7 @@ async function run() {
     await browserClick(page, "Xóa", "button");
     await waitFor(() => page.evaluate(`!document.querySelector('button[aria-label="Xem chi tiết GitHub"]')`),
       "confirmed password deletion");
-    assert.equal(db.getRevision(), 6, "Password deletion must update the encrypted vault revision");
+    assert.equal(db.getRevision(), 7, "Password deletion must update the encrypted vault revision");
 
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Tải bản sao")`),
@@ -1116,7 +1199,7 @@ async function run() {
   const hydrationWarnings = browserWarnings.filter((warning) => /hydration|did not match|server html/i.test(warning));
   assert.deepEqual(hydrationWarnings, [], "React hydration must not produce warnings");
   console.log("Production HTTPS security smoke: PASS");
-  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, no plaintext credential in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
+  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, no plaintext credential in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
   console.log("Database: isolated HTTPS Hrana-compatible in-memory fixture; no production database or real 2FA data used.");
 }
 

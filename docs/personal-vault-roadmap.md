@@ -11,7 +11,7 @@ ngược.
 | 10.1 | Multi-Type Vault Architecture | Đã triển khai nền tảng; chưa có form CRUD cho loại mới |
 | 10.2 | Password Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.3 | API Key Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
-| 10.4 | VPS & SSH Manager | Chưa triển khai |
+| 10.4 | VPS & SSH Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.5 | Environment Variables Manager | Chưa triển khai |
 | 10.6 | Secure Notes & Recovery Codes | Chưa triển khai |
 | 10.7 | Custom Items & Password Generator | Chưa triển khai |
@@ -54,8 +54,17 @@ toàn cục. Ghi V2 production cần rollout riêng.
 
 ## 10.4 — VPS & SSH Manager
 
-Quản lý máy chủ, cổng, username, mật khẩu, khóa SSH và passphrase. Không thực
-thi lệnh từ nội dung Vault.
+Đã có: danh sách theo phong cách Apple Passwords/Linear, thêm/sửa/xóa có xác
+nhận, nhân bản ID mới, favorite, tìm kiếm và lọc theo provider/project/region/
+OS/auth method/gia hạn, provider và OS preset cục bộ, dữ liệu máy chủ, đăng
+nhập, tài nguyên và thanh toán, SSH command/config generator với chặn injection,
+nhập key từ file với fingerprint SHA-256 cục bộ, renewal tracking và quản lý
+chi phí theo từng tiền tệ. Secret che mặc định, mọi ghi qua encrypted commit,
+backup/restore phân biệt hai tài khoản cùng IP và offline vẫn chỉ render TOTP.
+
+Chưa có: Web SSH Terminal, tự kết nối/ping/scan, tạo hoặc giải mã SSH Key, xác
+thực ngày gia hạn với provider và API tỷ giá. Ghi V2 production cần rollout
+riêng. Chi tiết tại [ssh-manager.md](ssh-manager.md).
 
 ## 10.5 — Environment Variables Manager
 

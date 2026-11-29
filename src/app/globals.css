@@ -1918,3 +1918,125 @@ input:focus-visible {
     flex-direction: column;
   }
 }
+
+/* VPS & SSH manager */
+.ssh-form-section,
+.ssh-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ssh-form-section:first-of-type {
+  padding-top: 0;
+}
+
+.ssh-form-section h3,
+.ssh-detail-section h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ssh-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ssh-form-grid > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.ssh-advanced {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ssh-advanced summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.ssh-key-import {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 8px;
+}
+
+.ssh-key-import-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ssh-key-import .secondary-button {
+  cursor: pointer;
+}
+
+.ssh-file-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ssh-file-input::file-selector-button {
+  display: none;
+}
+
+.ssh-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.ssh-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ssh-summary-label {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ssh-status-pill {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  font-size: 11px;
+}
+
+.ssh-filters {
+  flex-wrap: wrap;
+}
+
+.ssh-tools pre.secret-multiline {
+  max-height: 180px;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+}
+
+@media (max-width: 768px) {
+  .ssh-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

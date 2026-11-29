@@ -22,6 +22,7 @@ import {
   MAX_RECOVERY_CODES,
   MAX_SECRET_BYTES,
   MAX_SCOPES_BYTES,
+  MAX_SSH_KEY_BYTES,
   MAX_TOKEN_BYTES,
   MAX_SHORT_TEXT_BYTES,
   MAX_TAG_BYTES,
@@ -46,6 +47,9 @@ import type {
   PasswordItem,
   RecoveryCodesItem,
   SecureNoteItem,
+  SshArchitecture,
+  SshAuthMethod,
+  SshBillingCycle,
   SshItem,
   TotpItem,
   VaultDataV1,
@@ -210,6 +214,22 @@ function isDateText(value: string): boolean {
     return false;
   }
   return !Number.isNaN(Date.parse(value));
+}
+
+function isOptionalText(
+  value: Record<string, unknown>,
+  field: string,
+  max: number,
+  check?: (text: string) => boolean,
+): boolean {
+  const current = value[field];
+  if (current === undefined || current === "") {
+    return true;
+  }
+  return (
+    isText(current, max) &&
+    (!check || check(current))
+  );
 }
 
 function validateItemBytes(value: unknown): void {
@@ -401,8 +421,8 @@ function validateSshItem(
     !isText(value.host, MAX_URL_BYTES, true) ||
     !isText(value.username, MAX_SHORT_TEXT_BYTES, true) ||
     !isText(value.password, MAX_SECRET_BYTES) ||
-    !isText(value.privateKey, MAX_SECRET_BYTES) ||
-    !isText(value.publicKey, MAX_SECRET_BYTES) ||
+    !isText(value.privateKey, MAX_SSH_KEY_BYTES) ||
+    !isText(value.publicKey, MAX_SSH_KEY_BYTES) ||
     !isText(value.passphrase, MAX_SECRET_BYTES) ||
     !isText(value.provider, MAX_SHORT_TEXT_BYTES) ||
     !isText(value.region, MAX_SHORT_TEXT_BYTES) ||
@@ -413,6 +433,146 @@ function validateSshItem(
     value.port > MAX_PORT
   ) {
     throw new Error("Thông tin SSH không hợp lệ.");
+  }
+
+  const shortFields = [
+    "hostname",
+    "ipv4",
+    "ipv6",
+    "datacenter",
+    "operatingSystem",
+    "osVersion",
+    "serverId",
+    "keyLabel",
+    "knownHostFingerprint",
+    "cpu",
+    "ram",
+    "storage",
+    "bandwidth",
+    "trafficLimit",
+    "instanceType",
+    "currency",
+    "serverStatus",
+  ];
+
+  for (const field of shortFields) {
+    if (
+      !isOptionalText(
+        value,
+        field,
+        MAX_SHORT_TEXT_BYTES,
+      )
+    ) {
+      throw new Error(
+        `Thông tin SSH không hợp lệ: ${field}.`,
+      );
+    }
+  }
+
+  if (
+    !isOptionalText(
+      value,
+      "dashboardUrl",
+      MAX_URL_BYTES,
+      isSafeHttpUrl,
+    )
+  ) {
+    throw new Error(
+      "Dashboard URL không hợp lệ.",
+    );
+  }
+
+  for (const field of [
+    "registeredAt",
+    "expiresAt",
+    "nextRenewalAt",
+  ]) {
+    if (
+      !isOptionalText(
+        value,
+        field,
+        MAX_DATE_BYTES,
+        isDateText,
+      )
+    ) {
+      throw new Error("Ngày SSH không hợp lệ.");
+    }
+  }
+
+  if (
+    !isOptionalText(
+      value,
+      "billingNotes",
+      MAX_NOTES_BYTES,
+    )
+  ) {
+    throw new Error(
+      "Ghi chú thanh toán không hợp lệ.",
+    );
+  }
+
+  const authMethods: readonly SshAuthMethod[] = [
+    "password",
+    "ssh_key",
+    "both",
+  ];
+  if (
+    value.authMethod !== undefined &&
+    !authMethods.includes(
+      value.authMethod as SshAuthMethod,
+    )
+  ) {
+    throw new Error(
+      "Phương thức xác thực không hợp lệ.",
+    );
+  }
+
+  const architectures: readonly SshArchitecture[] = [
+    "x86_64",
+    "arm64",
+  ];
+  if (
+    value.architecture !== undefined &&
+    !architectures.includes(
+      value.architecture as SshArchitecture,
+    )
+  ) {
+    throw new Error("Kiến trúc không hợp lệ.");
+  }
+
+  const billingCycles: readonly SshBillingCycle[] = [
+    "monthly",
+    "quarterly",
+    "yearly",
+    "custom",
+  ];
+  if (
+    value.billingCycle !== undefined &&
+    !billingCycles.includes(
+      value.billingCycle as SshBillingCycle,
+    )
+  ) {
+    throw new Error(
+      "Chu kỳ thanh toán không hợp lệ.",
+    );
+  }
+
+  if (
+    value.price !== undefined &&
+    (typeof value.price !== "number" ||
+      !Number.isFinite(value.price) ||
+      value.price < 0)
+  ) {
+    throw new Error("Giá thuê không hợp lệ.");
+  }
+
+  if (
+    value.autoRenew !== undefined &&
+    typeof value.autoRenew !== "boolean"
+  ) {
+    throw new Error(
+      "Trạng thái gia hạn tự động không hợp lệ.",
+    );
   }
 }
 

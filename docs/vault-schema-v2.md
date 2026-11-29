@@ -34,7 +34,7 @@ cấu trúc V1 gồm `issuer`, `account`, `secret`, `algorithm`, `digits`, `peri
 | `totp` | `issuer`, `account`, `secret`, `algorithm`, `digits`, `period` |
 | `password` | `serviceName`, `websiteUrl`, `username`, `email`, `password`, `notes`, `totpId?` |
 | `api_key` | `provider`, `keyName`, `apiKey`, `accessToken`, `endpoint`, `environment`, `expirationDate`, `notes` |
-| `ssh` | `serverName`, `host`, `port`, `username`, `password`, `privateKey`, `publicKey`, `passphrase`, `provider`, `region`, `notes` |
+| `ssh` | `serverName`, `host`, `port`, `username`, `password`, `privateKey`, `publicKey`, `passphrase`, `provider`, `region`, `notes`; tùy chọn: `hostname`, `ipv4`, `ipv6`, `authMethod`, `operatingSystem`, `cpu`, `ram`, `storage`, `price`, `currency`, `billingCycle`, `expiresAt`, `nextRenewalAt`, ... |
 | `environment` | `projectName`, `environment`, `filename`, `variables[]`, `rawContent`, `notes` |
 | `secure_note` | `content` |
 | `recovery_codes` | `service`, `account`, `codes[]` (`code`, `used`), `notes` |
@@ -52,7 +52,7 @@ thực thi hay tự nạp nội dung `.env` vào môi trường server.
 | Số mục | 1.000 |
 | Toàn Vault (UTF-8) | 2 MiB |
 | Mỗi mục (UTF-8) | 256 KiB |
-| Secret / khóa / giá trị trường | 4 KiB (biến env: 8 KiB) |
+| Secret / khóa / giá trị trường | 4 KiB (SSH private/public key: 16 KiB; biến env: 8 KiB) |
 | Ghi chú | 8 KiB |
 | Nội dung `.env` thô | 128 KiB |
 | Số thẻ / biến / mã khôi phục / trường tùy chỉnh | 20 / 200 / 100 / 50 |
