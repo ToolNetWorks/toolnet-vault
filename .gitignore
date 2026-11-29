@@ -55,3 +55,6 @@ next-env.d.ts
 /secrets/
 
 !.env.example
+
+# Isolated production security smoke build
+/.security-smoke-*/

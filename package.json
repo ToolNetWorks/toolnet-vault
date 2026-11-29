@@ -9,6 +9,7 @@
     "prebuild": "npm run pwa:build",
     "build": "next build",
     "start": "next start",
+    "security:smoke": "node scripts/security-smoke.mjs",
     "lint": "eslint",
     "test": "node --import tsx --test tests/*.test.ts"
   },

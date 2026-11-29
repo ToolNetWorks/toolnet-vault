@@ -16,6 +16,7 @@ import {
   MAX_BODY_BYTES,
   parseWriteRequest,
 } from "@/core/sync/protocol";
+import { isAllowedWrite } from "@/core/security/request-policy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,22 +41,7 @@ function json(
 function hasValidOrigin(
   request: NextRequest,
 ): boolean {
-  const appUrl = process.env.APP_URL;
-  const origin = request.headers.get("origin");
-
-  if (!appUrl || !origin) return false;
-
-  try {
-    const expected = new URL(appUrl);
-
-    if (expected.protocol !== "https:") {
-      return false;
-    }
-
-    return origin === expected.origin;
-  } catch {
-    return false;
-  }
+  return isAllowedWrite(request.headers, process.env.APP_URL);
 }
 
 async function readBody(

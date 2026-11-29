@@ -147,7 +147,7 @@ export function useVault(
   const authenticate = async (
     password: string,
   ): Promise<void> => {
-    if (running.current) return;
+    if (running.current || document.hidden) return;
 
     if (mode !== "setup" && mode !== "locked") {
       return;
@@ -245,6 +245,10 @@ export function useVault(
 
   const canUse = useCallback((): boolean => {
     if (!active.current) return false;
+    if (document.hidden) {
+      lock();
+      return false;
+    }
 
     const elapsed =
       Date.now() - lastActivity.current;
@@ -485,16 +489,22 @@ export function useVault(
       }
     };
 
+    const onVisibilityHide = () => {
+      if (document.hidden) onPageHide();
+    };
+
     window.addEventListener(
       "pagehide",
       onPageHide,
     );
+    document.addEventListener("visibilitychange", onVisibilityHide);
 
     return () => {
       window.removeEventListener(
         "pagehide",
         onPageHide,
       );
+      document.removeEventListener("visibilitychange", onVisibilityHide);
     };
   }, [lock]);
 
