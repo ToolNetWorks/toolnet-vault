@@ -20,6 +20,7 @@ import {
   MAX_NOTES_BYTES,
   MAX_PORT,
   MAX_RECOVERY_CODES,
+  MAX_RECOVERY_CODE_BYTES,
   MAX_SECRET_BYTES,
   MAX_SCOPES_BYTES,
   MAX_SSH_KEY_BYTES,
@@ -655,8 +656,17 @@ function validateSecureNoteItem(
 ): asserts value is SecureNoteItem {
   requireRecord(value);
   validateMetadata(value);
-  if (!isText(value.content, MAX_CONTENT_BYTES, true)) {
-    throw new Error("Nội dung ghi chú không hợp lệ.");
+  if (!isText(value.id, MAX_ID_BYTES, true)) {
+    throw new Error("ID ghi chú không hợp lệ.");
+  }
+  if (!isText(value.content, MAX_CONTENT_BYTES)) {
+    throw new Error("Nội dung ghi chú phải là văn bản, tối đa 64 KiB UTF-8.");
+  }
+  if (value.format !== undefined && value.format !== "plaintext" && value.format !== "markdown") {
+    throw new Error("Định dạng ghi chú không hợp lệ.");
+  }
+  if (value.pinned !== undefined && typeof value.pinned !== "boolean") {
+    throw new Error("Trạng thái ghim không hợp lệ.");
   }
 }
 
@@ -665,6 +675,9 @@ function validateRecoveryCodesItem(
 ): asserts value is RecoveryCodesItem {
   requireRecord(value);
   validateMetadata(value);
+  if (!isText(value.id, MAX_ID_BYTES, true)) {
+    throw new Error("ID nhóm mã khôi phục không hợp lệ.");
+  }
   if (
     !isText(value.service, MAX_TITLE_BYTES, true) ||
     !isText(value.account, MAX_SHORT_TEXT_BYTES) ||
@@ -676,13 +689,40 @@ function validateRecoveryCodesItem(
   }
 
   const codes = new Set<string>();
+  const ids = new Set<string>();
+  for (const field of ["provider", "username", "email"]) {
+    if (!isOptionalText(value, field, MAX_SHORT_TEXT_BYTES)) {
+      throw new Error("Thông tin tài khoản khôi phục không hợp lệ.");
+    }
+  }
+  for (const field of ["passwordId", "totpId"]) {
+    if (!isOptionalText(value, field, MAX_FOREIGN_ID_BYTES)) {
+      throw new Error("Liên kết mục Vault không hợp lệ.");
+    }
+  }
+  if (!isOptionalText(value, "generatedAt", MAX_DATE_BYTES, isDateText)) {
+    throw new Error("Ngày tạo bộ mã không hợp lệ.");
+  }
   for (const entry of value.codes) {
     if (
       !isRecord(entry) ||
-      !isText(entry.code, MAX_SECRET_BYTES, true) ||
+      !isText(entry.code, entry.id === undefined || (typeof entry.id === "string" && entry.id.startsWith("legacy-")) ? MAX_SECRET_BYTES : MAX_RECOVERY_CODE_BYTES, true) ||
       typeof entry.used !== "boolean"
     ) {
-      throw new Error("Mã khôi phục không hợp lệ.");
+      throw new Error("Mã khôi phục không hợp lệ (mã mới tối đa 512 bytes UTF-8).");
+    }
+    if (entry.id !== undefined) {
+      if (!isText(entry.id, MAX_ID_BYTES, true) || ids.has(entry.id) || !isTimestamp(entry.createdAt)) {
+        throw new Error("ID hoặc ngày tạo mã khôi phục không hợp lệ / bị trùng.");
+      }
+      ids.add(entry.id);
+      if (typeof entry.id === "string" && !entry.id.startsWith("legacy-") && /[\r\n\u0000]/.test(entry.code as string)) {
+        throw new Error("Mã khôi phục mới phải nằm trên một dòng.");
+      }
+    }
+    if ((entry.createdAt !== undefined && !isTimestamp(entry.createdAt)) ||
+        (entry.usedAt !== undefined && (!isTimestamp(entry.usedAt) || !entry.used))) {
+      throw new Error("Thời điểm sử dụng mã không hợp lệ.");
     }
     if (codes.has(entry.code)) {
       throw new Error("Mã khôi phục bị trùng.");

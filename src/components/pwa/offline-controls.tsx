@@ -179,6 +179,11 @@ export function OfflineControls({ canUse, vaultBusy }: Props) {
         )}
       </div>
       <p className="form-help">
+        Bản sao ngoại tuyến mã hóa có thể chứa toàn bộ nội dung Vault,
+        bao gồm ghi chú bảo mật và Recovery Codes. Giao diện ngoại tuyến
+        chỉ hiển thị Authenticator.
+      </p>
+      <p className="form-help">
         Cập nhật lại bản sao sau khi thêm, chỉnh sửa hoặc xóa tài khoản.
         Khi mất mạng, mở lại ứng dụng để xem và sao chép OTP.
       </p>

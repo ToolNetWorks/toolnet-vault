@@ -13,7 +13,7 @@ ngược.
 | 10.3 | API Key Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.4 | VPS & SSH Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
 | 10.5 | Environment Variables Manager | Đã triển khai; ghi Schema V2 vẫn tắt theo mặc định |
-| 10.6 | Secure Notes & Recovery Codes | Chưa triển khai |
+| 10.6 | Secure Notes & Recovery Codes | Đã triển khai; Schema V2 Write vẫn theo flag hiện hành |
 | 10.7 | Custom Items & Password Generator | Chưa triển khai |
 | 10.8 | Dashboard & Global Search | Chưa triển khai |
 | 10.9 | Import & Export | Chưa triển khai |
@@ -81,8 +81,13 @@ cần rollout riêng. Chi tiết tại [environment-manager.md](environment-mana
 
 ## 10.6 — Secure Notes & Recovery Codes
 
-Ghi chú bảo mật và danh sách mã khôi phục với trạng thái đã dùng. Không render
-nội dung bằng `dangerouslySetInnerHTML`.
+Đã có: Secure Notes CRUD, favorite/pin, metadata search, local Markdown GFM
+preview với HTML/ảnh/unsafe URL bị chặn, code block copy, masked detail,
+plaintext export có xác nhận; Recovery Codes CRUD, stable entry IDs, manual/
+bulk/file UTF-8 preview, duplicate detection, Used/Unused, remaining warnings,
+atomic replace, Password/TOTP links và plaintext export có cảnh báo. Tất cả ghi
+qua controller/encrypted revision commit; offline vẫn chỉ render TOTP. Chi tiết
+tại [secure-notes.md](secure-notes.md) và [recovery-codes.md](recovery-codes.md).
 
 ## 10.7 — Custom Items & Password Generator
 

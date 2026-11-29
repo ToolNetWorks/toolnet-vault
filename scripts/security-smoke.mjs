@@ -62,6 +62,9 @@ const syntheticSshPassphrase = "  ssh·passphrase 2026  ";
 const syntheticSshPassphraseVisible = syntheticSshPassphrase.trim();
 const syntheticSshPublicKey = `ssh-ed25519 ${Buffer.from("synthetic-smoke-ed25519-blob").toString("base64")} smoke@synthetic.invalid`;
 const syntheticEnvSecret = "synthetic·env·token! 2026";
+const syntheticNoteSecret = "synthetic·secure-note·content! 2026";
+const syntheticNoteContent = `# Synthetic deployment\n\n  ${syntheticNoteSecret}  \n\n\`\`\`bash\n  printf 'synthetic only'\n\`\`\`\n\n- [x] synthetic checklist\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n![blocked](https://example.invalid/tracker)\n\n<script>window.__noteXss = true</script>\n\n[blocked](javascript:alert%281%29)`;
+const syntheticRecoveryCodes = ["FAKE-Smoke-AbC-1234", "FAKE-Smoke-XyZ-5678", "FAKE-Smoke-Unicode-9012", "FAKE-Smoke-Case-3456"];
 const syntheticEnvContent = [
   "# Synthetic application config",
   "APP_NAME=ToolNet Smoke",
@@ -1115,6 +1118,84 @@ async function run() {
       "safe ENV template download");
     await browserClick(page, "Đóng chi tiết");
 
+    await browserClick(page, "Quay lại kho lưu trữ");
+    await browserClick(page, "Mở Ghi chú bảo mật", "button[aria-label='Mở Ghi chú bảo mật']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Thêm ghi chú")`), "Secure Notes module");
+    await browserClick(page, "Thêm ghi chú");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector("#note-content"))`), "secure note editor");
+    await browserInput(page, "#note-title", "Synthetic Smoke Deployment Note");
+    await browserInput(page, "#note-category", "Development");
+    await browserInput(page, "#note-project", "Synthetic ToolNet");
+    await browserInput(page, "#note-tags", "smoke, synthetic");
+    await browserSelect(page, "#note-format", "markdown");
+    await browserInput(page, "#note-content", syntheticNoteContent);
+    await browserClick(page, "Lưu ghi chú");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết Synthetic Smoke Deployment Note"]'))`), "saved synthetic secure note");
+    assert.equal(db.getRevision(), 8, "Secure Note creation must update the encrypted vault revision");
+    assert.equal(db.getVault().includes(syntheticNoteSecret), false, "Server storage must never contain plaintext Secure Notes");
+    assert.equal(networkPayloads.some((body) => body.includes(syntheticNoteSecret)), false, "Network payloads must never contain plaintext Secure Notes");
+    await browserClick(page, "Xem chi tiết Synthetic Smoke Deployment Note", "button[aria-label='Xem chi tiết Synthetic Smoke Deployment Note']");
+    assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticNoteSecret)})`), false, "Secure Note must be masked by default");
+    assert.equal(await page.evaluate(`Boolean(document.querySelector(".markdown-preview"))`), false, "Markdown must not render before explicit reveal");
+    await browserClick(page, "Hiện nội dung ghi chú");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticNoteSecret)})`), "explicitly revealed synthetic note");
+    assert.equal(await page.evaluate(`Boolean(document.querySelector(".markdown-preview script, .markdown-preview img, .markdown-preview iframe"))`), false, "Markdown renderer must not create active scripts, images or frames");
+    assert.equal(await page.evaluate(`Boolean(document.querySelector('.markdown-preview a[href^="javascript:"]'))`), false, "Markdown renderer must reject unsafe URLs");
+    assert.equal(await page.evaluate(`window.__noteXss === true`), false, "Markdown content must not execute JavaScript");
+    await browserClick(page, "Đóng chi tiết");
+    await browserClick(page, "Quay lại kho lưu trữ");
+    await browserClick(page, "Mở Recovery Codes", "button[aria-label='Mở Recovery Codes']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Thêm Recovery Codes")`), "Recovery Codes module");
+    await browserClick(page, "Thêm Recovery Codes");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector("#recovery-bulk"))`), "Recovery Codes editor/import");
+    await browserInput(page, "#recovery-title", "Synthetic Smoke Recovery Set");
+    await browserInput(page, "#recovery-category", "Security");
+    await browserInput(page, "#recovery-project", "Synthetic ToolNet");
+    await browserInput(page, "#recovery-tags", "smoke, synthetic");
+    await browserInput(page, "#recovery-provider", "GitHub");
+    await browserInput(page, "#recovery-service", "GitHub");
+    await browserInput(page, "#recovery-account", "synthetic-smoke-user");
+    await browserInput(page, "#recovery-username", "synthetic-smoke-user");
+    await browserInput(page, "#recovery-email", "synthetic-smoke@example.invalid");
+    const recoveryPasswordId = await page.evaluate(`
+      [...document.querySelectorAll("#recovery-password option")]
+        .find((option) => option.textContent.includes("GitHub ToolNet"))?.value
+    `);
+    assert.ok(recoveryPasswordId, "Synthetic password item must be available for linking");
+    await browserSelect(page, "#recovery-password", recoveryPasswordId);
+    assert.ok(totpId, "Synthetic TOTP item must be available for linking");
+    await browserSelect(page, "#recovery-totp", totpId);
+    const syntheticRecoveryBulk = syntheticRecoveryCodes.join("\n");
+    await browserInput(page, "#recovery-bulk", syntheticRecoveryBulk);
+    await browserClick(page, "Xem trước mã");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("4 mã đã chọn")`), "local recovery import preview");
+    await browserClick(page, "Xác nhận nhập mã");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("4 / 100 mã")`), "recovery codes selected for save");
+    await browserClick(page, "Lưu Recovery Codes");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết Synthetic Smoke Recovery Set"]'))`), "saved synthetic Recovery Codes");
+    assert.equal(db.getRevision(), 9, "Recovery Codes creation must update the encrypted vault revision");
+    for (const code of syntheticRecoveryCodes) {
+      assert.equal(db.getVault().includes(code), false, "Server storage must never contain plaintext Recovery Codes");
+      assert.equal(networkPayloads.some((body) => body.includes(code)), false, "Network payloads must never contain plaintext Recovery Codes");
+    }
+    await browserClick(page, "Xem chi tiết Synthetic Smoke Recovery Set", "button[aria-label='Xem chi tiết Synthetic Smoke Recovery Set']");
+    for (const code of syntheticRecoveryCodes) assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(code)})`), false, "Recovery Codes must be masked by default");
+    await browserClick(page, "Đánh dấu đã sử dụng");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sử dụng") &&
+      [...document.querySelectorAll("button")].some((button) => button.innerText.includes("Đánh dấu chưa sử dụng"))`), "Recovery Code usage tracking");
+    await browserClick(page, "Đánh dấu chưa sử dụng");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Chưa sử dụng") &&
+      [...document.querySelectorAll("button")].some((button) => button.innerText.includes("Đánh dấu đã sử dụng"))`), "Recovery Code undo usage state");
+    await browserClick(page, "Đóng chi tiết");
+    await browserClick(page, "Quay lại kho lưu trữ");
+    await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
+    await browserClick(page, "Xem chi tiết GitHub", "button[aria-label='Xem chi tiết GitHub']");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Recovery Codes liên kết")`), "Password detail shortcut to linked Recovery Codes");
+    await browserClick(page, "Mở Recovery Codes: Synthetic Smoke Recovery Set");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Copy mã chưa sử dụng tiếp theo")`), "linked Recovery Codes detail navigation");
+    await browserClick(page, "Đóng chi tiết");
+    await browserClick(page, "Quay lại kho lưu trữ");
+
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "settings tab before backup export");
@@ -1152,7 +1233,7 @@ async function run() {
     await browserClick(page, "Xóa", "button");
     await waitFor(() => page.evaluate(`!document.querySelector('button[aria-label="Xem chi tiết GitHub"]')`),
       "confirmed password deletion");
-    assert.equal(db.getRevision(), 8, "Password deletion must update the encrypted vault revision");
+    assert.equal(db.getRevision(), 12, "Password deletion must update the encrypted vault revision");
 
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Tải bản sao")`),
@@ -1249,7 +1330,7 @@ async function run() {
   const hydrationWarnings = browserWarnings.filter((warning) => /hydration|did not match|server html/i.test(warning));
   assert.deepEqual(hydrationWarnings, [], "React hydration must not produce warnings");
   console.log("Production HTTPS security smoke: PASS");
-  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, encrypted ENV create/detail/masked values/copy and safe template export, no plaintext credential in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
+  console.log("Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, encrypted ENV create/detail/masked values/copy and safe template export, Secure Notes CRUD/reveal/Markdown XSS and URL policy, Recovery Codes local bulk import/preview/masking/usage state and Password/TOTP links, no plaintext sensitive data in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, and clean browser console.");
   console.log("Database: isolated HTTPS Hrana-compatible in-memory fixture; no production database or real 2FA data used.");
 }
 

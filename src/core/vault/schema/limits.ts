@@ -37,6 +37,8 @@ export const MAX_ENV_VARIABLES = 200;
 
 export const MAX_RECOVERY_CODES = 100;
 
+export const MAX_RECOVERY_CODE_BYTES = 512;
+
 export const MAX_CUSTOM_FIELDS = 50;
 
 export const MAX_FOREIGN_ID_BYTES = 100;

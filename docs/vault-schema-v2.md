@@ -36,8 +36,8 @@ cấu trúc V1 gồm `issuer`, `account`, `secret`, `algorithm`, `digits`, `peri
 | `api_key` | `provider`, `keyName`, `apiKey`, `accessToken`, `endpoint`, `environment`, `expirationDate`, `notes` |
 | `ssh` | `serverName`, `host`, `port`, `username`, `password`, `privateKey`, `publicKey`, `passphrase`, `provider`, `region`, `notes`; tùy chọn: `hostname`, `ipv4`, `ipv6`, `authMethod`, `operatingSystem`, `cpu`, `ram`, `storage`, `price`, `currency`, `billingCycle`, `expiresAt`, `nextRenewalAt`, ... |
 | `environment` | `projectName`, `environment`, `filename`, `rawContent` (nguồn dữ liệu duy nhất), `notes`; tùy chọn: `variables[]` legacy, `serviceName`, `relativePath` |
-| `secure_note` | `content` |
-| `recovery_codes` | `service`, `account`, `codes[]` (`code`, `used`), `notes` |
+| `secure_note` | `content`, optional legacy-compatible `format` (`plaintext` / `markdown`), `pinned` |
+| `recovery_codes` | `service`, `account`, `codes[]` (`id?`, `code`, `used`, `createdAt?`, `usedAt?`), `notes`, optional provider/account fields and Password/TOTP foreign IDs |
 | `custom` | `fields[]` (`key`, `type`, `value`, `revealed`), `notes` |
 
 `environment` và `api_key` dùng `environment: "development" | "staging" |
@@ -53,9 +53,11 @@ thực thi hay tự nạp nội dung `.env` vào môi trường server.
 | Toàn Vault (UTF-8) | 2 MiB |
 | Mỗi mục (UTF-8) | 256 KiB |
 | Secret / khóa / giá trị trường | 4 KiB (SSH private/public key: 16 KiB; biến env: 8 KiB) |
-| Ghi chú | 8 KiB |
+| Ghi chú metadata | 8 KiB |
+| Secure Note content | 64 KiB UTF-8 |
 | Nội dung `.env` thô | 128 KiB (từ 10.5: `variables` tùy chọn, không lưu trùng secret) |
 | Số thẻ / biến / mã khôi phục / trường tùy chỉnh | 20 / 200 / 100 / 50 |
+| Recovery Code mới / entry | 512 bytes UTF-8 / 100 entries per item (existing schema cap retained) |
 
 Ciphertext dạng base64 bị giới hạn 4 MiB bởi `encryption.ts`; body sync tối đa
 4 MiB + 4 KiB và file backup tối đa 4 MiB + 8 KiB. Giới hạn plaintext 2 MiB
@@ -71,8 +73,9 @@ cả ba giới hạn. Validation từ chối giá trị vượt giới hạn; kh
 - `src/core/vault/operations/`: CRUD thuần túy, bất biến.
 - `src/core/vault/controller.ts`: một controller dùng chung cho toàn ứng dụng.
 
-Module giao diện từng loại nằm trong `src/modules/<loai>/`. Giai đoạn 10.1 chỉ
-tạo nền tảng; form CRUD của các loại mới được triển khai ở các giai đoạn sau.
+Module giao diện từng loại nằm trong `src/modules/<loai>/`. Secure Notes và
+Recovery Codes dùng controller chung, không tạo crypto session hoặc backend.
+Offline snapshot vẫn là encrypted envelope; offline UI chỉ hiển thị TOTP.
 
 ## Trạng thái ghi
 
@@ -84,3 +87,7 @@ cập nhật và di chuyển được gọi rõ ràng bởi người dùng. Từ
 có thể từ chối client cũ qua header `X-ToolNet-Vault-Write-Protocol` và biến
 `VAULT_MIN_WRITE_PROTOCOL=2`, độc lập với cờ public của client. Xem
 [password-manager.md](password-manager.md).
+
+Trong Giai đoạn 10.6, biến production vẫn phải là
+`NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE=false`; các bài security smoke dùng một build
+isolated với cờ `true` và database in-memory, không phải production.

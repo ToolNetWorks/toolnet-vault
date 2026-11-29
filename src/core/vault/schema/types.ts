@@ -160,11 +160,17 @@ export interface SecureNoteItem
   extends VaultItemMetadata {
   type: "secure_note";
   content: string;
+  format?: "plaintext" | "markdown";
+  pinned?: boolean;
 }
 
 export interface RecoveryCode {
+  // Optional only for reading legacy V2 envelopes. New entries always set both.
+  id?: string;
   code: string;
   used: boolean;
+  usedAt?: number;
+  createdAt?: number;
 }
 
 export interface RecoveryCodesItem
@@ -174,6 +180,12 @@ export interface RecoveryCodesItem
   account: string;
   codes: RecoveryCode[];
   notes: string;
+  provider?: string;
+  username?: string;
+  email?: string;
+  generatedAt?: string;
+  passwordId?: string;
+  totpId?: string;
 }
 
 export type CustomFieldType =

@@ -61,12 +61,16 @@ interface Props {
   vault: VaultController;
   onBack: () => void;
   onOpenAuthenticator: () => void;
+  initialId?: string;
+  onOpenRecovery?: (id: string) => void;
 }
 
 export function PasswordList({
   vault,
   onBack,
   onOpenAuthenticator,
+  initialId,
+  onOpenRecovery,
 }: Props) {
   const [filters, setFilters] =
     useState<PasswordFilterState>(
@@ -77,7 +81,7 @@ export function PasswordList({
   >(null);
   const [detailId, setDetailId] = useState<
     string | null
-  >(null);
+  >(initialId ?? null);
   const [error, setError] = useState("");
   const [upgrading, setUpgrading] = useState(false);
 
@@ -347,6 +351,8 @@ export function PasswordList({
             void favorite(selected);
           }}
           onOpenAuthenticator={onOpenAuthenticator}
+          linkedRecovery={vault.getItemsByType("recovery_codes").filter((item) => item.passwordId === selected.id)}
+          onOpenRecovery={onOpenRecovery}
         />
       )}
     </>

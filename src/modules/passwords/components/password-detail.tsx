@@ -20,6 +20,7 @@ import {
 import type {
   PasswordItem,
   TotpItem,
+  RecoveryCodesItem,
 } from "@/core/vault/schema/types";
 
 import {
@@ -45,6 +46,8 @@ interface Props {
   onDuplicate: () => void;
   onFavorite: () => void;
   onOpenAuthenticator: () => void;
+  linkedRecovery?: RecoveryCodesItem[];
+  onOpenRecovery?: (id: string) => void;
 }
 
 export function PasswordDetail({
@@ -58,6 +61,8 @@ export function PasswordDetail({
   onDuplicate,
   onFavorite,
   onOpenAuthenticator,
+  linkedRecovery = [],
+  onOpenRecovery,
 }: Props) {
   const [visible, setVisible] = useState(false);
   const [message, setMessage] = useState("");
@@ -391,6 +396,15 @@ export function PasswordDetail({
             Liên kết 2FA không còn tồn tại. Mật khẩu vẫn được giữ nguyên.
           </p>
         )}
+
+        {onOpenRecovery && linkedRecovery.map((recovery) => (
+          <div className="detail-field" key={recovery.id}>
+            <span>Recovery Codes liên kết</span>
+            <div><button type="button" className="secondary-button" onClick={() => {
+              if (canUse()) onOpenRecovery(recovery.id);
+            }}>Mở Recovery Codes: {recovery.title}</button></div>
+          </div>
+        ))}
 
         <div className="detail-field">
           <span>Danh mục</span>

@@ -20,6 +20,7 @@ interface Props {
   value: string;
   canUse: () => boolean;
   multiline?: boolean;
+  confirmCopy?: () => boolean;
 }
 
 export function SecretField({
@@ -27,11 +28,12 @@ export function SecretField({
   value,
   canUse,
   multiline = false,
+  confirmCopy,
 }: Props) {
   const [visible, setVisible] = useState(false);
 
   async function copy(): Promise<boolean> {
-    if (!value || !canUse()) return false;
+    if (!value || !canUse() || (confirmCopy && !confirmCopy()) || !canUse()) return false;
 
     try {
       await navigator.clipboard.writeText(value);
@@ -62,7 +64,7 @@ export function SecretField({
           aria-label={
             visible ? `Ẩn ${label}` : `Hiện ${label}`
           }
-          onClick={() => setVisible(!visible)}
+           onClick={() => { if (canUse()) setVisible(!visible); }}
         >
           {visible
             ? <EyeOff size={16} />

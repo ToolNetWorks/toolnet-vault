@@ -94,12 +94,17 @@ function identity(item: VaultItem): string {
         item.type,
         lower(item.title),
         lower(item.category),
+        lower(item.project),
       ]);
     case "recovery_codes":
       return JSON.stringify([
         item.type,
         lower(item.service),
         lower(item.account),
+        lower(item.provider ?? ""),
+        lower(item.username ?? ""),
+        lower(item.email ?? ""),
+        lower(item.project),
       ]);
     case "custom":
       return JSON.stringify([
@@ -150,9 +155,15 @@ function fingerprint(item: VaultItem): string {
         item.variables ?? [],
       ]);
     case "secure_note":
-      return JSON.stringify([item.content]);
+      return JSON.stringify([item.content, item.format ?? "plaintext"]);
     case "recovery_codes":
-      return JSON.stringify([item.codes]);
+      return JSON.stringify([
+        item.codes.map((entry) => [entry.code, entry.used, entry.usedAt ?? null]),
+        item.notes,
+        item.generatedAt ?? "",
+        item.passwordId ?? "",
+        item.totpId ?? "",
+      ]);
     case "custom":
       return JSON.stringify([item.fields]);
   }

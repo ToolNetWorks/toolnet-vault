@@ -9,6 +9,8 @@ Personal encrypted vault and two-factor authenticator.
 - Encrypted API key and token manager with copy tools
 - Encrypted VPS and SSH credential manager with connection tools
 - Encrypted environment variables manager with lossless ENV editing
+- Encrypted Secure Notes with local Markdown preview
+- Encrypted Recovery Codes with local import and usage tracking
 - QR camera and image import
 - Google Authenticator migration
 - AES-256-GCM encryption
@@ -62,6 +64,8 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 - [API key manager](docs/api-key-manager.md)
 - [VPS and SSH manager](docs/ssh-manager.md)
 - [Environment variables manager](docs/environment-manager.md)
+- [Secure Notes](docs/secure-notes.md)
+- [Recovery Codes](docs/recovery-codes.md)
 - [Personal vault roadmap](docs/personal-vault-roadmap.md)
 
 ## Security notice

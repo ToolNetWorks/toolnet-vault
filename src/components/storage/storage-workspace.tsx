@@ -44,6 +44,8 @@ import {
 import {
   EnvironmentList,
 } from "@/modules/environment";
+import { SecureNoteList } from "@/modules/secure-notes";
+import { RecoveryList } from "@/modules/recovery-codes";
 
 type VaultController = ReturnType<typeof useVault>;
 
@@ -129,6 +131,13 @@ export function StorageWorkspace({
 }: Props) {
   const [openGroup, setOpenGroup] =
     useState<VaultItemType | null>(null);
+  const [linkedItemId, setLinkedItemId] = useState<string | undefined>();
+  const openLinked = (type: VaultItemType, id: string) => {
+    if (!vault?.canUse()) return;
+    setLinkedItemId(id);
+    setOpenGroup(type);
+  };
+  const back = () => { setOpenGroup(null); setLinkedItemId(undefined); };
 
   const counts = countByType(data);
 
@@ -140,7 +149,9 @@ export function StorageWorkspace({
     return (
       <PasswordList
         vault={vault}
-        onBack={() => setOpenGroup(null)}
+        onBack={back}
+        initialId={linkedItemId}
+        onOpenRecovery={(id) => openLinked("recovery_codes", id)}
         onOpenAuthenticator={onOpenAuthenticator}
       />
     );
@@ -182,6 +193,16 @@ export function StorageWorkspace({
     );
   }
 
+  if (openGroup === "secure_note" && vault) {
+    return <SecureNoteList vault={vault} onBack={back} />;
+  }
+
+  if (openGroup === "recovery_codes" && vault) {
+    return <RecoveryList vault={vault} onBack={back} initialId={linkedItemId}
+      onOpenPassword={(id) => openLinked("password", id)}
+      onOpenAuthenticator={onOpenAuthenticator ?? (() => {})} />;
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -196,7 +217,7 @@ export function StorageWorkspace({
       <p className="storage-notice">
         {preview
           ? "Bản xem trước không chứa dữ liệu thật. Nhóm Mật khẩu cần Vault đã mở khóa."
-          : "Nhóm Mật khẩu, API Keys, VPS & SSH và Environment Variables đã sẵn sàng. Các nhóm khác đang được xây dựng ở giai đoạn tiếp theo."}
+          : "Mật khẩu, API Keys, VPS & SSH, Environment Variables, Ghi chú bảo mật và Recovery Codes đã sẵn sàng."}
       </p>
 
       <div className="storage-grid">
@@ -207,6 +228,8 @@ export function StorageWorkspace({
             (group.type === "api_key" ||
               group.type === "ssh" ||
               group.type === "environment" ||
+              group.type === "secure_note" ||
+              group.type === "recovery_codes" ||
               (group.type === "password" &&
                 Boolean(onOpenAuthenticator)));
 
@@ -241,7 +264,7 @@ export function StorageWorkspace({
                   type="button"
                   className="secondary-button storage-open"
                   aria-label={`Mở ${group.label}`}
-                  onClick={() => setOpenGroup(group.type)}
+                  onClick={() => { setLinkedItemId(undefined); setOpenGroup(group.type); }}
                 >
                   {group.type === "password"
                     ? "Mở mật khẩu"
