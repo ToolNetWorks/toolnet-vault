@@ -13,6 +13,8 @@ import { ProjectForm } from "./project-form";
 import { ProjectIcon } from "./project-icon";
 import { ProjectItem } from "./project-item";
 import { LinkItems } from "./link-items";
+import { ServiceGroups } from "@/modules/smart-linking/components/service-groups";
+import { serviceWorkspaceGroups } from "@/modules/smart-linking/utils/linking";
 
 export interface ProjectLocation { projectId: string | null; unassigned: boolean }
 
@@ -32,7 +34,8 @@ export function ProjectWorkspace({ vault, location, onLocation, onBack }: {
   const [sharedId, setSharedId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [itemQuery, setItemQuery] = useState("");
-  useCloseOnBackground(() => { setEditor(null); setAdding(false); setLinking(false); setSelected(null); setSharedId(null); setError(""); });
+  const [servicesOpen, setServicesOpen] = useState(false);
+  useCloseOnBackground(() => { setEditor(null); setAdding(false); setLinking(false); setSelected(null); setSharedId(null); setServicesOpen(false); setError(""); });
 
   const data = vault.data;
   if (!data || data.version !== 3) return <>
@@ -68,7 +71,7 @@ export function ProjectWorkspace({ vault, location, onLocation, onBack }: {
     if (await perform(() => vault.deleteProject(project.id))) openProject(null);
   }
   const detailItems = isDetail && (!location.projectId || project) ? workspaceItems(data, location.projectId, itemQuery) : [];
-  const groups = groupWorkspaceItems(detailItems, view, showEmpty);
+  const groups = view === "service" ? serviceWorkspaceGroups(data, project?.id ?? "", detailItems) : groupWorkspaceItems(detailItems, view, showEmpty);
   const sharedProjects = sharedId ? vault.getItemProjects(sharedId) : [];
 
   return <div className="project-workspace">
@@ -84,6 +87,7 @@ export function ProjectWorkspace({ vault, location, onLocation, onBack }: {
         <div className="project-links">{project.repositoryUrl && safeWebUrl(project.repositoryUrl) && <a href={project.repositoryUrl} target="_blank" rel="noopener noreferrer">Repository ↗</a>}{project.websiteUrl && safeWebUrl(project.websiteUrl) && <a href={project.websiteUrl} target="_blank" rel="noopener noreferrer">Website ↗</a>}</div>
         <div className="project-actions">
           <button type="button" className="secondary-button" disabled={readOnly} onClick={() => { if (vault.canUse()) setLinking(true); }}><Link2 size={16} />Liên kết mục có sẵn</button>
+          <button type="button" className="secondary-button" onClick={() => { if (vault.canUse()) setServicesOpen(true); }}>Nhóm dịch vụ</button>
           <button type="button" className="secondary-button" disabled={readOnly} onClick={() => { if (vault.canUse()) setEditor(project); }}>Chỉnh sửa Project</button>
           <button type="button" className="icon-button" aria-label="Ghim Project" aria-pressed={project.pinned} disabled={readOnly} onClick={() => void perform(() => vault.updateProject(project.id, { pinned: !project.pinned }))}><Pin size={17} /></button>
           <button type="button" className="icon-button" aria-label="Yêu thích Project" aria-pressed={project.favorite} disabled={readOnly} onClick={() => void perform(() => vault.updateProject(project.id, { favorite: !project.favorite }))}><Star size={17} /></button>
@@ -92,7 +96,7 @@ export function ProjectWorkspace({ vault, location, onLocation, onBack }: {
         </div>
       </>}
       <div className="project-filters"><input aria-label="Tìm mục trong Project" placeholder="Tìm mục…" value={itemQuery} onChange={(event) => setItemQuery(event.target.value)} />
-        <select aria-label="Chế độ xem Project" value={view} onChange={(event) => setView(event.target.value as "type" | "service")}><option value="type">Theo loại dữ liệu</option><option value="service">Theo dịch vụ / nhà cung cấp</option></select>
+        <select aria-label="Chế độ xem Project" value={view} onChange={(event) => setView(event.target.value as "type" | "service")}><option value="type">Theo loại dữ liệu</option><option value="service">Theo nhóm dịch vụ</option></select>
         {view === "type" && <label className="password-check"><input type="checkbox" checked={showEmpty} onChange={(event) => setShowEmpty(event.target.checked)} />Hiện nhóm trống</label>}
       </div>
       {groups.map((group) => <details className="project-item-group" key={`${location.projectId ?? "unassigned"}:${view}:${group.key}`} open>
@@ -128,6 +132,7 @@ export function ProjectWorkspace({ vault, location, onLocation, onBack }: {
     {editor && <ProjectForm initial={editor === "new" ? undefined : editor} busy={readOnly} canUse={vault.canUse} onClose={() => setEditor(null)} onSave={saveProject} />}
     {adding && project && <PrivateSheet title="Thêm mục vào Project" onClose={() => setAdding(false)}><div className="project-type-picker">{PROJECT_ITEM_TYPES.map((entry) => <button type="button" className="secondary-button" key={entry.type} disabled={readOnly} onClick={() => { if (!vault.canUse()) return; setAdding(false); setSelected({ type: entry.type }); }}>{entry.label}<Plus size={17} /></button>)}</div></PrivateSheet>}
     {linking && project && <LinkItems data={data} vault={vault} projectId={project.id} onClose={() => setLinking(false)} />}
+    {servicesOpen && project && <ServiceGroups vault={vault} projectId={project.id} onClose={() => setServicesOpen(false)} />}
     {selected && <ProjectItem key={`${selected.type}:${selected.id ?? "new"}`} vault={vault} projectId={project?.id} projectName={project?.name} type={selected.type} itemId={selected.id} onClose={() => setSelected(null)} onOpen={openItem} />}
     {sharedId && <PrivateSheet title="Projects đang sử dụng mục" onClose={() => setSharedId(null)}><div className="project-type-picker">{sharedProjects.map((entry) => <button type="button" className="secondary-button" key={entry.id} onClick={() => openProject(entry.id)}><ProjectIcon icon={entry.icon} color={entry.color} />{entry.name}{entry.archived ? " · Đã lưu trữ" : ""}</button>)}</div></PrivateSheet>}
   </div>;

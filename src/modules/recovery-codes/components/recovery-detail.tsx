@@ -1,4 +1,5 @@
 "use client";
+import { LinkedItemsPanel } from "@/modules/smart-linking/components/linked-items-panel";
 
 import { useState } from "react";
 import type { RecoveryCodesItem, PasswordItem, TotpItem } from "@/core/vault/schema/types";
@@ -50,5 +51,6 @@ export function RecoveryDetail({ item, password, totp, busy, canUse, onClose, on
     <PlaintextExport content={recoveryExportText(entries)} canUse={canUse} busy={busy} />
     {message && <p className="form-help" role="status">{message}</p>}
     <p className="password-banner">{RECOVERY_INDEPENDENT_WARNING}</p>
+    <LinkedItemsPanel itemId={item.id} />
   </PrivateSheet>;
 }

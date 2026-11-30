@@ -15,12 +15,13 @@ export const WRITE_PROTOCOL_HEADER =
 export const VAULT_WRITE_PROTOCOL_V1 = 1;
 export const VAULT_WRITE_PROTOCOL_V2 = 2;
 export const VAULT_WRITE_PROTOCOL_V3 = 3;
+export const VAULT_WRITE_PROTOCOL_SMART_LINKING = 4;
 
 export const SUPPORTED_WRITE_PROTOCOL =
-  VAULT_WRITE_PROTOCOL_V3;
+  VAULT_WRITE_PROTOCOL_SMART_LINKING;
 
 export function writeProtocolForSchema(schemaVersion: number): number {
-  if (schemaVersion === 3) return VAULT_WRITE_PROTOCOL_V3;
+  if (schemaVersion === 3) return VAULT_WRITE_PROTOCOL_SMART_LINKING;
   return VAULT_WRITE_PROTOCOL_V2;
 }
 

@@ -54,6 +54,7 @@ import type {
 import {
   canPersistSchemaV2,
   canPersistSchemaV3,
+  canPersistSmartLinking,
 } from "./schema/version";
 
 import {
@@ -619,6 +620,9 @@ export function useVault(
 
     try {
       validateVaultData(next);
+      const previousData = current.session.data;
+      validateVaultData(previousData);
+      if (previousData.version === 3 && previousData.serviceGroups !== undefined && (next.version !== 3 || next.serviceGroups === undefined)) throw new Error("Không thể bỏ metadata nhóm dịch vụ khỏi Vault.");
 
       if (next.version === 3 && !canWriteSchemaV3(next)) {
         throw new Error("Ghi schema V3 chưa được kích hoạt cho bản dựng này.");
@@ -747,6 +751,7 @@ export function useVault(
       );
       if (result.added > 0 || result.changed) {
         const merged = result.data;
+        if (merged.version === 3 && !canWriteSchemaV3(merged)) throw new Error("Ghi Project/nhóm dịch vụ chưa được kích hoạt.");
         if (merged.version === 3) validateV3Data(merged);
         else validateV2Data(merged);
         const stored = resolveStoredData(
@@ -788,6 +793,7 @@ export function useVault(
       const verified = await unlockVault(oldPassword, stored.envelope);
       check();
       validateVaultData(verified.data);
+      if (typeof verified.data === "object" && verified.data !== null && (verified.data as VaultData).version === 3 && !canWriteSchemaV3(verified.data)) throw new Error("Ghi Project/nhóm dịch vụ chưa được kích hoạt.");
       const rotated = await rekeyVault(verified.data, newPassword);
       check();
       markWrite();
@@ -1027,6 +1033,7 @@ export function useVault(
     syncStatusLabel: !isOnline ? "Ngoại tuyến" : syncStatus === "synced" ? "Đã đồng bộ" : syncStatus === "saving" ? "Đang lưu" : syncStatus === "offline" ? "Ngoại tuyến" : syncStatus === "conflict" ? "Xung đột revision" : syncStatus === "error" ? "Lỗi kết nối" : "Chưa xác định",
     v2WriteEnabled: canPersistSchemaV2(),
     v3WriteEnabled: canPersistSchemaV3(),
+    smartLinkingWriteEnabled: canPersistSmartLinking(),
     mode,
     data,
     busy,

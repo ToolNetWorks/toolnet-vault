@@ -57,6 +57,10 @@ export function canPersistSchemaV3(): boolean {
   return process.env.NEXT_PUBLIC_VAULT_SCHEMA_V3_WRITE === "true";
 }
 
+export function canPersistSmartLinking(): boolean {
+  return canPersistSchemaV3() && process.env.NEXT_PUBLIC_VAULT_SMART_LINKING_WRITE === "true";
+}
+
 export function writeVersionFor(
   current: SchemaVersion,
 ): SchemaVersion {

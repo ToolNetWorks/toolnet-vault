@@ -1,4 +1,5 @@
 "use client";
+import { LinkedItemsPanel } from "@/modules/smart-linking/components/linked-items-panel";
 
 import {
   useEffect,
@@ -462,6 +463,7 @@ export function EnvironmentDetail({
             onClose={() => setCompareOpen(false)}
           />
         )}
+        <LinkedItemsPanel itemId={item.id} />
       </section>
     </div>
   );

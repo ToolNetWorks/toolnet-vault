@@ -3016,3 +3016,13 @@ input:focus-visible {
     max-width: 100%;
   }
 }
+.linked-items-panel { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 12px; }
+.linked-items-panel h3 { font-size: 14px; margin: 12px 0; }
+.linked-item-row, .service-group-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.linked-item-row > span { min-width: 0; overflow-wrap: anywhere; flex: 1; }
+.linked-item-row small { display: block; opacity: .65; }
+.link-picker { display: grid; gap: 10px; margin-top: 14px; }
+.link-picker label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.link-picker input:not([type="checkbox"]), .link-picker select { width: 100%; min-width: 0; }
+.link-picker fieldset { display: grid; gap: 8px; border: 1px solid var(--border); border-radius: 8px; }
+.service-group-row .detail-actions { margin: 0; }

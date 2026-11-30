@@ -11,10 +11,12 @@ import type {
 import { newVaultId } from "./id";
 import { projectIdFromLegacyName } from "../projects/legacy";
 import { validateV3Data, validateVaultItem } from "../validation/validate";
+import { cleanServiceMemberships } from "../services/cleanup";
 
 function finish(data: VaultDataV3): VaultDataV3 {
-  validateV3Data(data);
-  return data;
+  const cleaned = cleanServiceMemberships(data);
+  validateV3Data(cleaned);
+  return cleaned;
 }
 
 function itemForV3(input: NewVaultItem): NewVaultItem {
@@ -134,26 +136,28 @@ export function updateItemV3(
   items[index] = item;
   let relationships = [...data.relationships];
   if (current.type === "password" && Object.hasOwn(patchFields, "totpId")) {
-    relationships = relationships.filter((relationship) =>
-      !(relationship.targetId === id && relationship.type === "authenticates"));
-    if (typeof patchFields.totpId === "string" && patchFields.totpId !== "") {
-      if (!data.items.some((entry) => entry.id === patchFields.totpId)) {
+    const previous = relationships.find((link) => link.targetId === id && link.type === "authenticates" && data.items.some((entry) => entry.id === link.sourceId && entry.type === "totp"));
+    if (previous && previous.sourceId !== patchFields.totpId) relationships = relationships.filter((link) => link !== previous);
+    if (typeof patchFields.totpId === "string" && patchFields.totpId !== "" && patchFields.totpId !== previous?.sourceId) {
+      if (!data.items.some((entry) => entry.id === patchFields.totpId && entry.type === "totp")) {
         throw new Error("Liên kết TOTP không tồn tại.");
       }
-      relationships.push({ sourceId: patchFields.totpId, targetId: id, type: "authenticates" });
+      if (!relationships.some((link) => link.sourceId === patchFields.totpId && link.targetId === id && link.type === "authenticates")) relationships.push({ sourceId: patchFields.totpId, targetId: id, type: "authenticates" });
     }
   }
   if (current.type === "recovery_codes" &&
       (Object.hasOwn(patchFields, "passwordId") || Object.hasOwn(patchFields, "totpId"))) {
-    relationships = relationships.filter((relationship) =>
-      !(relationship.sourceId === id && relationship.type === "recovery_for"));
     for (const field of ["passwordId", "totpId"] as const) {
+      if (!Object.hasOwn(patchFields, field)) continue;
+      const previous = relationships.find((link) => link.sourceId === id && link.type === "recovery_for" && data.items.some((entry) => entry.id === link.targetId && entry.type === (field === "passwordId" ? "password" : "totp")));
       const targetId = patchFields[field];
+      if (previous?.targetId === targetId) continue;
+      if (previous) relationships = relationships.filter((link) => link !== previous);
       if (typeof targetId !== "string" || targetId === "") continue;
-      if (!data.items.some((entry) => entry.id === targetId)) {
+      if (!data.items.some((entry) => entry.id === targetId && entry.type === (field === "passwordId" ? "password" : "totp"))) {
         throw new Error("Liên kết recovery không tồn tại.");
       }
-      relationships.push({ sourceId: id, targetId, type: "recovery_for" });
+      if (!relationships.some((link) => link.sourceId === id && link.targetId === targetId && link.type === "recovery_for")) relationships.push({ sourceId: id, targetId, type: "recovery_for" });
     }
   }
   const legacyMembership = addLegacyProjectMembership(

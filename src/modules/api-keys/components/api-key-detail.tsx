@@ -1,4 +1,5 @@
 "use client";
+import { LinkedItemsPanel } from "@/modules/smart-linking/components/linked-items-panel";
 
 import {
   useEffect,
@@ -485,6 +486,7 @@ export function ApiKeyDetail({
           xác minh với nhà cung cấp. Ứng dụng không tự kiểm tra credential,
           không mở URL và không tự dọn clipboard.
         </p>
+        <LinkedItemsPanel itemId={item.id} />
       </section>
     </div>
   );

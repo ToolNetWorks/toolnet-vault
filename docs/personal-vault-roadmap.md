@@ -21,6 +21,7 @@ ngược.
 | 10.11 | Production Activation & Schema V2 Rollout | Đã kích hoạt Stage A + B; không tự migrate dữ liệu production |
 | 11.1 | Project Architecture & Relationship Engine | Đã triển khai lõi Schema V3; chưa bật ghi/migration production |
 | 11.2 | Project Manager & Project Workspace | Đã triển khai giao diện; ghi/migration V3 production vẫn tắt |
+| 11.3 | Smart Item Linking & Service Groups | Đã triển khai; ghi metadata nhóm và migration V3 production vẫn tắt |
 
 ## 11.2 — Project Manager & Project Workspace
 
@@ -46,7 +47,7 @@ và merge collision-aware. Giữ nguyên tám loại item, envelope và crypto h
 Ghi Schema V3 và write protocol tối thiểu 3 vẫn tắt theo mặc định; không chạy
 migration production, không thêm backend/database/table. Giao diện Projects
 được bổ sung riêng ở TASK 11.2.
-Trước khi kích hoạt cần rollout server-side minimum protocol 3 rồi mới bật cờ
+Trước khi kích hoạt cần rollout server-side minimum protocol 4 rồi mới bật cờ
 client và đánh giá dữ liệu production/backup trong đợt riêng.
 
 ## 10.1 — Multi-Type Vault Architecture

@@ -43,6 +43,7 @@ import {
 import {
   validateItemRelationships,
 } from "../relationships/validation";
+import { validateServiceGroups } from "../services/validation";
 
 import {
   assertSupportedSchemaVersion,
@@ -1001,7 +1002,9 @@ export function validateV3Data(
   value: unknown,
 ): asserts value is VaultDataV3 {
   if (!isRecord(value) || value.version !== 3 ||
-      Object.keys(value).length !== 5 ||
+      ![5, 7].includes(Object.keys(value).length) ||
+      Object.keys(value).some((key) => !["version", "items", "projects", "memberships", "relationships", "serviceGroups", "serviceMemberships"].includes(key)) ||
+      (Object.keys(value).length === 7 && (!Object.hasOwn(value, "serviceGroups") || !Object.hasOwn(value, "serviceMemberships") || value.serviceGroups === undefined || value.serviceMemberships === undefined)) ||
       !Object.hasOwn(value, "items") ||
       !Object.hasOwn(value, "projects") ||
       !Object.hasOwn(value, "memberships") ||
@@ -1038,6 +1041,7 @@ export function validateV3Data(
     value.relationships,
     value.items as { id: string }[],
   );
+  validateServiceGroups(value as unknown as VaultDataV3);
   validateSize(value);
 }
 

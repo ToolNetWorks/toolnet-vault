@@ -296,7 +296,22 @@ export interface VaultDataV3 {
   projects: Project[];
   memberships: ProjectMembership[];
   relationships: ItemRelationship[];
+  /** Paired encrypted extension; older strict clients reject it. Requires protocol 4. */
+  serviceGroups?: ServiceGroup[];
+  serviceMemberships?: ServiceMembership[];
 }
+
+export interface ServiceGroup {
+  id: string;
+  name: string;
+  provider: string;
+  projectIds: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ServiceMembership { groupId: string; itemId: string }
+export type NewServiceGroup = Pick<ServiceGroup, "name" | "provider" | "projectIds">;
 
 export type VaultData =
   | VaultDataV1

@@ -1,4 +1,5 @@
 "use client";
+import { LinkedItemsPanel } from "@/modules/smart-linking/components/linked-items-panel";
 
 import { useState } from "react";
 import { Check, Copy, ExternalLink, Eye, EyeOff } from "lucide-react";
@@ -71,5 +72,6 @@ export function CustomItemDetail({ item, busy, canUse, onClose, onEdit, onDelete
       })}
     </div>
     {item.notes && <><h3>Ghi chú</h3><p className="detail-notes">{item.notes}</p></>}
+    <LinkedItemsPanel itemId={item.id} />
   </PrivateSheet>;
 }

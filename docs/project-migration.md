@@ -25,11 +25,15 @@ uses the existing in-memory V1 → V2 normalization.
 ## Compatibility and staged activation
 
 V1/V2 validation rejects schema V3, and V3 cannot be downgraded or written using
-a V1/V2 storage target. The sync endpoint supports write protocol 3 while
-retaining its separately configured server minimum. Raising that minimum to 3
+a V1/V2 storage target. The updated client writes V3 using protocol 4 while
+retaining the separately configured server minimum. Raising that minimum to 4
 is required before any client can migrate production data, so older clients
 receive HTTP 426 rather than overwriting V3 data. Neither the V3 client flag nor
 the production server minimum is enabled by this task.
+
+TASK 11.3 adds optional encrypted service groups and its own default-off write
+flag. Follow [smart-linking.md](smart-linking.md) for protocol 4 activation and
+compatibility requirements before writing extended V3 payloads.
 
 Full encrypted backups preserve all V3 collections. Selected-item and
 project-scoped encrypted backups include only selected items, their project

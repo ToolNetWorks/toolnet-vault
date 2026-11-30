@@ -25,6 +25,11 @@ export function selectBackupSubset(
       relationships: source.relationships.filter((relationship) =>
         selected.has(relationship.sourceId) && selected.has(relationship.targetId)),
     };
+    if (source.serviceGroups) {
+      subset.serviceGroups = source.serviceGroups.filter((group) => group.projectIds.some((id) => projectIds.has(id))).map((group) => ({ ...group, projectIds: group.projectIds.filter((id) => projectIds.has(id)) }));
+      const groupIds = new Set(subset.serviceGroups.map((group) => group.id));
+      subset.serviceMemberships = source.serviceMemberships!.filter((link) => groupIds.has(link.groupId) && selected.has(link.itemId));
+    }
     validateV3Data(subset);
     return subset;
   }
@@ -68,6 +73,11 @@ export function selectBackupProject(
     relationships: source.relationships.filter((relationship) =>
       itemIds.has(relationship.sourceId) && itemIds.has(relationship.targetId)),
   };
+  if (source.serviceGroups) {
+    subset.serviceGroups = source.serviceGroups.filter((group) => group.projectIds.includes(projectId)).map((group) => ({ ...group, projectIds: [projectId] }));
+    const groupIds = new Set(subset.serviceGroups.map((group) => group.id));
+    subset.serviceMemberships = source.serviceMemberships!.filter((link) => groupIds.has(link.groupId) && itemIds.has(link.itemId));
+  }
   validateV3Data(subset);
   return subset;
 }

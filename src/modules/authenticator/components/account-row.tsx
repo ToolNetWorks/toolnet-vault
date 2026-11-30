@@ -1,4 +1,5 @@
 "use client";
+import { useItemLinks } from "@/components/vault/link-context";
 
 import {
   useEffect,
@@ -70,6 +71,7 @@ export function AccountRow({
   onDelete,
   onFavorite,
 }: Props) {
+  const links = useItemLinks();
   const {
     secret,
     algorithm,
@@ -271,6 +273,7 @@ export function AccountRow({
       </svg>
 
       <div className="otp-actions">
+        {links?.vault.data?.version === 3 && <button type="button" className="icon-button" aria-label="Chi tiết và liên kết" disabled={busy} onClick={() => { if (canUse()) links.open(account.id); }}><ShieldCheck size={17} /></button>}
         <button
           type="button"
           className="icon-button"

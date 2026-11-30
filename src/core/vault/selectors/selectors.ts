@@ -80,7 +80,7 @@ function itemView(data: VaultDataWithItems, item: VaultItem): VaultItem {
   if (data.version !== 3) return item;
   if (item.type === "password") {
     const link = data.relationships.find((relationship) =>
-      relationship.type === "authenticates" && relationship.targetId === item.id);
+      relationship.type === "authenticates" && relationship.targetId === item.id && data.items.some((entry) => entry.id === relationship.sourceId && entry.type === "totp"));
     return link ? { ...item, totpId: link.sourceId } : item;
   }
   if (item.type === "recovery_codes") {

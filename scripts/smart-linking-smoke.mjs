@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+
+/** All data and activation live only in the disposable HTTPS smoke environment. */
+export async function runSmartLinkingSmoke({ page, db, browserClick, browserInput, browserSelect, waitFor, inspect, networkPayloads }) {
+  const input = (selector, value) => browserInput(page, selector, value);
+  const select = (selector, value) => browserSelect(page, selector, value);
+  const revision = (before, label) => waitFor(() => db.getRevision() === before + 1, label);
+  async function topClick(text, selector = "button") {
+    await waitFor(() => page.evaluate(`(() => { const panel = [...document.querySelectorAll('[role="dialog"]')].at(-1); return panel && [...panel.querySelectorAll(${JSON.stringify(selector)})].some(el => !el.disabled && (el.innerText.trim().includes(${JSON.stringify(text)}) || el.getAttribute('aria-label')?.includes(${JSON.stringify(text)}))); })()`), `top detail control ${text}`);
+    await page.evaluate(`document.querySelectorAll('[data-smart-top]').forEach(el => el.removeAttribute('data-smart-top')); [...document.querySelectorAll('[role="dialog"]')].at(-1)?.setAttribute('data-smart-top', '')`);
+    await browserClick(page, text, `[data-smart-top] ${selector}`);
+  }
+  const close = () => topClick("Đóng chi tiết", 'button[aria-label="Đóng chi tiết"]');
+  const topBody = (text) => page.evaluate(`[...document.querySelectorAll('[role="dialog"]')].at(-1)?.innerText.includes(${JSON.stringify(text)})`);
+  async function groupAction(name, action) {
+    assert.equal(await page.evaluate(`(() => { const row = [...document.querySelectorAll('.service-group-row')].find(el => el.querySelector('strong').innerText === ${JSON.stringify(`Neon · ${name}`)}); const button = row && [...row.querySelectorAll('button')].find(el => el.innerText === ${JSON.stringify(action)}); if (!button) return false; button.click(); return true; })()`), true);
+    if (action === "Sửa nhóm") await waitFor(() => page.evaluate(`document.querySelector('input[aria-label="Tên nhóm dịch vụ"]')?.value === ${JSON.stringify(name)}`), "group editor rendered");
+    if (action === "Quản lý mục") await waitFor(() => page.evaluate(`document.querySelector('.link-picker h3')?.innerText === ${JSON.stringify(`Neon · ${name}`)}`), "group members rendered");
+  }
+  const initial = inspect();
+  const source = initial.items.find((item) => item.title === "Workspace shared account");
+  const a = initial.projects.find((project) => project.name === "Workspace A");
+  const b = initial.projects.find((project) => project.name === "Workspace B");
+  await browserClick(page, "Nhóm dịch vụ", ".project-actions button");
+  for (const name of ["Production DB", "Staging DB"]) {
+    await topClick("Tạo nhóm dịch vụ");
+    await input('input[aria-label="Tên nhóm dịch vụ"]', name);
+    await input('input[aria-label="Nhà cung cấp nhóm"]', "Neon");
+    const before = db.getRevision(); await topClick("Lưu nhóm dịch vụ", 'button[type="submit"]');
+    await revision(before, `create independent service group ${name}`);
+    await waitFor(() => page.evaluate(`!document.querySelector('input[aria-label="Tên nhóm dịch vụ"]')`), "group form saved");
+  }
+  assert.equal(inspect().serviceGroups.filter((group) => group.provider === "Neon").length, 2);
+  assert.equal(new Set(inspect().serviceGroups.map((group) => group.id)).size, 2);
+  await groupAction("Production DB", "Quản lý mục");
+  await input('input[aria-label="Tìm mục cho nhóm dịch vụ"]', source.title);
+  await page.evaluate(`document.querySelector('.link-picker .linked-item-row input').click()`);
+  let before = db.getRevision(); await topClick("Lưu liên kết nhóm"); await revision(before, "assign original credential to service group");
+  await groupAction("Production DB", "Sửa nhóm");
+  await page.evaluate(`[...document.querySelectorAll('fieldset label')].find(el => el.innerText === 'Workspace A').querySelector('input').click()`);
+  before = db.getRevision(); await topClick("Lưu nhóm dịch vụ", 'button[type="submit"]'); await revision(before, "share group across projects atomically");
+  await waitFor(() => page.evaluate(`!document.querySelector('input[aria-label="Tên nhóm dịch vụ"]')`), "shared group form saved");
+  await groupAction("Staging DB", "Quản lý mục");
+  await input('input[aria-label="Tìm mục cho nhóm dịch vụ"]', "Workspace added API");
+  await page.evaluate(`document.querySelector('.link-picker .linked-item-row input').click()`);
+  before = db.getRevision(); await topClick("Lưu liên kết nhóm"); await revision(before, "assign separate provider account");
+  await close();
+  await select('select[aria-label="Chế độ xem Project"]', "service");
+  assert.equal(await page.evaluate(`[...document.querySelectorAll('.project-item-group > summary')].filter(el => el.innerText.includes('Neon')).length`), 2, "Same provider remains two distinct groups");
+  assert.equal(inspect().relationships.length, initial.relationships.length, "Group suggestions never create item relationships automatically");
+  await select('select[aria-label="Chế độ xem Project"]', "type");
+  await browserClick(page, source.title, ".project-item-open");
+  assert.equal(await topBody("Projects liên quan"), true);
+  assert.equal(await topBody("Production DB"), true);
+  await topClick("Thêm liên kết");
+  await select('select[aria-label="Lọc Project liên kết"]', b.id);
+  await select('select[aria-label="Lọc nhà cung cấp"]', "GitHub");
+  await select('select[aria-label="Lọc loại liên kết"]', "api_key");
+  await input('input[aria-label="Tìm dữ liệu liên kết"]', "Synthetic-project-api-key!");
+  assert.equal(await page.evaluate(`document.querySelectorAll('.link-picker .linked-item-row').length`), 0);
+  await input('input[aria-label="Tìm dữ liệu liên kết"]', "Workspace added API");
+  before = db.getRevision(); await topClick("Liên kết", ".link-picker .linked-item-row button"); await revision(before, "confirm cross-module relationship");
+  await topClick("Workspace added API", ".linked-items-panel > .linked-item-row button");
+  await waitFor(() => topBody(source.title), "API detail links back to source");
+  assert.equal(await page.evaluate(`Boolean(document.querySelector('[inert] .project-workspace'))`), true, "Source workspace cannot receive focus behind linked details");
+  await page.command("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  await page.command("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  assert.equal(await page.evaluate(`[...document.querySelectorAll('[role="dialog"]')].at(-1).contains(document.activeElement)`), true, "Keyboard stays in the active linked detail");
+  await topClick(source.title, ".linked-items-panel > .linked-item-row button");
+  await waitFor(() => topBody("Workspace added API"), "two-way navigation returns to password");
+  await close(); await close();
+  before = db.getRevision(); await topClick("Gỡ liên kết", ".linked-items-panel > .linked-item-row button"); await revision(before, "unlink without deletion");
+  assert.equal(inspect().itemCount, initial.itemCount);
+
+  await topClick("Tạo dữ liệu liên quan");
+  await topClick("Thêm API Keys & Tokens", ".project-type-picker button");
+  assert.equal(await page.evaluate(`document.querySelector('#ak-provider').value`), "Neon", "Provider prefills from explicitly selected service group");
+  assert.equal(await page.evaluate(`document.querySelector('#ak-api-key').value`), "", "Never prefill secrets");
+  assert.equal(await topBody("Workspace B"), true);
+  await input("#ak-title", "Synthetic related API"); await input("#ak-key-name", "Related API"); await input("#ak-api-key", "synthetic-related-secret-11-3");
+  before = db.getRevision(); await topClick("Lưu API Key", 'button[type="submit"]'); await revision(before, "related item and graph save in one revision");
+  await waitFor(() => topBody("Synthetic related API"), "save returns to source detail");
+  const relatedData = inspect(); const related = relatedData.items.find((item) => item.title === "Synthetic related API");
+  assert.ok(related);
+  assert.equal(relatedData.memberships.filter((link) => link.itemId === related.id).length, 2);
+  assert.ok(relatedData.relationships.some((link) => link.sourceId === related.id && link.targetId === source.id));
+  assert.ok(relatedData.serviceMemberships.some((link) => link.itemId === related.id));
+  await topClick("Synthetic related API", ".linked-items-panel > .linked-item-row button");
+  before = db.getRevision(); await topClick("Xóa", ".danger-button"); await revision(before, "explicit permanent deletion cleans related edges");
+  await waitFor(() => topBody("Chia sẻ / Di chuyển"), "delete returns to source");
+  assert.equal(inspect().relationships.some((link) => link.sourceId === related.id || link.targetId === related.id), false);
+  assert.equal(inspect().serviceMemberships.some((link) => link.itemId === related.id), false);
+  assert.equal(inspect().itemCount, initial.itemCount);
+
+  await topClick("Chia sẻ / Di chuyển");
+  await select('select[aria-label="Project nguồn"]', b.id); await select('select[aria-label="Project đích"]', a.id);
+  before = db.getRevision(); await topClick("Di chuyển", ".link-picker > button"); await revision(before, "atomic move removes only selected source membership");
+  assert.deepEqual(inspect().memberships.filter((link) => link.itemId === source.id).map((link) => link.projectId), [a.id]);
+  await select('select[aria-label="Project đích"]', b.id);
+  before = db.getRevision(); await topClick("Thêm liên kết Project"); await revision(before, "share original back across projects");
+  assert.equal(inspect().memberships.filter((link) => link.itemId === source.id).length, 2);
+  before = db.getRevision(); await topClick("Gỡ khỏi Workspace B"); await revision(before, "remove project link keeps credential");
+  assert.ok(inspect().items.some((item) => item.id === source.id));
+  before = db.getRevision(); await topClick("Thêm liên kết Project"); await revision(before, "restore explicit project share");
+  await close();
+  await browserClick(page, "Nhóm dịch vụ", ".project-actions button");
+  before = db.getRevision(); await groupAction("Staging DB", "Xóa nhóm"); await revision(before, "delete service group without credentials");
+  assert.equal(inspect().itemCount, initial.itemCount); assert.equal(inspect().serviceGroups.length, 1);
+  await close();
+  await browserClick(page, source.title, ".project-item-open");
+  await topClick("Workspace A", ".linked-items-panel .detail-actions button");
+  await waitFor(() => page.evaluate(`document.querySelector('.project-workspace h1')?.innerText === 'Workspace A' && !document.querySelector('[role="dialog"]')`), "related Project navigation closes source details");
+  assert.equal(await page.evaluate(`Boolean(document.querySelector('#master-password'))`), false);
+  await browserClick(page, "Quay lại", '.project-workspace button[aria-label="Quay lại"]');
+  await waitFor(() => page.evaluate(`Boolean(document.querySelector('.project-card-open'))`), "return from related Project");
+  await browserClick(page, "Workspace B", ".project-card-open");
+  await waitFor(() => page.evaluate(`document.querySelector('.project-workspace h1')?.innerText === 'Workspace B'`), "restore calling Project context");
+  for (const secret of ["Production DB", "Staging DB", "synthetic-related-secret-11-3"]) assert.equal(networkPayloads.some((payload) => payload.includes(secret)), false);
+  console.log("Smart linking HTTPS smoke: PASS (separate provider accounts, shared groups, cross-module links, two-way navigation, related creation, transfer, unlink and deletion cleanup).");
+}

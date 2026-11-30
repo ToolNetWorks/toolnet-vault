@@ -121,7 +121,7 @@ test("write protocol negotiation fails closed for old/invalid clients", () => {
   assert.equal(parseWriteProtocol("3"), 3);
   assert.equal(minimumWriteProtocol(undefined), 0);
   assert.equal(minimumWriteProtocol("2"), 2);
-  assert.equal(minimumWriteProtocol("garbage"), 4);
+  assert.equal(minimumWriteProtocol("garbage"), 5);
   assert.equal(isWriteProtocolAllowed(1, 2), false);
   assert.equal(isWriteProtocolAllowed(2, 2), true);
   assert.equal(isWriteProtocolAllowed(1, 0), true);

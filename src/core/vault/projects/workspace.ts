@@ -1,6 +1,7 @@
 import type { NewVaultItem, VaultDataV3 } from "../schema/types";
 import { createItemV3 } from "../operations/v3";
 import { validateV3Data } from "../validation/validate";
+import { cleanServiceMemberships } from "../services/cleanup";
 
 /** Apply a whole selection in one candidate; never copy or alter credentials. */
 export function changeProjectItems(
@@ -32,8 +33,9 @@ export function changeProjectItems(
     memberships,
     projects: data.projects.map((project) => project.id === projectId ? { ...project, updatedAt: now } : project),
   };
-  validateV3Data(next);
-  return next;
+  const cleaned = cleanServiceMemberships(next);
+  validateV3Data(cleaned);
+  return cleaned;
 }
 
 /** Creation and membership reach the encrypted commit together, by stable ID. */

@@ -1,4 +1,5 @@
 "use client";
+import { LinkedItemsPanel } from "@/modules/smart-linking/components/linked-items-panel";
 
 import {
   useEffect,
@@ -865,6 +866,7 @@ export function SshDetail({
           xác minh kết nối tự động và clipboard không được
           dọn tự động.
         </p>
+        <LinkedItemsPanel itemId={item.id} />
       </section>
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { useRelatedProvider } from "@/components/vault/link-context";
 import { ProjectField, ProjectFormContext } from "@/components/vault/project-form-context";
 
 import {
@@ -72,6 +73,7 @@ export function EnvironmentForm({
   onClose,
   onSave,
 }: Props) {
+  const relatedProvider = useRelatedProvider();
   const workspaceProject = useContext(ProjectFormContext);
   const [form, setForm] =
     useState<EnvironmentItemInput>(
@@ -79,7 +81,7 @@ export function EnvironmentForm({
         type: "environment",
         title: "",
         projectName: workspaceProject ?? "",
-        serviceName: "",
+        serviceName: relatedProvider,
         environment: "development",
         filename: ".env",
         relativePath: "",

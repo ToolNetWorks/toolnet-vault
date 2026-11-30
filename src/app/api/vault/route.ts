@@ -185,11 +185,11 @@ export async function PUT(
     );
   }
 
-  // Protocol 3 is reserved for the separately approved Project/V3 rollout.
+  // Protocols 3/4 require separately activated Project/service-group rollouts.
   // A client-side flag must never be sufficient to activate it in production.
-  if (clientProtocol >= 3 && requiredProtocol < 3) {
+  if (clientProtocol >= 3 && requiredProtocol < clientProtocol) {
     return json(
-      { error: "CLIENT_UPDATE_REQUIRED", requiredProtocol: 3 },
+      { error: "CLIENT_UPDATE_REQUIRED", requiredProtocol: clientProtocol },
       426,
     );
   }

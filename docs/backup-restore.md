@@ -15,6 +15,11 @@ AES-256-GCM/Argon2id. Không chứa Master Password, khóa AES, tên tài khoả
 Secret Key dạng plaintext. File dùng Master Password tại thời điểm sao lưu.
 Giữ file ngoài thư mục project và thử khôi phục trước khi phụ thuộc vào nó.
 
+Với Vault V3, backup mã hóa giữ Projects, quan hệ và nhóm dịch vụ. Xuất theo
+mục/Project giới hạn tham chiếu theo tập được chọn; restore remap ID xung đột và
+giữ nhóm cùng nhà cung cấp tách biệt. Ghi payload có nhóm dịch vụ yêu cầu cờ
+smart linking và server protocol 4; xem [smart-linking.md](smart-linking.md).
+
 ## Khôi phục
 
 Nếu database trống, tạo Vault mới bằng Master Password mới trước. Sau đó mở

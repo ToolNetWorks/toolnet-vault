@@ -70,6 +70,7 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 - [Schema V2 production rollout](docs/schema-v2-rollout.md)
 - [Project architecture](docs/project-architecture.md)
 - [Project manager & workspace](docs/project-manager.md)
+- [Smart item linking & service groups](docs/smart-linking.md)
 - [Item relationships](docs/item-relationships.md)
 - [Project migration](docs/project-migration.md)
 - [Vault migration](docs/vault-migration.md)

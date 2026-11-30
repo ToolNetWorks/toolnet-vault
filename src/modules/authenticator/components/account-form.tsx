@@ -1,4 +1,5 @@
 "use client";
+import { useRelatedProvider } from "@/components/vault/link-context";
 
 import {
   useState,
@@ -38,8 +39,9 @@ export function AccountForm({
   onClose,
   onSave,
 }: Props) {
+  const relatedProvider = useRelatedProvider();
   const [issuer, setIssuer] =
-    useState(initial?.issuer ?? "");
+    useState(initial?.issuer ?? relatedProvider);
 
   const [account, setAccount] =
     useState(initial?.account ?? "");

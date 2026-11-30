@@ -20,10 +20,13 @@ xác nhận và chỉ xóa Project/membership, giữ nguyên mọi mục trong V
 
 ## Workspace và tám loại dữ liệu
 
-Chi tiết hiển thị các mục theo loại dữ liệu hoặc dịch vụ/nhà cung cấp. Nhóm có
+Chi tiết hiển thị các mục theo loại dữ liệu hoặc nhóm dịch vụ có ID ổn định. Nhóm có
 thể thu gọn; nhóm trống mặc định ẩn, có tùy chọn hiện khi xem theo loại. Hỗ trợ
 Password, Authenticator, API Key, SSH, Environment, Secure Note, Recovery Codes
 và Custom Item. Không hiển thị schema/revision trong chi tiết Project.
+
+TASK 11.3 bổ sung [quản lý nhóm và liên kết thông minh](smart-linking.md), gồm
+nhóm dùng chung nhiều Projects và tách riêng các tài khoản cùng nhà cung cấp.
 
 **Thêm mục** mở Bottom Sheet chọn loại, sau đó tái sử dụng form của module
 tương ứng. Project hiện tại được chọn sẵn, không nhập lại chuỗi tên Project
@@ -67,7 +70,7 @@ khi trùng tên, bulk link/unlink nguyên tử, shared edit, archive/delete gi�
 unassigned/search/filter/sort, session/busy/write failure và encrypted round trip.
 
 `npm run security:smoke` chạy production build cách ly và HTTPS browser với DB
-giả. Sau các kiểm tra V1/V2/protocol hiện có, harness bật protocol 3 **chỉ trong
+giả. Sau các kiểm tra V1/V2/protocol hiện có, harness bật protocol 4 **chỉ trong
 fixture**, migrate dữ liệu giả rồi chạy Project CRUD, nhóm tám loại, search,
 shared list/edit, bulk link/unlink, tạo item + membership, iPhone layout, chuyển
 tab, background lock, hết hạn session và revision conflict. Harness kiểm tra payload gửi ra

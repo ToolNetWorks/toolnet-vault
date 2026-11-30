@@ -151,6 +151,29 @@ function mergeProjectVaultData(
     memberships,
     relationships,
   };
+  if (base.serviceGroups || source.serviceGroups) {
+    const groups = [...(base.serviceGroups ?? [])];
+    const serviceMemberships = [...(base.serviceMemberships ?? [])];
+    const groupIdMap = new Map<string, string>();
+    for (const group of source.serviceGroups ?? []) {
+      const mapped = { ...group, projectIds: group.projectIds.map((id) => projectIdMap.get(id)).filter((id): id is string => Boolean(id)) };
+      if (!mapped.projectIds.length) continue;
+      const existing = groups.find((entry) => entry.id === group.id);
+      if (existing && sameProject(existing, mapped)) { groupIdMap.set(group.id, existing.id); continue; }
+      let id = group.id;
+      while (groups.some((entry) => entry.id === id)) id = newVaultId();
+      groups.push({ ...mapped, id }); groupIdMap.set(group.id, id); changed = true;
+    }
+    for (const link of source.serviceMemberships ?? []) {
+      const groupId = groupIdMap.get(link.groupId);
+      const itemId = itemIdMap.get(link.itemId);
+      if (groupId && itemId && !serviceMemberships.some((entry) => entry.groupId === groupId && entry.itemId === itemId)) {
+        serviceMemberships.push({ groupId, itemId }); changed = true;
+      }
+    }
+    data.serviceGroups = groups; data.serviceMemberships = serviceMemberships;
+    if (!base.serviceGroups) changed = true;
+  }
   validateV3Data(data);
   return { data, added, duplicates, conflicts, changed };
 }

@@ -22,6 +22,7 @@ import {
   assertSupportedSchemaVersion,
   canPersistSchemaV2,
   canPersistSchemaV3,
+  canPersistSmartLinking,
   writeVersionFor,
   type SchemaVersion,
   type StoredVaultData,
@@ -180,7 +181,7 @@ export function canWriteSchemaV3(
   if (!canPersistSchemaV3()) return false;
   try {
     validateV3Data(data);
-    return true;
+    return data.serviceGroups === undefined || canPersistSmartLinking();
   } catch {
     return false;
   }

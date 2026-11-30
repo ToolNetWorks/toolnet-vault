@@ -43,6 +43,9 @@ async function main() {
     itemCount: data.items.length,
     projects: data.projects.map((project) => ({ id: project.id, name: project.name, archived: project.archived, pinned: project.pinned, favorite: project.favorite })),
     memberships: data.memberships,
+    serviceGroups: data.serviceGroups ?? [],
+    serviceMemberships: data.serviceMemberships ?? [],
+    relationships: data.relationships,
     items: data.items.map((item) => ({ id: item.id, type: item.type, title: item.type === "totp" ? item.issuer : item.title })),
     sharedCredentialUpdated: data.items.some((item) => item.type === "password" && item.title === "Workspace shared account" && item.password === "Updated-synthetic-shared-credential!"),
   }));

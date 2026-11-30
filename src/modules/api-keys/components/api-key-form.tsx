@@ -1,4 +1,5 @@
 "use client";
+import { useRelatedProvider } from "@/components/vault/link-context";
 import { ProjectField } from "@/components/vault/project-form-context";
 
 import {
@@ -92,9 +93,10 @@ export function ApiKeyForm({
   onClose,
   onSave,
 }: Props) {
+  const relatedProvider = useRelatedProvider();
   const [form, setForm] =
     useState<ApiKeyItemInput>(
-      initial ?? emptyInput(),
+      initial ?? { ...emptyInput(), provider: relatedProvider },
     );
   const [tags, setTags] = useState(
     initial?.tags.join(", ") ?? "",

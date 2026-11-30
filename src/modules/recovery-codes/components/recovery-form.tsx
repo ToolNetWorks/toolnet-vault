@@ -1,4 +1,5 @@
 "use client";
+import { useRelatedProvider } from "@/components/vault/link-context";
 
 import { useState, type FormEvent } from "react";
 import type { PasswordItem, RecoveryCodesItem, TotpItem } from "@/core/vault/schema/types";
@@ -11,7 +12,8 @@ import { RECOVERY_PROVIDERS, newRecoveryEntries, validateRecoveryCodes } from ".
 import { RecoveryImport } from "./recovery-import";
 
 export function RecoveryForm({ initial, passwords, totps, busy, canUse, onClose, onSave }: { initial?: PrivateInput<RecoveryCodesItem>; passwords: PasswordItem[]; totps: TotpItem[]; busy: boolean; canUse: () => boolean; onClose: () => void; onSave: (input: PrivateInput<RecoveryCodesItem>) => Promise<void> }) {
-  const [form, setForm] = useState<PrivateInput<RecoveryCodesItem>>(initial ?? { type: "recovery_codes", title: "", service: "", provider: "", account: "", username: "", email: "", notes: "", codes: [], category: "", project: "", tags: [], favorite: false });
+  const relatedProvider = useRelatedProvider();
+  const [form, setForm] = useState<PrivateInput<RecoveryCodesItem>>(initial ?? { type: "recovery_codes", title: "", service: relatedProvider, provider: relatedProvider, account: "", username: "", email: "", notes: "", codes: [], category: "", project: "", tags: [], favorite: false });
   const [manual, setManual] = useState("");
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");

@@ -1,4 +1,5 @@
 "use client";
+import { LinkedItemsPanel } from "@/modules/smart-linking/components/linked-items-panel";
 
 import { useState } from "react";
 import type { SecureNoteItem } from "@/core/vault/schema/types";
@@ -22,5 +23,6 @@ export function SecureNoteDetail({ item, busy, canUse, onClose, onEdit, onDelete
     <button className="secondary-button" onClick={() => { if (canUse()) setVisible(!visible); }}>{visible ? "Ẩn nội dung ghi chú" : "Hiện nội dung ghi chú"}</button>
     {!visible ? <p>{SECRET_MASK}</p> : item.format === "markdown" ? <MarkdownPreview content={item.content} canUse={canUse} /> : <pre className="note-plaintext">{item.content}</pre>}
     <PlaintextExport content={item.content} canUse={canUse} markdown busy={busy} />
+    <LinkedItemsPanel itemId={item.id} />
   </PrivateSheet>;
 }

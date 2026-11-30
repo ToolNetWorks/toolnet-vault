@@ -1,4 +1,5 @@
 "use client";
+import { useRelatedProvider } from "@/components/vault/link-context";
 
 import {
   useState,
@@ -49,12 +50,13 @@ export function PasswordForm({
   onSave,
   initialGenerator = false,
 }: Props) {
+  const relatedProvider = useRelatedProvider();
   useCloseOnBackground(onClose);
   const [title, setTitle] = useState(
     initial?.title ?? "",
   );
   const [service, setService] = useState(
-    initial?.serviceName ?? "",
+    initial?.serviceName ?? relatedProvider,
   );
   const [url, setUrl] = useState(
     initial?.websiteUrl ?? "",

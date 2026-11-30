@@ -439,6 +439,7 @@ async function request(url, { token, method = "GET", headers = {}, body, ca, hos
 }
 
 async function browserInput(page, selector, value) {
+  await waitFor(() => page.evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`), `input ready ${selector}`);
   const expression = `(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     if (!element) return false;
@@ -452,6 +453,7 @@ async function browserInput(page, selector, value) {
 }
 
 async function browserSelect(page, selector, value) {
+  await waitFor(() => page.evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`), `select ready ${selector}`);
   const expression = `(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     if (!element) return false;
@@ -685,6 +687,7 @@ async function run() {
     VAULT_MIN_WRITE_PROTOCOL: "2",
     NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE: "true",
     NEXT_PUBLIC_VAULT_SCHEMA_V3_WRITE: "true",
+    NEXT_PUBLIC_VAULT_SMART_LINKING_WRITE: "true",
     NEXT_TELEMETRY_DISABLED: "1",
   };
   const nextBin = join(root, "node_modules/next/dist/bin/next");
@@ -1474,7 +1477,7 @@ async function run() {
     const projectBackend = startChild(process.execPath,
       [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(projectPort)], {
         detached: true, cwd: isolatedRoot,
-        env: { ...runtimeEnv, VAULT_MIN_WRITE_PROTOCOL: "3", NODE_ENV: "production", NODE_OPTIONS: `--require=${fetchHook}`, NODE_EXTRA_CA_CERTS: join(tempDir, "smoke-ca.crt"), PORT: String(projectPort) },
+        env: { ...runtimeEnv, VAULT_MIN_WRITE_PROTOCOL: "4", NODE_ENV: "production", NODE_OPTIONS: `--require=${fetchHook}`, NODE_EXTRA_CA_CERTS: join(tempDir, "smoke-ca.crt"), PORT: String(projectPort) },
       });
     projectBackend.stdout.resume(); projectBackend.stderr.resume();
     await waitFor(async () => {
@@ -1482,6 +1485,16 @@ async function run() {
       try { return (await fetch(`http://127.0.0.1:${projectPort}/`)).status === 403; } catch { return false; }
     }, "isolated project fixture server");
     proxyBackendPort = projectPort;
+    const beforeProtocolChecks = db.getRevision();
+    for (const protocol of ["2", "3"]) {
+      const rejected = await request(`${appUrl}/api/vault`, {
+        ...baseRequest, token: validToken, method: "PUT",
+        headers: { origin: appUrl, "sec-fetch-site": "same-origin", "content-type": "application/json", "x-toolnet-vault-write-protocol": protocol },
+        body: JSON.stringify({ expectedRevision: beforeProtocolChecks, envelope: JSON.parse(db.getVault()) }),
+      });
+      assert.equal(rejected.status, 426, `Protocol ${protocol} cannot overwrite the smart-linking Vault`);
+    }
+    assert.equal(db.getRevision(), beforeProtocolChecks);
     function projectFixture(mode) {
       const result = spawnSync(process.execPath, ["--import", "tsx", "scripts/project-workspace-fixture.ts"], {
         cwd: root, encoding: "utf8", input: JSON.stringify({ mode, envelope: JSON.parse(db.getVault()) }),
@@ -1512,7 +1525,7 @@ let isolatedRoot;
 try {
   await run();
 } catch (error) {
-  console.error(`Production HTTPS security smoke failed: ${error instanceof Error ? error.message : "unknown error"}`);
+  console.error(`Production HTTPS security smoke failed: ${error instanceof Error ? error.stack : "unknown error"}`);
   process.exitCode = 1;
 } finally {
   for (const child of children.reverse()) stopChild(child);

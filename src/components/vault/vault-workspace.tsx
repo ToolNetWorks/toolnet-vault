@@ -8,6 +8,7 @@ import { DashboardWorkspace, type DashboardAction } from "@/modules/dashboard/co
 import { GlobalSearch } from "@/modules/global-search/components/global-search";
 import { getVaultStatistics } from "@/modules/dashboard/utils/vault-statistics";
 import { useCloseOnBackground } from "./private-item-ui";
+import { LinkWorkspace } from "@/modules/smart-linking/components/link-workspace";
 import type { NavigationTarget } from "@/components/layout/vault-navigation";
 import { canQuickCreate } from "@/components/layout/vault-navigation";
 import type { ProjectLocation } from "@/modules/projects/components/project-workspace";
@@ -520,6 +521,7 @@ export function VaultWorkspace({
 function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain, version, onNavigate, navigationTarget, onReturnFromTarget }: WorkspaceProps & { vault: VaultController }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [projectLocation, setProjectLocation] = useState<ProjectLocation | null>(null);
+  const [projectNavigation, setProjectNavigation] = useState(0);
   const searchReturnFocus = useRef<HTMLElement | null>(null);
   const canUse = vault.canUse;
   const facets = useMemo(() => getVaultStatistics(vault.data!), [vault.data]);
@@ -553,7 +555,7 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
     onNavigate?.(tab, module, id, action);
   }
   return (
-    <section className="content">
+    <LinkWorkspace key={activeTab} vault={vault} onProject={(id) => { setProjectLocation({ projectId: id, unassigned: false }); setProjectNavigation((previous) => previous + 1); navigate("storage"); }}><section className="content">
       {preview && (
         <p className="local-test-notice">
           Môi trường kiểm thử. Chỉ sử dụng dữ liệu giả.
@@ -585,7 +587,7 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
 
       {activeTab === "storage" && (
         <StorageWorkspace
-          key={`${navigationTarget?.module ?? ""}:${navigationTarget?.itemId ?? ""}:${navigationTarget?.action ?? ""}`}
+          key={`${projectNavigation}:${navigationTarget?.module ?? ""}:${navigationTarget?.itemId ?? ""}:${navigationTarget?.action ?? ""}`}
           data={vault.data}
           vault={vault}
           onOpenAuthenticator={(id) => {
@@ -608,7 +610,7 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
         />
       )}
       {searchOpen && <GlobalSearch data={vault.data} open onClose={() => setSearchOpen(false)} onOpenItem={(item) => navigate(item.type === "totp" ? "authenticator" : "storage", item.type, item.id)} projects={facets.projects} categories={facets.categories} tags={facets.tags} />}
-    </section>
+    </section></LinkWorkspace>
   );
 
   function openSearch() {

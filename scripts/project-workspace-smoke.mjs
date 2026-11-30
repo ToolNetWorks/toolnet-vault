@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runSmartLinkingSmoke } from "./smart-linking-smoke.mjs";
 
 /** Runs against the same isolated HTTPS app, after explicit test-only V3 setup. */
 export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetId, db, browserInput, browserClick, browserSelect, waitFor, hideInBackground, inspect, causeConflict, networkPayloads }) {
@@ -8,7 +9,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   const body = (text) => page.evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`);
   const dialogClosed = () => waitFor(() => page.evaluate(`!document.querySelector('[role="dialog"]')`), "project sheet closed");
   const openA = async () => { await click("Workspace A", ".project-card-open"); await waitFor(() => body("Liên kết mục có sẵn"), "project A opened"); };
-  const back = () => click("Quay lại", '.project-workspace button[aria-label="Quay lại"]');
+  const back = async () => { await click("Quay lại", '.project-workspace button[aria-label="Quay lại"]'); await waitFor(() => page.evaluate(`Boolean(document.querySelector('select[aria-label="Nhóm Project"]'))`), "project list returned"); };
   const close = () => click("Đóng chi tiết", 'button[aria-label="Đóng chi tiết"]');
   const revision = async (before, label) => waitFor(() => db.getRevision() === before + 1, `${label}: one encrypted revision`);
   const initial = inspect();
@@ -68,7 +69,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   assert.equal(await page.evaluate(`[...document.querySelectorAll('.project-item-group')].find(el => el.querySelector('summary').innerText.includes('Authenticator')).open`), false);
   await click("Authenticator", ".project-item-group > summary");
   await select('select[aria-label="Chế độ xem Project"]', "service");
-  assert.equal(await body("GitHub"), true);
+  assert.equal(await body("Chưa có nhóm dịch vụ"), true, "Provider metadata never auto-merges accounts into service groups");
   await select('select[aria-label="Chế độ xem Project"]', "type");
   assert.equal(await body("Synthetic-project-password-2026!"), false, "Project list masks credentials");
   await input('input[aria-label="Tìm mục trong Project"]', "Synthetic-project-password-2026!");
@@ -147,6 +148,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   }
   const allCreated = inspect();
   assert.equal(new Set(allCreated.items.filter((item) => item.title.startsWith("Workspace added")).map((item) => item.type)).size, 8, "Every module form creates its item in the workspace");
+  await runSmartLinkingSmoke({ page, db, browserClick, browserInput, browserSelect, waitFor, inspect, networkPayloads });
   await click("Workspace added note", ".project-item-open");
   before = db.getRevision(); await click("Xóa", '.danger-button'); await dialogClosed(); await revision(before, "delete original item returns to project");
   assert.equal(await page.evaluate(`document.querySelector('.project-workspace h1')?.innerText`), "Workspace B");

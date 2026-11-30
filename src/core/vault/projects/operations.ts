@@ -13,10 +13,12 @@ import type {
 
 import { newVaultId } from "../operations/id";
 import { validateV3Data } from "../validation/validate";
+import { cleanServiceMemberships } from "../services/cleanup";
 
 function finish(data: VaultDataV3): VaultDataV3 {
-  validateV3Data(data);
-  return data;
+  const cleaned = cleanServiceMemberships(data);
+  validateV3Data(cleaned);
+  return cleaned;
 }
 
 export function createProject(

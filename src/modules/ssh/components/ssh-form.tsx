@@ -1,4 +1,5 @@
 "use client";
+import { useRelatedProvider } from "@/components/vault/link-context";
 import { ProjectField } from "@/components/vault/project-form-context";
 
 import {
@@ -74,9 +75,10 @@ export function SshForm({
   onClose,
   onSave,
 }: Props) {
+  const relatedProvider = useRelatedProvider();
   const [form, setForm] =
     useState<SshItemInput>(
-      initial ?? emptySshInput(),
+      initial ?? { ...emptySshInput(), provider: relatedProvider },
     );
   const [tags, setTags] = useState(
     initial?.tags.join(", ") ?? "",

@@ -28,9 +28,7 @@ export function createItemRelationship(
     throw new Error("Item relationship không tồn tại.");
   }
   if (data.relationships.some((relationship) =>
-    relationship.sourceId === sourceId &&
-    relationship.targetId === targetId &&
-    relationship.type === type)) {
+    relationship.type === type && ((relationship.sourceId === sourceId && relationship.targetId === targetId) || (type === "related_to" && relationship.sourceId === targetId && relationship.targetId === sourceId)))) {
     throw new Error("Relationship đã tồn tại.");
   }
   if (data.relationships.length >= MAX_ITEM_RELATIONSHIPS) {

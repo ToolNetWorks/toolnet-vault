@@ -22,6 +22,8 @@ import {
   updateProject as updateProjectOperation,
 } from "./projects/operations";
 import { changeProjectItems, createItemInProject } from "./projects/workspace";
+import { saveServiceGroup, deleteServiceGroup, changeServiceItems, createRelatedItem, transferProjectItem, type RelatedCreation } from "./services/operations";
+import type { NewServiceGroup } from "./schema/types";
 
 import {
   getItemProjects as getItemProjectsSelector,
@@ -302,6 +304,33 @@ export function createVaultController(
 
     migrateToV2: async (): Promise<boolean> =>
       resolve().migrateToV2(),
+
+    saveServiceGroup: async (input: NewServiceGroup, id?: string): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      return resolve().write(saveServiceGroup(data, input, id));
+    },
+    deleteServiceGroup: async (id: string): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      return resolve().write(deleteServiceGroup(data, id));
+    },
+    changeServiceItems: async (groupId: string, add: readonly string[], remove: readonly string[] = []): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      return resolve().write(changeServiceItems(data, groupId, add, remove));
+    },
+    transferProjectItem: async (itemId: string, targetId: string, sourceId?: string): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      return resolve().write(transferProjectItem(data, itemId, targetId, sourceId));
+    },
+    createRelatedItem: async (input: NewVaultItem, options: RelatedCreation): Promise<VaultItem | null> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return null;
+      const next = createRelatedItem(data, input, options);
+      return await resolve().write(next) ? next.items[next.items.length - 1] : null;
+    },
 
     migrateToV3: async (): Promise<boolean> =>
       resolve().migrateToV3 ? resolve().migrateToV3!() : false,

@@ -1,4 +1,5 @@
 "use client";
+import { LinkedItemsPanel } from "@/modules/smart-linking/components/linked-items-panel";
 
 import {
   useEffect,
@@ -452,6 +453,7 @@ export function PasswordDetail({
           Mật khẩu luôn bị che khi mở chi tiết. Ứng dụng không tự dọn
           clipboard; hãy cẩn thận sau khi sao chép.
         </p>
+        <LinkedItemsPanel itemId={item.id} />
       </section>
     </div>
   );
