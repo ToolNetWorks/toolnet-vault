@@ -144,6 +144,9 @@ export function SecuritySettings({
         setMessage("Đã bật mở khóa nhanh.");
       }
     } catch (cause) {
+      // Never leave the Master Password in component state after a failed
+      // WebAuthn ceremony (cancel, unsupported PRF, session ended).
+      setQuickPassword("");
       reportError(cause);
     } finally {
       setQuickBusy(false);

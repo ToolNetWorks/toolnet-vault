@@ -296,10 +296,14 @@ export function EnvironmentDetail({
                 compact
                 onCopy={async () => {
                   if (!canUse()) return false;
-                  await navigator.clipboard.writeText(
-                    item.filename,
-                  );
-                  return true;
+                  try {
+                    await navigator.clipboard.writeText(
+                      item.filename,
+                    );
+                  } catch {
+                    return false;
+                  }
+                  return canUse();
                 }}
               />
             </div>

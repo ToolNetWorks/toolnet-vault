@@ -24,6 +24,11 @@ import {
 } from "@/core/storage/vault-storage";
 
 import {
+  broadcastVaultLock,
+  subscribeVaultLock,
+} from "@/core/security/vault-lock-bus";
+
+import {
   validateVaultData,
   validateV2Data,
   normalizeVaultData,
@@ -163,7 +168,13 @@ export function useVault(
     setMode(
       exists.current ? "locked" : "setup",
     );
+
+    // Propagate the lock to other tabs of the same origin. No vault data or
+    // credential is included in the signal.
+    broadcastVaultLock();
   }, []);
+
+  useEffect(() => subscribeVaultLock(() => lock()), [lock]);
 
   const forgetQuickUnlock = useCallback(async () => {
     try {
@@ -766,12 +777,13 @@ export function useVault(
       validateVaultData(verified.data);
       const rotated = await rekeyVault(verified.data, newPassword);
       check();
-      if (!preview) {
-        await deleteOfflineSnapshot();
-        check();
-      }
       markWrite();
       await storage.save(rotated.envelope, current.revision);
+      // Only discard the offline copy after the new envelope is durably saved.
+      // On a failed save the old encrypted snapshot remains recoverable.
+      if (!preview) {
+        await deleteOfflineSnapshot();
+      }
       check();
       await forgetQuickUnlock();
       check();

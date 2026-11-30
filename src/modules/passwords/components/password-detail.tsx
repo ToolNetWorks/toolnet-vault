@@ -338,7 +338,7 @@ export function PasswordDetail({
               type="button"
               className="icon-button"
               aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-              onClick={() => setVisible(!visible)}
+              onClick={() => { if (canUse()) setVisible(!visible); }}
             >
               {visible
                 ? <EyeOff size={16} />

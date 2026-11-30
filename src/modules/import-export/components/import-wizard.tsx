@@ -97,7 +97,9 @@ export function ImportWizard({ vault, onClose }: Props) {
   const conflictCount = analysis?.summary.conflict ?? 0;
 
   let blockedReason = "";
-  if (!vault.canUse()) {
+  // Read-only mode check during render: canUse() can lock and call setState,
+  // so it must never be invoked from the render path.
+  if (vault.mode !== "open") {
     blockedReason = "Vault đã khóa. Mở khóa lại trước khi nhập.";
   } else if (outcome && toAdd > 0) {
     try {

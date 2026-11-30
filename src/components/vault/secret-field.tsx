@@ -37,6 +37,8 @@ export function SecretField({
 
     try {
       await navigator.clipboard.writeText(value);
+      // A lock may have happened during the async clipboard write.
+      if (!canUse()) return false;
       return true;
     } catch {
       return false;

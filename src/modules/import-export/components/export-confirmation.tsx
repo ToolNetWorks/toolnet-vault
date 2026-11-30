@@ -11,6 +11,9 @@ interface Props {
   onCancel: () => void;
   busy: boolean;
   error: string;
+  showSpreadsheetSafe?: boolean;
+  spreadsheetSafe?: boolean;
+  onSpreadsheetSafe?: (value: boolean) => void;
 }
 
 export function ExportConfirmation({
@@ -24,6 +27,9 @@ export function ExportConfirmation({
   onCancel,
   busy,
   error,
+  showSpreadsheetSafe = false,
+  spreadsheetSafe = false,
+  onSpreadsheetSafe,
 }: Props) {
   return (
     <div className="ie-step">
@@ -52,6 +58,24 @@ export function ExportConfirmation({
               onChange={(event) => onPassword(event.target.value)}
             />
           </div>
+        </>
+      )}
+
+      {showSpreadsheetSafe && (
+        <>
+          <label className="ie-check">
+            <input
+              type="checkbox"
+              checked={spreadsheetSafe}
+              disabled={busy}
+              onChange={(event) => onSpreadsheetSafe?.(event.target.checked)}
+            />
+            Chế độ an toàn cho bảng tính
+          </label>
+          <p className="form-help">
+            Chế độ này thêm dấu nháy đơn vào giá trị bắt đầu bằng công thức. Dữ liệu
+            không còn giống bản gốc và không phù hợp để import lại nguyên bản.
+          </p>
         </>
       )}
 

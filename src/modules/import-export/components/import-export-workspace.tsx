@@ -53,7 +53,7 @@ export function ImportExportWorkspace({ vault, initialMode = "import" }: Props) 
               xử lý xung đột, xác nhận và báo cáo. Không tự động ghi khi chọn file.
             </p>
           </div>
-          <button type="button" className="secondary-button" onClick={() => setWizardOpen(true)} disabled={!vault.canUse() || vault.busy}>
+          <button type="button" className="secondary-button" onClick={() => setWizardOpen(true)} disabled={vault.mode !== "open" || vault.busy}>
             Bắt đầu nhập
           </button>
         </div>

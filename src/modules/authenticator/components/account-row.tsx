@@ -185,6 +185,10 @@ export function AccountRow({
     try {
       await navigator.clipboard.writeText(sample.code);
 
+      if (!canUse()) {
+        setMessage("");
+        return;
+      }
       setMessage("Đã sao chép");
     } catch {
       setMessage("Không thể sao chép mã");

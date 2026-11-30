@@ -8,6 +8,7 @@ import {
 } from "../vault/migrations/migrate";
 
 import {
+  MAX_ID_BYTES,
   MAX_ITEMS,
 } from "../vault/schema/limits";
 
@@ -21,6 +22,23 @@ export interface MergeResult {
   added: number;
   duplicates: number;
   conflicts: number;
+}
+
+/**
+ * Legacy stored items may lack an id and stay readable for compatibility, but
+ * a restore must never introduce a new item that cannot be addressed later.
+ */
+export function assertRestorableItems(items: readonly VaultItem[]): void {
+  for (const item of items) {
+    const id = (item as { id?: unknown }).id;
+    if (
+      typeof id !== "string" ||
+      id.trim().length === 0 ||
+      new TextEncoder().encode(id).byteLength > MAX_ID_BYTES
+    ) {
+      throw new Error("Backup chứa item thiếu ID hợp lệ.");
+    }
+  }
 }
 
 function lower(value: string): string {
@@ -178,6 +196,7 @@ export function mergeBackupData(
 
   const base = normalizeVaultData(current);
   const source = normalizeVaultData(incoming);
+  assertRestorableItems(source.items);
 
   if (!base.items.length) {
     const data = resolveStoredData(

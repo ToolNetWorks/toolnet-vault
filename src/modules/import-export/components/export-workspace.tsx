@@ -74,6 +74,7 @@ export function ExportWorkspace({ vault }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  const [spreadsheetSafe, setSpreadsheetSafe] = useState(false);
 
   const option = ALL_FORMATS.find((entry) => entry.id === format) ?? null;
   const items = useMemo(() => selectExportItems(vault.data, scope), [vault.data, scope]);
@@ -86,6 +87,7 @@ export function ExportWorkspace({ vault }: Props) {
     setPassword("");
     setError("");
     setDone("");
+    setSpreadsheetSafe(false);
   }
 
   async function execute(): Promise<void> {
@@ -120,7 +122,7 @@ export function ExportWorkspace({ vault }: Props) {
         }
         case "password-csv": {
           const passwords = items.filter((item) => item.type === "password");
-          const result = buildPasswordCsv(passwords);
+          const result = buildPasswordCsv(passwords, { spreadsheetSafe });
           downloadText(result.csv, exportFilename("passwords", "csv", now));
           setDone(result.warning || `Đã xuất ${passwords.length} password.`);
           break;
@@ -199,6 +201,8 @@ export function ExportWorkspace({ vault }: Props) {
       setConfirming(false);
       setPassword("");
     } catch (cause) {
+      // Clear reauthentication input on every failure path, not only success.
+      setPassword("");
       setError(cause instanceof Error ? cause.message : "Xuất thất bại.");
     } finally {
       setBusy(false);
@@ -275,6 +279,9 @@ export function ExportWorkspace({ vault }: Props) {
         onCancel={() => setConfirming(false)}
         busy={busy}
         error={error}
+        showSpreadsheetSafe={format === "password-csv"}
+        spreadsheetSafe={spreadsheetSafe}
+        onSpreadsheetSafe={setSpreadsheetSafe}
       />
       {done && <p className="form-help" role="status">{done}</p>}
     </div>
