@@ -15,7 +15,7 @@ async function main() {
   // continues to reject dangling legacy references.
   const source = session.data;
   validateVaultData(source);
-  if (input.mode === "prepare" && source.version === 2) {
+  if ((input.mode === "prepare" || input.mode === "prepare-migration") && source.version === 2) {
     const ids = new Set(source.items.map((item) => item.id));
     source.items = source.items.map((item) => {
       if (item.type !== "password" && item.type !== "recovery_codes") return item;
@@ -24,6 +24,10 @@ async function main() {
       if (clean.type === "recovery_codes" && clean.passwordId && !ids.has(clean.passwordId)) delete clean.passwordId;
       return clean;
     });
+  }
+  if (input.mode === "prepare-migration") {
+    process.stdout.write(JSON.stringify({ envelope: await sealVault(session, source), itemCount: source.items.length }));
+    return;
   }
   let data = migrateVaultDataToV3(source);
   if (input.mode === "prepare") {
@@ -40,6 +44,7 @@ async function main() {
   }
   validateV3Data(data);
   process.stdout.write(JSON.stringify({
+    schemaVersion: source.version,
     itemCount: data.items.length,
     projects: data.projects.map((project) => ({ id: project.id, name: project.name, archived: project.archived, pinned: project.pinned, favorite: project.favorite })),
     memberships: data.memberships,

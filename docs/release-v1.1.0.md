@@ -18,8 +18,9 @@ Không tạo dữ liệu demo trên production.
   `tests/release-integration.test.ts`; regression `tests/vault-lock-bus.test.ts`.
   Fixture chỉ nằm trong tests, không được import vào ứng dụng.
 - Đồng bộ package/lockfile `1.1.0`, cập nhật README/roadmap và sửa hướng dẫn
-  activation cũ từ protocol 3 thành protocol 4. Không cần sửa logic ứng dụng
-  từ các kết quả kiểm thử trong đợt này.
+  activation cũ từ protocol 3 thành protocol 4. Đợt triển khai bổ sung nút
+  **Nâng cấp Vault lên V3** tại Projects để gọi luồng migration hiện có;
+  HTTPS browser smoke kiểm tra một revision CAS và giữ nguyên items/KDF.
 
 ## Kịch bản chấp nhận
 
@@ -113,7 +114,7 @@ Password, Cloudflare Access, DNS, SSL hoặc cơ chế mã hóa.
    `NEXT_PUBLIC_VAULT_SMART_LINKING_WRITE=true`; public flags được compile vào
    bundle. Giữ cấu hình V2 hiện hành cần cho Vault chưa migrate. Server minimum
    dưới 4 cũng chặn V3 write, nên bật cờ client đơn lẻ không đủ.
-5. Sau unlock, thực hiện migration tường minh trong giao diện, commit một lần
+5. Sau unlock, mở **Projects → Nâng cấp Vault lên V3**, commit một lần
    bằng encrypted envelope + expected revision. Nếu conflict, tải lại trạng thái
    mới; không ghi đè. Kiểm tra số item, TOTP, Project/link/backup bằng dữ liệu của
    chủ Vault, không seed demo vào production.

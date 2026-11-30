@@ -481,17 +481,23 @@ async function browserClick(page, text, selector = "button, label, summary") {
     const element = [...document.querySelectorAll(${JSON.stringify(selector)})]
       .find((candidate) => candidate.textContent.trim().includes(${JSON.stringify(text)}) ||
         candidate.getAttribute("aria-label")?.includes(${JSON.stringify(text)}));
-    if (!element) return false;
+    if (!element || element.matches(':disabled')) return false;
     let parent = element.parentElement;
     const sections = [];
     while (parent) { if (parent instanceof HTMLDetailsElement && !parent.open && element !== parent.querySelector(':scope > summary')) sections.unshift(parent); parent = parent.parentElement; }
     for (const section of sections) section.querySelector(':scope > summary').click();
     element.scrollIntoView({ block: "center", inline: "center" });
     const rect = element.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    const target = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    if (!target || !element.contains(target)) return false;
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
   })()`;
-  const point = await page.evaluate(expression);
-  assert.ok(point, `Missing control ${text}`);
+  let point;
+  await waitFor(async () => {
+    point = await page.evaluate(expression);
+    return Boolean(point);
+  }, `clickable control ${text}`);
   await page.command("Input.dispatchMouseEvent", {
     type: "mouseMoved", x: point.x, y: point.y,
   });
@@ -1515,7 +1521,7 @@ async function run() {
     }, "isolated project fixture server");
     proxyBackendPort = projectPort;
     const beforeProtocolChecks = db.getRevision();
-    for (const protocol of ["2", "3"]) {
+    for (const protocol of ["1", "2", "3"]) {
       const rejected = await request(`${appUrl}/api/vault`, {
         ...baseRequest, token: validToken, method: "PUT",
         headers: { origin: appUrl, "sec-fetch-site": "same-origin", "content-type": "application/json", "x-toolnet-vault-write-protocol": protocol },
@@ -1531,6 +1537,25 @@ async function run() {
       assert.equal(result.status, 0, `Synthetic project fixture failed: ${result.stderr}`);
       return JSON.parse(result.stdout);
     }
+    const migrationFixture = projectFixture("prepare-migration");
+    db.seedEnvelope(migrationFixture.envelope);
+    await page.command("Page.reload", { ignoreCache: true });
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('#master-password'))`), "pre-migration fixture locked");
+    await browserInput(page, "#master-password", "Synthetic-Smoke-Password-2026!");
+    await browserClick(page, "Mở khóa");
+    await waitFor(() => page.evaluate(`!document.querySelector('#master-password')`), "pre-migration fixture unlock", 60000);
+    await browserClick(page, "Projects", ".nav-item");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes('Nâng cấp Vault lên V3')`), "explicit V3 upgrade available");
+    const beforeMigration = db.getRevision();
+    assert.equal(projectFixture("inspect").schemaVersion, 2, "Opening Projects must not auto-migrate");
+    await browserClick(page, "Nâng cấp Vault lên V3", ".primary-button");
+    await waitFor(() => db.getRevision() === beforeMigration + 1, "V3 upgrade commits exactly one encrypted revision", 60000);
+    await waitFor(() => page.evaluate(`document.body.innerText.includes('Tạo Project')`), "Project Manager enabled after migration");
+    const migratedFixture = projectFixture("inspect");
+    assert.equal(migratedFixture.schemaVersion, 3, "UI migration persists V3 with the existing Master Password");
+    assert.equal(migratedFixture.itemCount, migrationFixture.itemCount, "UI migration preserves every item");
+    assert.deepEqual(JSON.parse(db.getVault()).kdf, migrationFixture.envelope.kdf, "UI migration preserves KDF parameters and salt");
+    console.log("Explicit in-app V2 to V3 upgrade: PASS (one CAS revision, unchanged items/password/KDF)");
     db.seedEnvelope(projectFixture("prepare").envelope);
     await runProjectWorkspaceSmoke({ page, browserTools, pageTargetId: pageTarget.id, db, browserInput, browserClick, browserSelect, waitFor, hideInBackground,
       inspect: () => projectFixture("inspect"), networkPayloads, dialogs,

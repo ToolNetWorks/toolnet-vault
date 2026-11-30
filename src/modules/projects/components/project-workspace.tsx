@@ -34,15 +34,31 @@ export function ProjectWorkspace({ vault, location, onLocation, onBack }: {
   const [selected, setSelected] = useState<{ type: VaultItemType; id?: string; template?: QuickTemplate } | null>(null);
   const [sharedId, setSharedId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [upgrading, setUpgrading] = useState(false);
   const [itemQuery, setItemQuery] = useState("");
   const [servicesOpen, setServicesOpen] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   useCloseOnBackground(() => { setEditor(null); setAdding(false); setLinking(false); setSelected(null); setSharedId(null); setServicesOpen(false); setActionsOpen(false); setError(""); });
 
   const data = vault.data;
+  async function upgrade() {
+    if (vault.busy || upgrading || !vault.v3WriteEnabled || !vault.canUse()) return;
+    setUpgrading(true);
+    setError("");
+    try {
+      if (!await vault.migrateToV3()) setError("Không thể nâng cấp Vault. Hãy mở khóa lại để tải dữ liệu mới nhất.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Không thể nâng cấp Vault.");
+    } finally {
+      setUpgrading(false);
+    }
+  }
   if (!data || data.version !== 3) return <>
     <div className="page-heading"><h1>Projects</h1><button type="button" className="secondary-button" onClick={onBack}><ArrowLeft size={17} />Quay lại</button></div>
-    <div className="empty-state"><FolderClosed size={30} /><h2>Project Workspace</h2><p>Tính năng Projects chưa được kích hoạt cho Vault này.</p></div>
+    <div className="empty-state"><FolderClosed size={30} /><h2>Project Workspace</h2><p>Nâng cấp Vault lên V3 để sử dụng Projects, nhóm dịch vụ và các mục dùng chung. Các mục hiện tại được giữ nguyên; Master Password không thay đổi.</p>
+      {data && vault.v3WriteEnabled ? <button type="button" className="primary-button" disabled={vault.busy || upgrading} onClick={upgrade}>{upgrading ? "Đang nâng cấp…" : "Nâng cấp Vault lên V3"}</button> : <p>Ghi Schema V3 chưa được kích hoạt cho bản dựng này.</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </div>
   </>;
   const projectData: VaultDataV3 = data;
   const project = data.projects.find((entry) => entry.id === location.projectId);
