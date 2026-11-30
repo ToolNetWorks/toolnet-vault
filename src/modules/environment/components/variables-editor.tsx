@@ -82,6 +82,7 @@ export function VariablesEditor({
     if (!canUse()) return false;
     try {
       await navigator.clipboard.writeText(value);
+      if (!canUse()) return false;
       setMessage(`Đã sao chép ${label}`);
       return true;
     } catch {
@@ -465,4 +466,3 @@ export function VariablesEditor({
     </section>
   );
 }
-

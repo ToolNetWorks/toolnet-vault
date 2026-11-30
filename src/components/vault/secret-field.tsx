@@ -2,6 +2,7 @@
 
 import {
   useState,
+  type ReactNode,
 } from "react";
 
 import {
@@ -12,6 +13,7 @@ import {
 import {
   CopyButton,
 } from "./copy-button";
+import { useCloseOnBackground } from "./private-item-ui";
 
 export const SECRET_MASK = "••••••••••••";
 
@@ -21,6 +23,7 @@ interface Props {
   canUse: () => boolean;
   multiline?: boolean;
   confirmCopy?: () => boolean;
+  renderValue?: (value: string) => ReactNode;
 }
 
 export function SecretField({
@@ -29,8 +32,10 @@ export function SecretField({
   canUse,
   multiline = false,
   confirmCopy,
+  renderValue,
 }: Props) {
   const [visible, setVisible] = useState(false);
+  useCloseOnBackground(() => setVisible(false));
 
   async function copy(): Promise<boolean> {
     if (!value || !canUse() || (confirmCopy && !confirmCopy()) || !canUse()) return false;
@@ -52,7 +57,7 @@ export function SecretField({
       <span>{label}</span>
 
       <div className="detail-secret">
-        {multiline ? (
+        {visible && renderValue ? renderValue(value) : multiline ? (
           <pre className="secret-multiline">
             {visible ? value : SECRET_MASK}
           </pre>

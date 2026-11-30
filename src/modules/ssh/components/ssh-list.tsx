@@ -1,4 +1,6 @@
 "use client";
+import { ProjectItem } from "@/modules/projects/components/project-item";
+import { useItemLinks } from "@/components/vault/link-context";
 
 import {
   useState,
@@ -81,6 +83,7 @@ export function SshList({
   initialId,
   initialAction,
 }: Props) {
+  const links = useItemLinks();
   const [filters, setFilters] =
     useState<SshFilterState>(
       DEFAULT_SSH_FILTERS,
@@ -329,7 +332,7 @@ export function SshList({
         ))}
       </div>
 
-      {editor !== null && (
+      {editor !== null && (vault.data?.version === 3 ? <ProjectItem key={editor === "new" ? "new" : editor.id} vault={vault} type="ssh" itemId={editor === "new" ? undefined : editor.id} startEditing onClose={() => setEditor(null)} onOpen={(item) => links?.open(item.id)} /> :
         <SshForm
           key={
             editor === "new"
@@ -346,7 +349,7 @@ export function SshList({
         />
       )}
 
-      {selected && (
+      {selected && (vault.data?.version === 3 ? <ProjectItem key={selected.id} vault={vault} type="ssh" itemId={selected.id} onClose={() => setDetailId(null)} onOpen={(item) => links?.open(item.id)} /> :
         <SshDetail
           key={selected.id}
           item={selected}

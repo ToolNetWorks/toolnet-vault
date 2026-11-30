@@ -1,4 +1,6 @@
 "use client";
+import { ProjectItem } from "@/modules/projects/components/project-item";
+import { useItemLinks } from "@/components/vault/link-context";
 
 import {
   useState,
@@ -70,6 +72,7 @@ export function EnvironmentList({
   initialId,
   initialAction,
 }: Props) {
+  const links = useItemLinks();
   const [filters, setFilters] =
     useState<EnvironmentFilterState>(
       DEFAULT_ENVIRONMENT_FILTERS,
@@ -316,7 +319,7 @@ export function EnvironmentList({
         ))}
       </div>
 
-      {editor !== null && (
+      {editor !== null && (vault.data?.version === 3 ? <ProjectItem key={editor === "new" ? "new" : editor.id} vault={vault} type="environment" itemId={editor === "new" ? undefined : editor.id} startEditing onClose={() => setEditor(null)} onOpen={(item) => links?.open(item.id)} /> :
         <EnvironmentForm
           key={
             editor === "new"
@@ -334,7 +337,7 @@ export function EnvironmentList({
         />
       )}
 
-      {selected && (
+      {selected && (vault.data?.version === 3 ? <ProjectItem key={selected.id} vault={vault} type="environment" itemId={selected.id} onClose={() => setDetailId(null)} onOpen={(item) => links?.open(item.id)} /> :
         <EnvironmentDetail
           key={selected.id}
           item={selected}

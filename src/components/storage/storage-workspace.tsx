@@ -4,6 +4,7 @@ import { useState } from "react";
 import { VaultBrowser } from "./vault-browser";
 import { ProjectItem } from "@/modules/projects/components/project-item";
 import { useItemLinks } from "@/components/vault/link-context";
+import type { QuickTemplate } from "@/components/vault/quick-create";
 
 import {
   Box,
@@ -143,7 +144,7 @@ export function StorageWorkspace({
   projectsHome = false,
 }: Props) {
   const links = useItemLinks();
-  const [creating, setCreating] = useState<VaultItemType | null>(null);
+  const [creating, setCreating] = useState<{ type: VaultItemType; template?: QuickTemplate } | null>(null);
   const [localAction, setLocalAction] = useState(false);
   const [openGroup, setOpenGroup] =
     useState<VaultItemType | null>(navigationTarget?.module ?? null);
@@ -243,7 +244,7 @@ export function StorageWorkspace({
     return <CustomItemList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={localAction || (navigationTarget?.module === "custom" && navigationTarget.action === "create")} />;
   }
 
-  if (vault && !preview) return <><VaultBrowser data={data} canCreate={(type) => !vault.busy && (type === "totp" || (data.version === 3 ? vault.v3WriteEnabled : data.version === 2 && vault.v2WriteEnabled))} onManage={(type) => { if (!vault.canUse()) return; if (type === "totp") onOpenAuthenticator?.(); else { setLocalAction(false); setLinkedItemId(undefined); setOpenGroup(type); } }} onOpen={(item) => { if (!vault.canUse()) return; if (data.version === 3) links?.open(item.id); else if (item.type === "totp") onOpenAuthenticator?.(item.id); else openLinked(item.type, item.id); }} onCreate={(type) => { if (!vault.canUse()) return; if (type === "totp") onOpenAuthenticator?.(undefined, true); else if (data.version === 3) setCreating(type); else { setLocalAction(true); setOpenGroup(type); } }} />{creating && <ProjectItem vault={vault} type={creating} onClose={() => setCreating(null)} onOpen={(item) => links?.open(item.id)} />}</>;
+  if (vault && !preview) return <><VaultBrowser data={data} canCreate={(type) => !vault.busy && (type === "totp" || (data.version === 3 ? vault.v3WriteEnabled : data.version === 2 && vault.v2WriteEnabled))} onManage={(type) => { if (!vault.canUse()) return; if (type === "totp") onOpenAuthenticator?.(); else { setLocalAction(false); setLinkedItemId(undefined); setOpenGroup(type); } }} onOpen={(item) => { if (!vault.canUse()) return; if (data.version === 3) links?.open(item.id); else if (item.type === "totp") onOpenAuthenticator?.(item.id); else openLinked(item.type, item.id); }} onCreate={(type, template) => { if (!vault.canUse()) return; if (data.version === 3) setCreating({ type, template }); else if (type === "totp") onOpenAuthenticator?.(undefined, true); else { setLocalAction(true); setOpenGroup(type); } }} />{creating && <ProjectItem vault={vault} type={creating.type} template={creating.template} onClose={() => setCreating(null)} onOpen={(item) => links?.open(item.id)} />}</>;
 
   return (
     <>

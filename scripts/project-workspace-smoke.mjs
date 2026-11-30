@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { runSmartLinkingSmoke } from "./smart-linking-smoke.mjs";
+import { runUnifiedItemSmoke } from "./unified-item-smoke.mjs";
 
 /** Runs against the same isolated HTTPS app, after explicit test-only V3 setup. */
-export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetId, db, browserInput, browserClick, browserSelect, waitFor, hideInBackground, inspect, causeConflict, networkPayloads }) {
+export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetId, db, browserInput, browserClick, browserSelect, waitFor, hideInBackground, inspect, causeConflict, networkPayloads, dialogs }) {
   const click = (text, selector) => browserClick(page, text, selector);
   const input = (selector, value) => browserInput(page, selector, value);
   const select = (selector, value) => browserSelect(page, selector, value);
@@ -137,7 +138,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
     { label: "VPS & SSH", title: "Workspace added SSH", save: "Lưu VPS", fields: [["#ssh-title", "Workspace added SSH"], ["#ssh-server-name", "Synthetic project server"], ["#ssh-host", "192.0.2.20"], ["#ssh-username", "root"], ["#ssh-password", "Synthetic-project-ssh!"]] },
     { label: "Environment Variables", title: "Workspace added ENV", save: "Lưu ENV", fields: [["#env-title", "Workspace added ENV"], ["#env-raw-content", "TOKEN=synthetic-project-env"]] },
     { label: "Recovery Codes", title: "Workspace added recovery", save: "Lưu Recovery Codes", fields: [["#recovery-title", "Workspace added recovery"], ["#recovery-service", "GitHub"], ["#recovery-manual", "synthetic-project-recovery"]] },
-    { label: "Mục tùy chỉnh", title: "Workspace added custom", save: "Lưu mục", fields: [["#custom-title", "Workspace added custom"], [".custom-field-grid label:first-child input", "Synthetic field"], [".custom-field-grid label:nth-child(2) input", "synthetic_key"], ['input[id^="custom-value-"]', "synthetic-project-custom"]] },
+    { label: "Mục tùy chỉnh", title: "Workspace added custom", save: "Lưu mục", fields: [["#custom-title", "Workspace added custom"], [".custom-field-grid label:first-child input", "Synthetic field"], [".custom-field-grid label:nth-child(2) input", "synthetic_key"], ['[id^="custom-value-"]', "synthetic-project-custom"]] },
     { label: "Ghi chú bảo mật", title: "Workspace added note", save: "Lưu ghi chú", fields: [["#note-title", "Workspace added note"], ["#note-content", "synthetic-project-note"]] },
   ];
   for (const entry of remainingTypes) {
@@ -154,6 +155,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   }
   const allCreated = inspect();
   assert.equal(new Set(allCreated.items.filter((item) => item.title.startsWith("Workspace added")).map((item) => item.type)).size, 8, "Every module form creates its item in the workspace");
+  await runUnifiedItemSmoke({ page, db, browserClick, browserInput, browserSelect, waitFor, inspect, dialogs });
   await runSmartLinkingSmoke({ page, db, browserClick, browserInput, browserSelect, waitFor, inspect, networkPayloads });
   await select('select[aria-label="Chế độ xem Project"]', "type");
   await click("Workspace added note", ".project-item-open");
@@ -229,7 +231,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   await page.command("Emulation.setDeviceMetricsOverride", { width: 390, height: 560, deviceScaleFactor: 1, mobile: true });
   assert.equal(await page.evaluate(`(() => { const button = document.querySelector('.pw-sheet button[type="submit"]'); return Boolean(button && button.getBoundingClientRect().bottom <= innerHeight + 1); })()`), true, "Save stays visible when the mobile viewport shrinks for a keyboard");
   await page.command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  await click("Đóng", 'button[aria-label="Đóng"]');
+   await click("Đóng chi tiết", 'button[aria-label="Đóng chi tiết"]');
   await dialogClosed();
   await page.command("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   console.log(`Responsive visual smoke: PASS (375, 390, 430, 768, 1024, 1440px; Light/Dark; screenshots at ${screenshotDir}; isolated synthetic Vault data).`);

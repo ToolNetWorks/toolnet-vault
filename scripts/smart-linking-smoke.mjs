@@ -6,7 +6,7 @@ export async function runSmartLinkingSmoke({ page, db, browserClick, browserInpu
   const select = (selector, value) => browserSelect(page, selector, value);
   const revision = (before, label) => waitFor(() => db.getRevision() === before + 1, label);
   async function topClick(text, selector = "button") {
-    await waitFor(() => page.evaluate(`(() => { const panel = [...document.querySelectorAll('[role="dialog"]')].at(-1); return panel && [...panel.querySelectorAll(${JSON.stringify(selector)})].some(el => !el.disabled && (el.innerText.trim().includes(${JSON.stringify(text)}) || el.getAttribute('aria-label')?.includes(${JSON.stringify(text)}))); })()`), `top detail control ${text}`);
+    await waitFor(() => page.evaluate(`(() => { const panel = [...document.querySelectorAll('[role="dialog"]')].at(-1); return panel && [...panel.querySelectorAll(${JSON.stringify(selector)})].some(el => !el.disabled && (el.textContent.trim().includes(${JSON.stringify(text)}) || el.getAttribute('aria-label')?.includes(${JSON.stringify(text)}))); })()`), `top detail control ${text}`);
     await page.evaluate(`document.querySelectorAll('[data-smart-top]').forEach(el => el.removeAttribute('data-smart-top')); [...document.querySelectorAll('[role="dialog"]')].at(-1)?.setAttribute('data-smart-top', '')`);
     await browserClick(page, text, `[data-smart-top] ${selector}`);
   }

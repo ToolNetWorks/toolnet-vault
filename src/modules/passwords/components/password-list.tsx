@@ -1,4 +1,6 @@
 "use client";
+import { ProjectItem } from "@/modules/projects/components/project-item";
+import { useItemLinks } from "@/components/vault/link-context";
 
 import {
   useState,
@@ -74,6 +76,7 @@ export function PasswordList({
   onOpenRecovery,
   initialAction,
 }: Props) {
+  const links = useItemLinks();
   const [filters, setFilters] =
     useState<PasswordFilterState>(
       DEFAULT_PASSWORD_FILTERS,
@@ -309,7 +312,7 @@ export function PasswordList({
         ))}
       </div>
 
-      {editor !== null && (
+      {editor !== null && (vault.data?.version === 3 ? <ProjectItem key={editor === "new" ? "new" : editor.id} vault={vault} type="password" itemId={editor === "new" ? undefined : editor.id} startEditing initialGenerator={initialAction === "generate" && editor === "new"} onClose={() => setEditor(null)} onOpen={(item) => setDetailId(item.id)} /> :
         <PasswordForm
           key={
             editor === "new"
@@ -328,7 +331,7 @@ export function PasswordList({
         />
       )}
 
-      {selected && (
+      {selected && (vault.data?.version === 3 ? <ProjectItem key={selected.id} vault={vault} type="password" itemId={selected.id} onClose={() => setDetailId(null)} onOpen={(item) => links?.open(item.id)} /> :
         <PasswordDetail
           item={selected}
           totpAccount={totpAccounts.find(

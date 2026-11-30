@@ -44,6 +44,7 @@ export function EnvironmentExport({
       await navigator.clipboard.writeText(
         fullEnvText(parsed),
       );
+      if (!canUse()) return;
       setMessage("Đã sao chép toàn bộ ENV");
     } catch {
       setMessage("Không thể sao chép");

@@ -15,6 +15,7 @@ import { ProjectItem } from "./project-item";
 import { LinkItems } from "./link-items";
 import { ServiceGroups } from "@/modules/smart-linking/components/service-groups";
 import { serviceWorkspaceGroups } from "@/modules/smart-linking/utils/linking";
+import { QuickCreate, type QuickTemplate } from "@/components/vault/quick-create";
 
 export interface ProjectLocation { projectId: string | null; unassigned: boolean }
 
@@ -30,7 +31,7 @@ export function ProjectWorkspace({ vault, location, onLocation, onBack }: {
   const [editor, setEditor] = useState<Project | "new" | null>(null);
   const [adding, setAdding] = useState(false);
   const [linking, setLinking] = useState(false);
-  const [selected, setSelected] = useState<{ type: VaultItemType; id?: string } | null>(null);
+  const [selected, setSelected] = useState<{ type: VaultItemType; id?: string; template?: QuickTemplate } | null>(null);
   const [sharedId, setSharedId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [itemQuery, setItemQuery] = useState("");
@@ -135,10 +136,10 @@ export function ProjectWorkspace({ vault, location, onLocation, onBack }: {
       {!visibleProjects(projectData, query, group, sort, favoritesOnly).length && <div className="empty-state"><FolderClosed size={30} /><h2>{data.projects.length ? "Không tìm thấy Project" : "Chưa có Project"}</h2><p>{data.projects.length ? "Thử thay đổi từ khóa hoặc bộ lọc." : "Tạo Project đầu tiên; chỉ cần nhập tên."}</p></div>}
     </>}
     {editor && <ProjectForm initial={editor === "new" ? undefined : editor} busy={readOnly} canUse={vault.canUse} onClose={() => setEditor(null)} onSave={saveProject} />}
-    {adding && project && <PrivateSheet title="Thêm mục vào Project" onClose={() => setAdding(false)}><div className="project-type-picker">{PROJECT_ITEM_TYPES.map((entry) => <button type="button" className="secondary-button" key={entry.type} disabled={readOnly} onClick={() => { if (!vault.canUse()) return; setAdding(false); setSelected({ type: entry.type }); }}>{entry.label}<Plus size={17} /></button>)}</div></PrivateSheet>}
+    {adding && project && <PrivateSheet title="Thêm mục vào Project" onClose={() => setAdding(false)}><QuickCreate canCreate={() => !readOnly} onSelect={(type, template) => { if (!vault.canUse()) return; setAdding(false); setSelected({ type, template }); }} /></PrivateSheet>}
     {linking && project && <LinkItems data={data} vault={vault} projectId={project.id} onClose={() => setLinking(false)} />}
     {servicesOpen && project && <ServiceGroups vault={vault} projectId={project.id} onClose={() => setServicesOpen(false)} />}
-    {selected && <ProjectItem key={`${selected.type}:${selected.id ?? "new"}`} vault={vault} projectId={project?.id} projectName={project?.name} type={selected.type} itemId={selected.id} onClose={() => setSelected(null)} onOpen={openItem} />}
+    {selected && <ProjectItem key={`${selected.type}:${selected.id ?? "new"}`} vault={vault} projectId={project?.id} projectName={project?.name} type={selected.type} itemId={selected.id} template={selected.template} onClose={() => setSelected(null)} onOpen={openItem} />}
     {sharedId && <PrivateSheet title="Projects đang sử dụng mục" onClose={() => setSharedId(null)}><div className="project-type-picker">{sharedProjects.map((entry) => <button type="button" className="secondary-button" key={entry.id} onClick={() => openProject(entry.id)}><ProjectIcon icon={entry.icon} color={entry.color} />{entry.name}{entry.archived ? " · Đã lưu trữ" : ""}</button>)}</div></PrivateSheet>}
   </div>;
 }

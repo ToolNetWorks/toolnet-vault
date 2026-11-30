@@ -1,5 +1,5 @@
 "use client";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { CurrentProjectContext, useItemLinks } from "@/components/vault/link-context";
 import { itemTitle } from "@/core/vault/selectors/selectors";
 import { ITEM_RELATIONSHIP_TYPES, type ItemRelationshipType, type VaultItemType } from "@/core/vault/schema/types";
@@ -22,6 +22,14 @@ export function LinkedItemsPanel({ itemId }: { itemId: string }) {
   const [creationProject, setCreationProject] = useState<string | null>(null);
   const [groupId, setGroupId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  useEffect(() => {
+    const open = (event: Event) => {
+      const detail = (event as CustomEvent<{ itemId: string; mode: "links" | "projects" }>).detail;
+      if (detail.itemId === itemId && context?.vault.canUse()) { setMode(detail.mode); document.getElementById(`item-links-${itemId}`)?.scrollIntoView({ block: "nearest" }); }
+    };
+    window.addEventListener("vault:item-action", open);
+    return () => window.removeEventListener("vault:item-action", open);
+  }, [itemId, context]);
   if (!context || context.vault.data?.version !== 3) return null;
   const { vault } = context;
   const data = context.vault.data;
@@ -46,13 +54,13 @@ export function LinkedItemsPanel({ itemId }: { itemId: string }) {
   }
   const providers = [...new Set([...linkProviderMap(data).values()].flat())].sort();
   const toggle = (next: typeof mode) => { if (vault.canUse()) { setMode(mode === next ? null : next); setError(""); } };
-  return <section className="linked-items-panel" aria-label="Liên kết dữ liệu">
+  return <section id={`item-links-${itemId}`} className="linked-items-panel" aria-label="Liên kết dữ liệu">
     <h3>Projects liên quan</h3>
-    <div className="detail-actions">{projects.map((entry) => <button key={entry.id} type="button" className="secondary-button" onClick={() => { if (vault.canUse()) context.project(entry.id); }}>{entry.name}</button>)}{!projects.length && <p className="form-help">Chưa thuộc Project.</p>}</div>
+    <div className="detail-actions">{projects.map((entry) => <div className="item-project-link" key={entry.id}><button type="button" className="secondary-button" onClick={() => { if (vault.canUse()) context.project(entry.id); }}>{entry.name}</button><button type="button" className="secondary-button" disabled={readOnly} aria-label={`Gỡ khỏi ${entry.name}`} onClick={() => void perform(() => vault.removeItemFromProject(entry.id, itemId))}>Gỡ khỏi Project</button></div>)}{!projects.length && <p className="form-help">Chưa thuộc Project.</p>}<button type="button" className="secondary-button" disabled={readOnly} onClick={() => toggle("projects")}>Thêm vào Project</button></div>
     <h3>Dữ liệu liên kết</h3>
     {records.map((link) => {
       const other = data.items.find((entry) => entry.id === (link.sourceId === itemId ? link.targetId : link.sourceId));
-      return other && <div className="linked-item-row" key={`${link.sourceId}:${link.targetId}:${link.type}`}><button type="button" className="secondary-button" onClick={() => { if (vault.canUse()) context.open(other.id); }}>{itemTitle(other)} · {RELATIONSHIP_LABELS[link.type]}</button><button type="button" className="secondary-button" disabled={readOnly} onClick={() => void perform(() => vault.removeItemRelationship(link.sourceId, link.targetId, link.type))}>Gỡ liên kết</button></div>;
+      return other && <div className="linked-item-row" key={`${link.sourceId}:${link.targetId}:${link.type}`}><button type="button" className="secondary-button" onClick={() => { if (vault.canUse()) context.open(other.id); }}>{itemTitle(other)} · {PROJECT_ITEM_TYPES.find((entry) => entry.type === other.type)?.label} · {RELATIONSHIP_LABELS[link.type]}</button><button type="button" className="secondary-button" disabled={readOnly} onClick={() => void perform(() => vault.removeItemRelationship(link.sourceId, link.targetId, link.type))}>Gỡ liên kết</button></div>;
     })}
     {!records.length && <p className="form-help">Chưa có dữ liệu liên kết.</p>}
     {groups.length > 0 && <p className="form-help">Nhóm: {groups.map((group) => `${group.provider} · ${group.name}`).join(", ")}</p>}

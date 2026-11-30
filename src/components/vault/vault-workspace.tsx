@@ -12,6 +12,8 @@ import { LinkWorkspace } from "@/modules/smart-linking/components/link-workspace
 import type { NavigationTarget } from "@/components/layout/vault-navigation";
 import { canQuickCreate } from "@/components/layout/vault-navigation";
 import { ProjectWorkspace, type ProjectLocation } from "@/modules/projects/components/project-workspace";
+import { ProjectItem } from "@/modules/projects/components/project-item";
+import { useItemLinks } from "./link-context";
 
 import type { VaultTab } from "@/components/layout/tabs";
 
@@ -155,6 +157,7 @@ function AccountList({
   initialAccountId,
   initialAction,
 }: AccountListProps) {
+  const links = useItemLinks();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
 
@@ -318,7 +321,7 @@ function AccountList({
       )}
 
       {editor !== null && (
-        <PrivateSheet title={editor === "new" ? "Thêm tài khoản 2FA" : "Chỉnh sửa tài khoản"} onClose={() => setEditor(null)}>
+        data.version === 3 ? <ProjectItem vault={vault} type="totp" itemId={editor === "new" ? undefined : editor.id} onClose={() => setEditor(null)} onOpen={(item) => links?.open(item.id)} /> :
         <AccountForm
           key={editor === "new" ? "new" : editor.id}
           initial={
@@ -328,7 +331,6 @@ function AccountList({
           onClose={() => setEditor(null)}
           onSave={save}
         />
-        </PrivateSheet>
       )}
 
       <div className="toolbar account-toolbar">

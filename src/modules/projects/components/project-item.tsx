@@ -3,12 +3,12 @@
 import { useState } from "react";
 import type { useVault } from "@/core/vault/use-vault";
 import type { NewVaultItem, VaultItem, VaultItemType } from "@/core/vault/schema/types";
-import { PrivateSheet, DeleteConfirmation, useCloseOnBackground } from "@/components/vault/private-item-ui";
+import { PrivateSheet, useCloseOnBackground } from "@/components/vault/private-item-ui";
 import { ProjectFormContext } from "@/components/vault/project-form-context";
-import { CurrentProjectContext } from "@/components/vault/link-context";
-import { LinkedItemsPanel } from "@/modules/smart-linking/components/linked-items-panel";
+import { CurrentProjectContext, RelatedProviderContext, useRelatedProvider } from "@/components/vault/link-context";
+import { QuickTemplateContext, type QuickTemplate } from "@/components/vault/quick-create";
 import type { RelatedCreation } from "@/core/vault/services/operations";
-import { SecretField } from "@/components/vault/secret-field";
+import { AccountDetail } from "@/modules/authenticator/components/account-detail";
 import { AccountForm } from "@/modules/authenticator/components/account-form";
 import { PasswordForm } from "@/modules/passwords/components/password-form";
 import { PasswordDetail } from "@/modules/passwords/components/password-detail";
@@ -26,6 +26,8 @@ import { CustomItemForm } from "@/modules/custom-items/components/custom-item-fo
 import { CustomItemDetail } from "@/modules/custom-items/components/custom-item-detail";
 import { expirationStatus } from "@/modules/api-keys/utils/api-key-expiration";
 import { renewalDate, renewalStatus } from "@/modules/ssh/utils/ssh-renewal";
+import { ItemDraftContext } from "@/components/vault/item-form";
+import { itemFormCandidate } from "@/components/vault/item-form-save";
 
 type Vault = ReturnType<typeof useVault>;
 
@@ -36,15 +38,22 @@ function inputOf<T extends VaultItem>(item: T): Omit<T, "id" | "createdAt" | "up
 }
 
 /** Adapts the existing eight forms/details to the same session and return context. */
-export function ProjectItem({ vault, projectId, projectName, type, itemId, onClose, onOpen, related }: {
+export function ProjectItem({ vault, projectId, projectName, type, itemId, onClose, onOpen, related, template, startEditing = false, initialGenerator = false }: {
   vault: Vault; projectId?: string; projectName?: string; type: VaultItemType; itemId?: string;
   onClose: () => void; onOpen: (item: VaultItem) => void;
   related?: RelatedCreation;
+  template?: QuickTemplate; startEditing?: boolean; initialGenerator?: boolean;
 }) {
-  const [editing, setEditing] = useState(!itemId);
+  const relatedProvider = useRelatedProvider();
+  const [editing, setEditing] = useState(!itemId || startEditing);
   const [error, setError] = useState("");
   const [now] = useState(() => Date.now());
   const item = itemId ? vault.getItemById(itemId) : undefined;
+  const [projectIds, setProjectIds] = useState<string[]>(() => itemId ? vault.getItemProjects(itemId).map((project) => project.id) : [...new Set([
+    ...(related?.projectIds ?? (projectId ? [projectId] : [])),
+    ...(vault.data?.version === 3 && related?.groupId ? vault.data.serviceGroups?.find((group) => group.id === related.groupId)?.projectIds ?? [] : []),
+  ])]);
+  const [linkedIds, setLinkedIds] = useState<string[]>([]);
   useCloseOnBackground(onClose);
 
   async function perform(action: () => Promise<unknown>): Promise<boolean> {
@@ -58,8 +67,10 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
   }
 
   async function save(input: NewVaultItem) {
-    const clean = { ...input, project: "" };
-    const ok = await perform(() => item ? vault.updateItem(item.id, clean) : related ? vault.createRelatedItem(clean, related) : vault.createItem(clean, projectId));
+    const ok = await perform(() => {
+      if (vault.data?.version !== 3) return Promise.resolve(false);
+      return vault.commit(itemFormCandidate(vault.data, input, { itemId: item?.id, projectIds, linkedIds, related }));
+    });
     if (!ok) throw new Error("Không thể lưu mục. Hãy thử lại sau khi mở khóa Vault.");
     onClose();
   }
@@ -74,7 +85,7 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
   const formProps = { busy: vault.busy || !vault.v3WriteEnabled, canUse: vault.canUse, onClose, onSave: save };
   const detailProps = {
     busy: vault.busy || !vault.v3WriteEnabled, canUse: vault.canUse, onClose,
-    onEdit: () => { if (vault.canUse()) setEditing(true); },
+    onEdit: () => { if (vault.canUse()) { setProjectIds(item ? vault.getItemProjects(item.id).map((project) => project.id) : []); setLinkedIds([]); setEditing(true); } },
     onDelete: () => { void remove(); },
     onFavorite: () => { if (item) void perform(() => vault.toggleFavorite(item.id)); },
     onDuplicate: () => { if (item) void perform(() => vault.createItem({ ...inputOf(item), ...(item.type === "totp" ? {} : { title: `${item.title} (bản sao)` }) } as NewVaultItem, projectId)); },
@@ -85,8 +96,8 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
   let content;
   if (editing) {
     switch (type) {
-      case "totp": content = <PrivateSheet title={item ? "Chỉnh sửa Authenticator" : "Thêm Authenticator"} onClose={onClose}><AccountForm initial={item?.type === "totp" ? item : undefined} {...formProps} /></PrivateSheet>; break;
-      case "password": content = <PasswordForm initial={item?.type === type ? inputOf(item) : undefined} projects={[]} totpAccounts={vault.getTotpItems()} {...formProps} />; break;
+      case "totp": content = <AccountForm initial={item?.type === "totp" ? item : undefined} {...formProps} />; break;
+      case "password": content = <PasswordForm initial={item?.type === type ? inputOf(item) : undefined} projects={[]} totpAccounts={vault.getTotpItems()} initialGenerator={initialGenerator} {...formProps} />; break;
       case "api_key": content = <ApiKeyForm initial={item?.type === type ? inputOf(item) : undefined} projects={[]} {...formProps} />; break;
       case "ssh": content = <SshForm initial={item?.type === type ? inputOf(item) : undefined} projects={[]} {...formProps} />; break;
       case "environment": content = <EnvironmentForm initial={item?.type === type ? inputOf(item) : undefined} items={vault.getItemsByType("environment")} {...formProps} />; break;
@@ -96,11 +107,7 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
     }
   } else if (item) {
     switch (item.type) {
-      case "totp": content = <PrivateSheet title={item.issuer} onClose={onClose} error={error}>
-        <p>{item.account}</p><div className="detail-actions"><button className="secondary-button" disabled={vault.busy} onClick={detailProps.onEdit}>Chỉnh sửa</button><button className="secondary-button" disabled={vault.busy} aria-pressed={item.favorite} onClick={detailProps.onFavorite}>Yêu thích</button><DeleteConfirmation busy={vault.busy} canUse={vault.canUse} onDelete={detailProps.onDelete} /></div>
-        <SecretField label="Secret Key" value={item.secret} canUse={vault.canUse} />
-        <LinkedItemsPanel itemId={item.id} />
-      </PrivateSheet>; break;
+      case "totp": content = <AccountDetail item={item} {...detailProps} />; break;
       case "password": content = <PasswordDetail item={item} {...detailProps} totpAccount={vault.getTotpItems().find((totp) => totp.id === item.totpId)} onOpenAuthenticator={openId} linkedRecovery={vault.getItemsByType("recovery_codes").filter((recovery) => recovery.passwordId === item.id)} onOpenRecovery={openId} />; break;
       case "api_key": content = <ApiKeyDetail item={item} {...detailProps} status={expirationStatus(item.expirationDate, now)} />; break;
       case "ssh": content = <SshDetail item={item} {...detailProps} status={renewalStatus(renewalDate(item), now)} />; break;
@@ -110,5 +117,5 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
       case "custom": content = <CustomItemDetail item={item} {...detailProps} error={error} />; break;
     }
   }
-  return <CurrentProjectContext.Provider value={projectId}><ProjectFormContext.Provider value={projectName ?? ""}>{error && <p className="form-error" role="alert">{error}</p>}{content}</ProjectFormContext.Provider></CurrentProjectContext.Provider>;
+  return <RelatedProviderContext.Provider value={template?.provider ?? relatedProvider}><QuickTemplateContext.Provider value={template}><CurrentProjectContext.Provider value={projectId}><ProjectFormContext.Provider value={projectName ?? ""}><ItemDraftContext.Provider value={{ projects: vault.getProjects(), projectIds, setProjectIds, items: (vault.data?.items ?? []).filter((entry) => entry.id !== itemId), links: vault.data?.version === 3 ? vault.data.relationships.filter((link) => link.sourceId === itemId || link.targetId === itemId) : [], linkedIds, setLinkedIds }}>{error && <p className="form-error" role="alert">{error}</p>}{content}</ItemDraftContext.Provider></ProjectFormContext.Provider></CurrentProjectContext.Provider></QuickTemplateContext.Provider></RelatedProviderContext.Provider>;
 }

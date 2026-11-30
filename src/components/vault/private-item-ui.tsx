@@ -19,7 +19,7 @@ export function useCloseOnBackground(onClose: () => void) {
   }, []);
 }
 
-export function PrivateSheet({ title, onClose, children, error }: { title: string; onClose: () => void; children: ReactNode; error?: string }) {
+export function PrivateSheet({ title, onClose, children, error, header }: { title: string; onClose: () => void; children: ReactNode; error?: string; header?: ReactNode }) {
   const sheet = useRef<HTMLElement>(null);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; }, [onClose]);
@@ -28,6 +28,7 @@ export function PrivateSheet({ title, onClose, children, error }: { title: strin
     const panel = sheet.current;
     panel?.focus();
     const keyboard = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       if (!panel || !panel.contains(document.activeElement)) return;
       if (event.key === "Escape") { event.preventDefault(); close.current(); }
       if (event.key !== "Tab") return;
@@ -48,7 +49,7 @@ export function PrivateSheet({ title, onClose, children, error }: { title: strin
     if (event.currentTarget === event.target) onClose();
   }}>
     <section ref={sheet} tabIndex={-1} className="pw-sheet private-sheet" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="editor-heading"><h2>{title}</h2>
+      <div className="editor-heading">{header ?? <h2>{title}</h2>}
         <button type="button" className="icon-button" aria-label="Đóng chi tiết" onClick={onClose}><X size={20} /></button>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}

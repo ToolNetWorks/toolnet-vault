@@ -440,6 +440,7 @@ async function request(url, { token, method = "GET", headers = {}, body, ca, hos
 
 async function browserInput(page, selector, value) {
   await waitFor(() => page.evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`), `input ready ${selector}`);
+  await expandControlSections(page, selector);
   const expression = `(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     if (!element) return false;
@@ -454,6 +455,7 @@ async function browserInput(page, selector, value) {
 
 async function browserSelect(page, selector, value) {
   await waitFor(() => page.evaluate(`Boolean(document.querySelector(${JSON.stringify(selector)}))`), `select ready ${selector}`);
+  await expandControlSections(page, selector);
   const expression = `(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     if (!element) return false;
@@ -465,12 +467,25 @@ async function browserSelect(page, selector, value) {
   assert.equal(await page.evaluate(expression), true, `Missing select ${selector}`);
 }
 
+async function expandControlSections(page, selector) {
+  await page.evaluate(`(() => {
+    let parent = document.querySelector(${JSON.stringify(selector)})?.parentElement;
+    const sections = [];
+    while (parent) { if (parent instanceof HTMLDetailsElement && !parent.open) sections.unshift(parent); parent = parent.parentElement; }
+    for (const section of sections) section.querySelector(':scope > summary').click();
+  })()`);
+}
+
 async function browserClick(page, text, selector = "button, label, summary") {
   const expression = `(() => {
     const element = [...document.querySelectorAll(${JSON.stringify(selector)})]
-      .find((candidate) => candidate.innerText.trim().includes(${JSON.stringify(text)}) ||
+      .find((candidate) => candidate.textContent.trim().includes(${JSON.stringify(text)}) ||
         candidate.getAttribute("aria-label")?.includes(${JSON.stringify(text)}));
     if (!element) return false;
+    let parent = element.parentElement;
+    const sections = [];
+    while (parent) { if (parent instanceof HTMLDetailsElement && !parent.open && element !== parent.querySelector(':scope > summary')) sections.unshift(parent); parent = parent.parentElement; }
+    for (const section of sections) section.querySelector(':scope > summary').click();
     element.scrollIntoView({ block: "center", inline: "center" });
     const rect = element.getBoundingClientRect();
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -845,8 +860,14 @@ async function run() {
     page.on("Network.requestWillBeSent", ({ request: outgoing }) => {
       networkPayloads.push(outgoing.postData ?? "");
     });
+    let nextDialogResponse = true;
+    let dialogCount = 0;
+    const dialogs = { respondNext: (accept) => { nextDialogResponse = accept; }, count: () => dialogCount };
     page.on("Page.javascriptDialogOpening", () => {
-      void page.command("Page.handleJavaScriptDialog", { accept: true });
+      dialogCount += 1;
+      const accept = nextDialogResponse;
+      nextDialogResponse = true;
+      void page.command("Page.handleJavaScriptDialog", { accept });
     });
     await page.command("Page.enable");
     await page.command("Runtime.enable");
@@ -940,7 +961,7 @@ async function run() {
     await browserInput(page, "#pw-url", "https://github.example.invalid");
     await browserInput(page, "#pw-username", "synthetic-user");
     await browserInput(page, "#pw-email", "synthetic@example.invalid");
-    await browserClick(page, "Mở trình tạo mật khẩu");
+    await browserClick(page, "Tạo mật khẩu", ".generator-toggle");
     await browserSelect(page, ".generator-controls select", "passphrase");
     await browserClick(page, "Sinh");
     syntheticPassword = await waitFor(() => page.evaluate(`document.querySelector(".generator-output code")?.textContent || false`), "generated passphrase");
@@ -971,14 +992,14 @@ async function run() {
       "password detail with linked authenticator");
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
       false, "Password must be masked when the detail view opens");
-    await browserClick(page, "Hiện mật khẩu");
+    await browserClick(page, "Hiện Mật khẩu");
     await waitFor(() => page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
       "explicitly revealed password");
-    await browserClick(page, "Ẩn mật khẩu");
+    await browserClick(page, "Ẩn Mật khẩu");
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
       false, "Password must be masked again after hiding");
-    await browserClick(page, "Sao chép mật khẩu");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép mật khẩu")`),
+    await browserClick(page, "Sao chép Mật khẩu");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép Mật khẩu")`),
       "explicit password copy");
     await browserClick(page, "Mở Authenticator");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Quét QR")`),
@@ -1026,6 +1047,7 @@ async function run() {
       "Network payloads must never contain a plaintext API key");
 
     await browserClick(page, "Xem chi tiết ToolNet Smoke Key", "button[aria-label='Xem chi tiết ToolNet Smoke Key']");
+    await browserClick(page, "Thông tin nâng cao", ".item-advanced > summary");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Copy tools")`),
       "API key detail with copy tools");
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticApiKeyVisible)})`),
@@ -1041,10 +1063,10 @@ async function run() {
     await browserClick(page, "Sao chép Authorization Header");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép Authorization Header")`),
       "authorization header copy");
-    await browserClick(page, "Copy env var");
+    await browserClick(page, "Sao chép Environment Variable");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép Environment Variable")`),
       "environment variable copy");
-    await browserClick(page, "Copy JSON");
+    await browserClick(page, "Sao chép JSON kết nối");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép JSON kết nối")`),
       "connection JSON copy");
     await browserClick(page, "Đóng chi tiết");
@@ -1054,7 +1076,7 @@ async function run() {
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Thêm VPS")`),
       "VPS & SSH manager");
     await browserClick(page, "Thêm VPS");
-    await waitFor(() => page.evaluate(`Boolean(document.querySelector("#ssh-private-key"))`),
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector("#ssh-host"))`),
       "VPS editor");
     await browserInput(page, "#ssh-title", "ToolNet Smoke Server");
     await browserInput(page, "#ssh-server-name", "ToolNet Smoke Server");
@@ -1091,6 +1113,7 @@ async function run() {
     }
 
     await browserClick(page, "Xem chi tiết ToolNet Smoke Server", "button[aria-label='Xem chi tiết ToolNet Smoke Server']");
+    await browserClick(page, "Thông tin nâng cao", ".item-advanced > summary");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("SSH Connection Tools")`),
       "VPS detail with connection tools");
     for (const [visible, label] of [
@@ -1252,11 +1275,11 @@ async function run() {
     await browserSelect(page, "#custom-template", "login");
     await browserClick(page, "Áp dụng");
     await waitFor(() => page.evaluate(`document.querySelectorAll(".custom-field-editor").length === 3`), "login field template");
-    const customValueIds = await page.evaluate(`[...document.querySelectorAll(".custom-field-editor input[id^='custom-value-']")].map((input) => input.id)`);
+    const customValueIds = await page.evaluate(`[...document.querySelectorAll(".custom-field-editor [id^='custom-value-']")].map((input) => input.id)`);
     assert.equal(customValueIds.length, 3, "Login template must expose username, password and URL fields");
     await browserInput(page, `#${customValueIds[0]}`, "synthetic-custom-user");
     await browserClick(page, "Sinh giá trị");
-    const syntheticCustomSecret = await page.evaluate(`document.querySelector(".custom-field-editor input[type=password]")?.value`);
+    const syntheticCustomSecret = await page.evaluate(`document.querySelector(".custom-field-editor textarea.secret-hidden")?.value`);
     assert.ok(syntheticCustomSecret && syntheticCustomSecret.length === 20, "Custom password field should generate a secure value");
     await browserInput(page, `#${customValueIds[2]}`, "https://custom.example.invalid/login");
     await browserClick(page, "Lưu mục");
@@ -1266,9 +1289,9 @@ async function run() {
     assert.equal(networkPayloads.some((body) => body.includes(syntheticCustomSecret)), false, "Network payloads must never contain a plaintext Custom Item secret");
     await browserClick(page, "Xem chi tiết Synthetic Smoke Custom Item", "button[aria-label='Xem chi tiết Synthetic Smoke Custom Item']");
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticCustomSecret)})`), false, "Custom Item password fields must be masked by default");
-    await browserClick(page, "Hiện trường", "button[aria-label='Hiện trường']");
+    await browserClick(page, "Hiện Password", "button[aria-label='Hiện Password']");
     await waitFor(() => page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticCustomSecret)})`), "explicitly revealed Custom Item password");
-    await browserClick(page, "Ẩn trường", "button[aria-label='Ẩn trường']");
+    await browserClick(page, "Ẩn Password", "button[aria-label='Ẩn Password']");
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticCustomSecret)})`), false, "Custom Item password must be masked again after hiding");
     await browserClick(page, "Đóng chi tiết");
 
@@ -1337,7 +1360,7 @@ async function run() {
       "API key, VPS, ENV and Custom Item preserved through encrypted backup and restore");
     await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     await browserClick(page, "Xem chi tiết GitHub", "button[aria-label='Xem chi tiết GitHub']");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhân bản")`),
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.item-action-menu'))`),
       "password detail after restore");
     await browserClick(page, "Xóa", "button");
     await waitFor(() => page.evaluate(`!document.querySelector('button[aria-label="Xem chi tiết GitHub"]')`),
@@ -1510,7 +1533,7 @@ async function run() {
     }
     db.seedEnvelope(projectFixture("prepare").envelope);
     await runProjectWorkspaceSmoke({ page, browserTools, pageTargetId: pageTarget.id, db, browserInput, browserClick, browserSelect, waitFor, hideInBackground,
-      inspect: () => projectFixture("inspect"), networkPayloads,
+      inspect: () => projectFixture("inspect"), networkPayloads, dialogs,
       causeConflict: async () => { expectingProjectConflict = true; db.seedEnvelope(JSON.parse(db.getVault())); },
     });
     await waitFor(() => expectedConflictLogs === 1, "one expected browser HTTP 409 from the intentional project conflict");

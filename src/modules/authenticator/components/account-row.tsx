@@ -273,7 +273,7 @@ export function AccountRow({
         </text>
       </svg>
 
-      <div className="otp-actions"><button type="button" className="icon-button" aria-label={`Tùy chọn ${account.issuer}`} aria-haspopup="dialog" onClick={() => setMenuOpen(true)}><MoreHorizontal size={20} /></button></div>
+      <div className="otp-actions"><button type="button" className="icon-button" aria-label={`Tùy chọn ${account.issuer}`} aria-haspopup="dialog" onClick={() => { if (!canUse()) return; if (links?.vault.data?.version === 3) links.open(account.id); else setMenuOpen(true); }}><MoreHorizontal size={20} /></button></div>
       {menuOpen && <PrivateSheet title={account.issuer} onClose={() => setMenuOpen(false)}><div className="otp-menu"><button type="button" className="secondary-button" disabled={busy} aria-pressed={account.favorite} onClick={() => { onFavorite(Date.now()); setMenuOpen(false); }}><Star size={17} />{account.favorite ? "Bỏ yêu thích" : "Thêm yêu thích"}</button>{links?.vault.data?.version === 3 && <button type="button" className="secondary-button" disabled={busy} onClick={() => { setMenuOpen(false); if (canUse()) links.open(account.id); }}><ShieldCheck size={17} />Liên kết mục</button>}<button type="button" className="secondary-button" disabled={busy} onClick={() => { setMenuOpen(false); onEdit(); }}><Pencil size={17} />Chỉnh sửa</button><button type="button" className="danger-button" disabled={busy} onClick={() => { setMenuOpen(false); onDelete(); }}><Trash2 size={17} />Xóa tài khoản</button></div></PrivateSheet>}
     </article>
   );

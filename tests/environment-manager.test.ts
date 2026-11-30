@@ -1061,18 +1061,22 @@ test("UI and offline source keep ENV plaintext gated and avoid unsafe APIs", () 
     "utf8",
   );
   for (const marker of [
-    "visibilitychange",
-    "pagehide",
     "canUse()",
     "VariablesEditor",
     "RawEditor",
-    "window.confirm",
+    "useItemForm",
   ]) {
     assert.ok(
       detail.includes(marker),
       `Missing ENV detail marker ${marker}`,
     );
   }
+  const lifecycle = readFileSync("src/components/vault/private-item-ui.tsx", "utf8");
+  const form = readFileSync("src/components/vault/item-form.tsx", "utf8");
+  assert.ok(lifecycle.includes("visibilitychange"));
+  assert.ok(lifecycle.includes("pagehide"));
+  assert.ok(form.includes("window.confirm"));
+  assert.ok(form.includes("useCloseOnBackground(dismiss)"));
 
   const files = [
     "src/modules/environment/components/environment-list.tsx",
@@ -1080,6 +1084,8 @@ test("UI and offline source keep ENV plaintext gated and avoid unsafe APIs", () 
     "src/modules/environment/components/environment-detail.tsx",
     "src/modules/environment/components/environment-compare.tsx",
     "src/modules/environment/utils/env-parser.ts",
+    "src/components/vault/item-form.tsx",
+    "src/components/vault/item-detail.tsx",
   ];
   for (const path of files) {
     const source = readFileSync(path, "utf8");

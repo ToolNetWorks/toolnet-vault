@@ -23,15 +23,19 @@ export function CopyButton({
   compact = false,
 }: Props) {
   const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function copy(): Promise<void> {
-    if (disabled || !(await onCopy())) return;
-    setDone(true);
+    if (disabled) return;
+    let ok = false;
+    try { ok = await onCopy(); } catch { ok = false; }
+    setDone(ok);
+    setFailed(!ok);
     window.setTimeout(() => setDone(false), 1600);
   }
 
   return (
-    <button
+    <><button
       type="button"
       className="icon-button"
       aria-label={`Sao chép ${label}`}
@@ -43,6 +47,6 @@ export function CopyButton({
       {done
         ? <Check size={compact ? 14 : 16} />
         : <Copy size={compact ? 14 : 16} />}
-    </button>
+    </button><span className="copy-feedback" role="status">{done ? `Đã sao chép ${label}` : failed ? `Không thể sao chép ${label}` : ""}</span></>
   );
 }

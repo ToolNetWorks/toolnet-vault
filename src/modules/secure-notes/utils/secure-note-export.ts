@@ -11,7 +11,7 @@ export function validateExportFilename(filename: string, extension: "txt" | "md"
 export async function copyPlaintext(content: string, canUse: () => boolean, confirm: () => boolean): Promise<boolean> {
   if (!canUse() || !confirm() || !canUse()) return false;
   await navigator.clipboard.writeText(content);
-  return true;
+  return canUse();
 }
 
 export function downloadPlaintext(content: string, filename: string, extension: "txt" | "md", canUse: () => boolean, confirm: () => boolean): boolean {

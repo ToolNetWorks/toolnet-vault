@@ -596,8 +596,10 @@ test("Detail hides secrets, checks session and offline stays TOTP-only", () => {
   );
 
   assert.ok(detail.includes("SecretField"));
-  assert.ok(detail.includes("hideToken"));
-  assert.ok(detail.includes("visibilitychange"));
+  assert.ok(field.includes("useCloseOnBackground"));
+  const lifecycle = readFileSync("src/components/vault/private-item-ui.tsx", "utf8");
+  assert.ok(lifecycle.includes("visibilitychange"));
+  assert.ok(lifecycle.includes("pagehide"));
   assert.ok(field.includes("canUse()"));
   assert.ok(field.includes("SECRET_MASK"));
   assert.ok(offline.includes("getTotpItems"));

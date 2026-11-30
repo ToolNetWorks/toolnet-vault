@@ -14,6 +14,7 @@ import {
 import { VaultWorkspace } from "@/components/vault/vault-workspace";
 import { ThemeSync } from "@/components/settings/appearance-settings";
 import { DisplaySync } from "@/components/settings/display-settings";
+import { confirmItemNavigation } from "@/components/vault/item-form";
 
 import type { VaultTab } from "./tabs";
 import type { VaultItemType } from "@/core/vault/schema/types";
@@ -73,12 +74,14 @@ export function AppShell({
   const clearNavigation = useCallback(() => setNavigationTarget(null), []);
 
   function navigate(tab: VaultTab, module?: VaultItemType, itemId?: string, action?: VaultAction) {
+    if (!confirmItemNavigation()) return;
     if (module) setNavigationTarget({ module, itemId, action, returnTab: activeTab });
     else setNavigationTarget(null);
     setActiveVaultTab(tab);
   }
 
   function returnFromTarget() {
+    if (!confirmItemNavigation()) return;
     const returnTab = navigationTarget?.returnTab ?? "storage";
     setNavigationTarget(null);
     setActiveVaultTab(returnTab);
@@ -86,6 +89,7 @@ export function AppShell({
 
   function select(item: NavigationItem) {
     if (!item.tab) return;
+    if (!confirmItemNavigation()) return;
     setNavigationTarget(null);
     setSettingsPage(null);
     setActiveVaultTab(item.tab);

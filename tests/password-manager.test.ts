@@ -487,9 +487,13 @@ test("Detail and offline engines keep secrets hidden and TOTP-only", () => {
     "utf8",
   );
 
-  assert.ok(detail.includes("MASKED_PASSWORD"));
-  assert.ok(detail.includes("visibilitychange"));
-  assert.ok(detail.includes("pagehide"));
+  const secret = readFileSync("src/components/vault/secret-field.tsx", "utf8");
+  const lifecycle = readFileSync("src/components/vault/private-item-ui.tsx", "utf8");
+  assert.ok(detail.includes("SecretField"));
+  assert.ok(secret.includes("SECRET_MASK"));
+  assert.ok(secret.includes("useCloseOnBackground"));
+  assert.ok(lifecycle.includes("visibilitychange"));
+  assert.ok(lifecycle.includes("pagehide"));
   assert.ok(detail.includes("canUse()"));
   assert.ok(offline.includes("getTotpItems"));
   assert.doesNotMatch(

@@ -1,374 +1,55 @@
 "use client";
+
+import { useState, type FormEvent } from "react";
 import { useRelatedProvider } from "@/components/vault/link-context";
-
-import {
-  useState,
-  type FormEvent,
-} from "react";
-
-import {
-  Eye,
-  EyeOff,
-  Save,
-  X,
-} from "lucide-react";
-
-import type {
-  TotpItem,
-} from "@/core/vault/schema/types";
-
-import {
-  validateVaultItem,
-} from "@/core/vault/data";
-import { useCloseOnBackground } from "@/components/vault/private-item-ui";
-
-import {
-  safeWebUrl,
-  SUGGESTED_CATEGORIES,
-  type PasswordItemInput,
-} from "../utils/password-display";
-
-import { PasswordGeneratorPanel } from "@/modules/password-generator/components/password-generator-panel";
+import { FormField, ItemForm, useItemForm } from "@/components/vault/item-form";
 import { ProjectField } from "@/components/vault/project-form-context";
+import { validateVaultItem } from "@/core/vault/data";
+import type { TotpItem } from "@/core/vault/schema/types";
+import { PasswordGeneratorPanel } from "@/modules/password-generator/components/password-generator-panel";
+import { safeWebUrl, SUGGESTED_CATEGORIES, type PasswordItemInput } from "../utils/password-display";
 
 interface Props {
-  initial?: PasswordItemInput;
-  totpAccounts: TotpItem[];
-  projects: string[];
-  busy: boolean;
-  onClose: () => void;
-  onSave: (input: PasswordItemInput) => Promise<void>;
-  initialGenerator?: boolean;
+  initial?: PasswordItemInput; totpAccounts: TotpItem[]; projects: string[]; busy: boolean;
+  onClose: () => void; onSave: (input: PasswordItemInput) => Promise<void>; initialGenerator?: boolean;
 }
 
-export function PasswordForm({
-  initial,
-  totpAccounts,
-  projects,
-  busy,
-  onClose,
-  onSave,
-  initialGenerator = false,
-}: Props) {
-  const relatedProvider = useRelatedProvider();
-  useCloseOnBackground(onClose);
-  const [title, setTitle] = useState(
-    initial?.title ?? "",
-  );
-  const [service, setService] = useState(
-    initial?.serviceName ?? relatedProvider,
-  );
-  const [url, setUrl] = useState(
-    initial?.websiteUrl ?? "",
-  );
-  const [username, setUsername] = useState(
-    initial?.username ?? "",
-  );
-  const [email, setEmail] = useState(
-    initial?.email ?? "",
-  );
-  const [password, setPassword] = useState(
-    initial?.password ?? "",
-  );
-  const [category, setCategory] = useState(
-    initial?.category ?? "",
-  );
-  const [project, setProject] = useState(
-    initial?.project ?? "",
-  );
-  const [tags, setTags] = useState(
-    initial?.tags.join(", ") ?? "",
-  );
-  const [notes, setNotes] = useState(
-    initial?.notes ?? "",
-  );
-  const [totpId, setTotpId] = useState(
-    initial?.totpId ?? "",
-  );
-  const [favorite, setFavorite] = useState(
-    initial?.favorite ?? false,
-  );
-  const [visible, setVisible] = useState(false);
+export function PasswordForm({ initial, totpAccounts, projects, busy, onClose: dismiss, onSave, initialGenerator = false }: Props) {
+  const provider = useRelatedProvider();
+  const [form, setForm] = useState<PasswordItemInput>(initial ?? { type: "password", title: "", serviceName: provider, websiteUrl: "", username: "", email: "", password: "", category: "", project: "", tags: [], notes: "", favorite: false });
   const [generatorOpen, setGeneratorOpen] = useState(initialGenerator);
   const [error, setError] = useState("");
-
-  async function submit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  const onClose = useItemForm(form, dismiss);
+  const set = <K extends keyof PasswordItemInput>(key: K, value: PasswordItemInput[K]) => setForm((current) => ({ ...current, [key]: value }));
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
     if (busy) return;
-
     setError("");
-
-    if (url.trim() && !safeWebUrl(url)) {
-      setError(
-        "Website chỉ hỗ trợ http/https và không được chứa thông tin xác thực.",
-      );
-      return;
-    }
-
-    const input: PasswordItemInput = {
-      type: "password",
-      title,
-      serviceName: service || title,
-      websiteUrl: url,
-      username,
-      email,
-      password,
-      category,
-      project,
-      tags: tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter(Boolean),
-      notes,
-      totpId: totpId || undefined,
-      favorite,
-    };
-
-    try {
-      validateVaultItem({
-        ...input,
-        id: "draft",
-        createdAt: 0,
-        updatedAt: 0,
-      });
-
-      await onSave(input);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Không thể lưu mật khẩu.",
-      );
-    }
+    if (form.websiteUrl && !safeWebUrl(form.websiteUrl)) { setError("Website chỉ hỗ trợ http/https và không được chứa thông tin xác thực."); return; }
+    const input = { ...form, title: form.title || form.serviceName, serviceName: form.serviceName || form.title, tags: form.tags.map((tag) => tag.trim()).filter(Boolean) };
+    try { validateVaultItem({ ...input, id: "draft", createdAt: 0, updatedAt: 0 }); await onSave(input); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Không thể lưu mật khẩu."); }
   }
-
-  return (
-    <div
-      className="pw-overlay"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
-    >
-      <section
-        className="pw-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="password-form-title"
-      >
-        <div className="editor-heading">
-          <h2 id="password-form-title">
-            {initial ? "Chỉnh sửa mật khẩu" : "Thêm mật khẩu"}
-          </h2>
-
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Đóng"
-            disabled={busy}
-            onClick={onClose}
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <form
-          className="vault-form password-form"
-          autoComplete="off"
-          onSubmit={submit}
-        >
-          <label htmlFor="pw-title">Tên hiển thị</label>
-          <input
-            id="pw-title"
-            value={title}
-            placeholder="GitHub cá nhân"
-            maxLength={200}
-            required
-            disabled={busy}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-
-          <label htmlFor="pw-service">Tên dịch vụ</label>
-          <input
-            id="pw-service"
-            value={service}
-            placeholder="GitHub, Google..."
-            maxLength={200}
-            disabled={busy}
-            onChange={(event) => setService(event.target.value)}
-          />
-
-          <label htmlFor="pw-url">Website</label>
-          <input
-            id="pw-url"
-            type="url"
-            inputMode="url"
-            value={url}
-            placeholder="https://example.com"
-            maxLength={2048}
-            disabled={busy}
-            autoCapitalize="none"
-            spellCheck={false}
-            onChange={(event) => setUrl(event.target.value)}
-          />
-
-          <label htmlFor="pw-username">Username</label>
-          <input
-            id="pw-username"
-            value={username}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={200}
-            disabled={busy}
-            onChange={(event) => setUsername(event.target.value)}
-          />
-
-          <label htmlFor="pw-email">Email</label>
-          <input
-            id="pw-email"
-            type="email"
-            value={email}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={200}
-            disabled={busy}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-
-          <label htmlFor="pw-password">Mật khẩu</label>
-          <div className="password-field">
-            <input
-              id="pw-password"
-              type={visible ? "text" : "password"}
-              value={password}
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-              disabled={busy}
-              onChange={(event) => {
-                setPassword(event.target.value);
-              }}
-            />
-
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-              onClick={() => setVisible(!visible)}
-            >
-              {visible
-                ? <EyeOff size={18} />
-                : <Eye size={18} />}
-            </button>
-          </div>
-
-          <button type="button" className="secondary-button generator-toggle" onClick={() => setGeneratorOpen(!generatorOpen)} aria-expanded={generatorOpen}>
-            {generatorOpen ? "Ẩn trình tạo mật khẩu" : "Mở trình tạo mật khẩu"}
-          </button>
-          {generatorOpen && <PasswordGeneratorPanel onUse={(value) => { setPassword(value); setGeneratorOpen(false); setVisible(false); }} />}
-
-          <label htmlFor="pw-category">Danh mục</label>
-          <input
-            id="pw-category"
-            list="password-category-options"
-            value={category}
-            maxLength={200}
-            disabled={busy}
-            onChange={(event) => setCategory(event.target.value)}
-          />
-
-          <datalist id="password-category-options">
-            {SUGGESTED_CATEGORIES.map((value) => (
-              <option key={value} value={value} />
-            ))}
-          </datalist>
-
-          <ProjectField id="pw-project" value={project} options={projects} disabled={busy} onChange={setProject} />
-
-          <label htmlFor="pw-tags">
-            Tags (phân cách bằng dấu phẩy)
-          </label>
-          <input
-            id="pw-tags"
-            value={tags}
-            maxLength={1200}
-            disabled={busy}
-            onChange={(event) => setTags(event.target.value)}
-          />
-
-          <label htmlFor="pw-totp">
-            Tài khoản Authenticator liên kết
-          </label>
-          <select
-            id="pw-totp"
-            value={totpId}
-            disabled={busy}
-            onChange={(event) => setTotpId(event.target.value)}
-          >
-            <option value="">Không liên kết</option>
-
-            {totpAccounts.map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.issuer} — {account.account}
-              </option>
-            ))}
-          </select>
-
-          <label htmlFor="pw-notes">Ghi chú bảo mật</label>
-          <textarea
-            id="pw-notes"
-            rows={3}
-            value={notes}
-            maxLength={8000}
-            disabled={busy}
-            onChange={(event) => setNotes(event.target.value)}
-          />
-
-          <label className="password-check">
-            <input
-              type="checkbox"
-              checked={favorite}
-              disabled={busy}
-              onChange={(event) =>
-                setFavorite(event.target.checked)
-              }
-            />
-            Yêu thích
-          </label>
-
-          {error && (
-            <p className="form-error" role="alert">{error}</p>
-          )}
-
-          <div className="form-actions">
-            <button
-              type="button"
-              className="secondary-button"
-              disabled={busy}
-              onClick={onClose}
-            >
-              Hủy
-            </button>
-
-            <button
-              type="submit"
-              className="primary-button"
-              disabled={busy}
-            >
-              <Save size={17} />
-              Lưu mật khẩu
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
-  );
+  return <ItemForm title={initial ? "Chỉnh sửa mật khẩu" : "Thêm mật khẩu"} busy={busy} onClose={onClose} onSubmit={submit} error={error} saveLabel="Lưu mật khẩu"
+    main={<>
+      <FormField id="pw-service" label="Dịch vụ" value={form.serviceName} onChange={(value) => set("serviceName", value)} required={!form.title} maxLength={200} />
+      <FormField id="pw-url" label="Website (tùy chọn)" type="url" value={form.websiteUrl} onChange={(value) => set("websiteUrl", value)} maxLength={2048} />
+    </>}
+    credential={<>
+      <FormField id="pw-username" label="Username hoặc Email" value={form.username} onChange={(value) => set("username", value)} maxLength={200} />
+      <FormField id="pw-password" label="Mật khẩu" value={form.password} onChange={(value) => set("password", value)} secret multiline required />
+      <button type="button" className="secondary-button generator-toggle" aria-expanded={generatorOpen} onClick={() => setGeneratorOpen(!generatorOpen)}>{generatorOpen ? "Ẩn trình tạo mật khẩu" : "Tạo mật khẩu"}</button>
+      {generatorOpen && <PasswordGeneratorPanel onUse={(password) => { set("password", password); setGeneratorOpen(false); }} />}
+    </>}
+    projects={<ProjectField id="pw-project" value={form.project} options={projects} disabled={busy} onChange={(value) => set("project", value)} />}
+    linked={<><label htmlFor="pw-totp">Authenticator</label><select id="pw-totp" value={form.totpId ?? ""} onChange={(event) => set("totpId", event.target.value || undefined)}><option value="">Không liên kết</option>{totpAccounts.map((account) => <option key={account.id} value={account.id}>{account.issuer} · {account.account}</option>)}</select></>}
+    advanced={<>
+      <FormField id="pw-title" label="Tên hiển thị (tùy chọn)" value={form.title} onChange={(value) => set("title", value)} maxLength={200} />
+      <FormField id="pw-email" label="Email bổ sung (tùy chọn)" type="email" value={form.email} onChange={(value) => set("email", value)} maxLength={200} />
+      <FormField id="pw-category" label="Danh mục" value={form.category} onChange={(value) => set("category", value)} list="password-category-options" maxLength={200} />
+      <datalist id="password-category-options">{SUGGESTED_CATEGORIES.map((value) => <option key={value} value={value} />)}</datalist>
+      <FormField id="pw-tags" label="Tags (phân cách bằng dấu phẩy)" value={form.tags.join(",")} onChange={(value) => set("tags", value.split(","))} maxLength={1200} />
+      <FormField id="pw-notes" label="Ghi chú bảo mật" value={form.notes} onChange={(value) => set("notes", value)} multiline />
+      <label className="password-check"><input type="checkbox" checked={form.favorite} onChange={(event) => set("favorite", event.target.checked)} />Yêu thích</label>
+    </>} />;
 }

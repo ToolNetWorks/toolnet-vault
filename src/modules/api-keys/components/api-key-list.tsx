@@ -1,4 +1,6 @@
 "use client";
+import { ProjectItem } from "@/modules/projects/components/project-item";
+import { useItemLinks } from "@/components/vault/link-context";
 
 import {
   useState,
@@ -73,6 +75,7 @@ export function ApiKeyList({
   initialId,
   initialAction,
 }: Props) {
+  const links = useItemLinks();
   const [filters, setFilters] =
     useState<ApiKeyFilterState>(
       DEFAULT_API_KEY_FILTERS,
@@ -311,7 +314,7 @@ export function ApiKeyList({
         ))}
       </div>
 
-      {editor !== null && (
+      {editor !== null && (vault.data?.version === 3 ? <ProjectItem key={editor === "new" ? "new" : editor.id} vault={vault} type="api_key" itemId={editor === "new" ? undefined : editor.id} startEditing onClose={() => setEditor(null)} onOpen={(item) => links?.open(item.id)} /> :
         <ApiKeyForm
           key={
             editor === "new"
@@ -328,7 +331,7 @@ export function ApiKeyList({
         />
       )}
 
-      {selected && (
+      {selected && (vault.data?.version === 3 ? <ProjectItem key={selected.id} vault={vault} type="api_key" itemId={selected.id} onClose={() => setDetailId(null)} onOpen={(item) => links?.open(item.id)} /> :
         <ApiKeyDetail
           key={selected.id}
           item={selected}

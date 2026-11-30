@@ -1271,9 +1271,7 @@ test("UI and offline source keep secrets masked and avoid storage or network", (
   );
   for (const marker of [
     "SecretField",
-    "hideToken",
-    "visibilitychange",
-    "pagehide",
+    "ItemDetail",
     "canUse()",
     "trySshCommand",
     "trySshConfig",
@@ -1283,6 +1281,11 @@ test("UI and offline source keep secrets masked and avoid storage or network", (
       `Missing SSH detail marker ${marker}`,
     );
   }
+  const secret = readFileSync("src/components/vault/secret-field.tsx", "utf8");
+  const lifecycle = readFileSync("src/components/vault/private-item-ui.tsx", "utf8");
+  assert.ok(secret.includes("useCloseOnBackground"));
+  assert.ok(lifecycle.includes("visibilitychange"));
+  assert.ok(lifecycle.includes("pagehide"));
   for (const marker of [
     "sshpass",
     "StrictHostKeyChecking=no",
@@ -1297,6 +1300,8 @@ test("UI and offline source keep secrets masked and avoid storage or network", (
     "src/modules/ssh/components/ssh-form.tsx",
     "src/modules/ssh/components/ssh-detail.tsx",
     "src/modules/ssh/components/ssh-key-import.tsx",
+    "src/components/vault/item-form.tsx",
+    "src/components/vault/item-detail.tsx",
   ];
   for (const path of moduleFiles) {
     const source = readFileSync(path, "utf8");

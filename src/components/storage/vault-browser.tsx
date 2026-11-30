@@ -8,8 +8,9 @@ import { itemTypeLabel } from "@/modules/global-search/components/global-search"
 import { itemService, PROJECT_ITEM_TYPES } from "@/modules/projects/utils/workspace";
 import { ProviderIcon } from "@/components/vault/provider-icon";
 import { PrivateSheet } from "@/components/vault/private-item-ui";
+import { QuickCreate, type QuickTemplate } from "@/components/vault/quick-create";
 
-export function VaultBrowser({ data, onOpen, onCreate, onManage, canCreate }: { data: VaultDataWithItems; onOpen: (item: VaultItem) => void; onCreate: (type: VaultItemType) => void; onManage: (type: VaultItemType) => void; canCreate: (type: VaultItemType) => boolean }) {
+export function VaultBrowser({ data, onOpen, onCreate, onManage, canCreate }: { data: VaultDataWithItems; onOpen: (item: VaultItem) => void; onCreate: (type: VaultItemType, template?: QuickTemplate) => void; onManage: (type: VaultItemType) => void; canCreate: (type: VaultItemType) => boolean }) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState("all");
   const [facet, setFacet] = useState("");
@@ -36,6 +37,6 @@ export function VaultBrowser({ data, onOpen, onCreate, onManage, canCreate }: { 
     <div className="section-heading"><span>{items.length} mục</span></div>
     <div className="vault-item-list">{items.map((item) => <button type="button" className="vault-item-row" key={item.id} onClick={() => onOpen(item)}><ProviderIcon label={itemService(item)} mark={itemService(item).slice(0, 2).toUpperCase()} /><span><strong>{itemTitle(item)}</strong><small>{itemTypeLabel(item.type)} · {itemService(item)}</small></span><ChevronRight size={16} aria-hidden="true" /></button>)}</div>
     {!items.length && <div className="empty-state"><Search size={26} /><h2>{query || view !== "all" ? "Không tìm thấy mục" : "Vault chưa có mục"}</h2><p>Thêm mục mới hoặc thay đổi bộ lọc.</p></div>}
-    {adding && <PrivateSheet title="Thêm vào Vault" onClose={() => setAdding(false)}><div className="project-type-picker">{PROJECT_ITEM_TYPES.map((entry) => <button className="secondary-button" type="button" key={entry.type} disabled={!canCreate(entry.type)} onClick={() => { setAdding(false); onCreate(entry.type); }}>{entry.label}<Plus size={17} /></button>)}</div></PrivateSheet>}
+    {adding && <PrivateSheet title="Thêm vào Vault" onClose={() => setAdding(false)}><QuickCreate canCreate={canCreate} onSelect={(type, template) => { setAdding(false); onCreate(type, template); }} /></PrivateSheet>}
   </div>;
 }

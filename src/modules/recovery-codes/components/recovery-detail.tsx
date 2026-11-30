@@ -1,9 +1,9 @@
 "use client";
-import { LinkedItemsPanel } from "@/modules/smart-linking/components/linked-items-panel";
 
 import { useState } from "react";
 import type { RecoveryCodesItem, PasswordItem, TotpItem } from "@/core/vault/schema/types";
-import { PrivateSheet, DetailMetadata, DeleteConfirmation, useCloseOnBackground } from "@/components/vault/private-item-ui";
+import { useCloseOnBackground } from "@/components/vault/private-item-ui";
+import { DetailField, ItemDetail } from "@/components/vault/item-detail";
 import { SecretField } from "@/components/vault/secret-field";
 import { PlaintextExport } from "@/components/vault/plaintext-export";
 import { copyPlaintext, recoveryExportText, RECOVERY_INDEPENDENT_WARNING } from "../utils/recovery-export";
@@ -26,13 +26,14 @@ export function RecoveryDetail({ item, password, totp, busy, canUse, onClose, on
       if (await copyPlaintext(content, canUse, () => window.confirm("Sao chép mã plaintext vào clipboard? Sao chép KHÔNG đồng nghĩa mã đã được sử dụng."))) setMessage("Đã sao chép mã. Trạng thái Used không thay đổi.");
     } catch { setMessage("Không thể sao chép."); }
   }
-  return <PrivateSheet title={item.title} onClose={onClose} error={error}>
-    <div className="detail-actions"><button className="secondary-button" disabled={busy} onClick={() => { if (canUse()) onEdit(); }}>Chỉnh sửa</button><button className="secondary-button" disabled={busy} onClick={onDuplicate}>Nhân bản</button><button className="secondary-button" disabled={busy} aria-pressed={item.favorite} onClick={onFavorite}>Yêu thích</button><DeleteConfirmation busy={busy} canUse={canUse} onDelete={onDelete} /></div>
-    <p>{item.provider} · {item.service} · {item.account}</p><p>{item.username} · {item.email}</p>
-    <DetailMetadata item={item} />
+  return <ItemDetail item={item} busy={busy} canUse={canUse} onClose={onClose} onEdit={onEdit} onDelete={onDelete} onDuplicate={onDuplicate} onFavorite={onFavorite} error={error} metadata={<>{item.generatedAt && <p>Ngày tạo bộ mã (tự khai báo): {item.generatedAt}</p>}<PlaintextExport content={recoveryExportText(entries)} canUse={canUse} busy={busy} /></>}>
+    <DetailField label="Provider" value={item.provider ?? ""} canUse={canUse} />
+    <DetailField label="Dịch vụ" value={item.service} canUse={canUse} />
+    <DetailField label="Tài khoản" value={item.account} canUse={canUse} />
+    <DetailField label="Username" value={item.username ?? ""} canUse={canUse} />
+    <DetailField label="Email" value={item.email ?? ""} canUse={canUse} />
     <p>Tổng {status.total} mã · Còn {status.remaining} · Đã dùng {status.used} · <strong>{status.label}</strong></p>
     {status.level !== "enough" && <p className="password-banner" role="status">Hãy tạo bộ Recovery Codes mới tại dịch vụ tương ứng. Vault không tự tạo hoặc xác minh mã.</p>}
-    <p>Ngày tạo bộ mã (tự khai báo): {item.generatedAt || "Chưa khai báo"}</p>
     <SecretField label="Ghi chú khôi phục" value={item.notes} canUse={canUse} multiline />
     <div className="detail-actions">
       {password ? <button className="secondary-button" onClick={() => { if (canUse()) onOpenPassword(password.id); }}>Mở Password: {password.title}</button> : item.passwordId ? <p role="status">Liên kết Password không còn tồn tại. Chỉnh sửa để chọn lại.</p> : <p>Không liên kết Password.</p>}
@@ -48,9 +49,7 @@ export function RecoveryDetail({ item, password, totp, busy, canUse, onClose, on
         void onSaveCodes(newRecoveryEntries(codes)).then((ok) => { if (ok) setReplace(false); });
       }} />}
     </section>
-    <PlaintextExport content={recoveryExportText(entries)} canUse={canUse} busy={busy} />
     {message && <p className="form-help" role="status">{message}</p>}
     <p className="password-banner">{RECOVERY_INDEPENDENT_WARNING}</p>
-    <LinkedItemsPanel itemId={item.id} />
-  </PrivateSheet>;
+  </ItemDetail>;
 }
