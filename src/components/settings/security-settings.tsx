@@ -19,6 +19,7 @@ import {
 
 interface Props {
   vault: ReturnType<typeof useVault>;
+  section?: "auto-lock" | "app-switch" | "quick-unlock" | "master-password";
 }
 
 const autoLockLabels: Record<number, string> = {
@@ -32,6 +33,7 @@ const autoLockLabels: Record<number, string> = {
 
 export function SecuritySettings({
   vault,
+  section,
 }: Props) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -171,7 +173,7 @@ export function SecuritySettings({
 
   return (
     <>
-      <div className="settings-row">
+      {(!section || section === "auto-lock") && <div className="settings-row">
         <div>
           <strong>Tự động khóa</strong>
           <p className="form-help">
@@ -194,9 +196,9 @@ export function SecuritySettings({
             </option>
           ))}
         </select>
-      </div>
+      </div>}
 
-      <label className="settings-toggle">
+      {(!section || section === "app-switch") && <label className="settings-toggle">
         <input
           type="checkbox"
           checked={vault.lockOnAppSwitch}
@@ -212,9 +214,9 @@ export function SecuritySettings({
             Khóa ngay khi rời Safari hoặc PWA. reload trang luôn yêu cầu mở khóa lại.
           </span>
         </span>
-      </label>
+      </label>}
 
-      <div className="settings-row">
+      {!section && <div className="settings-row">
         <div>
           <strong>Khóa Vault</strong>
           <p className="form-help">
@@ -230,9 +232,9 @@ export function SecuritySettings({
           <LockKeyhole size={17} aria-hidden="true" />
           Khóa ngay
         </button>
-      </div>
+      </div>}
 
-      <details className="security-section">
+      {(!section || section === "quick-unlock") && <details className="security-section" open={section ? true : undefined}>
         <summary>
           <Fingerprint size={19} aria-hidden="true" />
           Mở khóa nhanh
@@ -298,9 +300,9 @@ export function SecuritySettings({
             </form>
           )}
         </div>
-      </details>
+      </details>}
 
-      <details className="security-section">
+      {(!section || section === "master-password") && <details className="security-section" open={section ? true : undefined}>
         <summary>
           <KeyRound size={19} aria-hidden="true" />
           Đổi Master Password
@@ -383,7 +385,7 @@ export function SecuritySettings({
             </button>
           </form>
         </div>
-      </details>
+      </details>}
 
       {(vault.busy || quickBusy) && (
         <div className="import-status" role="status">

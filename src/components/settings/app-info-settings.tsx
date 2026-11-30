@@ -33,9 +33,6 @@ export function AppInfoSettings({ version }: Props) {
         </a>
       </div>
 
-      <p className="form-help">
-        Mã hóa AES-256-GCM · Argon2id.
-      </p>
     </>
   );
 }

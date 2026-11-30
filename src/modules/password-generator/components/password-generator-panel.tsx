@@ -13,7 +13,7 @@ import {
 
 type GeneratorMode = "password" | "passphrase" | "pin" | "token" | "uuid";
 
-export function PasswordGeneratorPanel({ onUse }: { onUse: (value: string) => void }) {
+export function PasswordGeneratorPanel({ onUse }: { onUse?: (value: string) => void }) {
   const [mode, setMode] = useState<GeneratorMode>("password");
   const [length, setLength] = useState(20);
   const [pinLength, setPinLength] = useState(6);
@@ -67,7 +67,7 @@ export function PasswordGeneratorPanel({ onUse }: { onUse: (value: string) => vo
     {mode === "password" && <div className="generator-checks">
       {(["lowercase", "uppercase", "numbers", "symbols"] as const).map((key) => <label key={key}><input type="checkbox" checked={options[key]} onChange={(event) => setOptions({ ...options, [key]: event.target.checked })} />{key === "lowercase" ? "a–z" : key === "uppercase" ? "A–Z" : key === "numbers" ? "0–9" : "Ký hiệu"}</label>)}
     </div>}
-    {output && <div className="generator-output"><code>{output}</code><button type="button" className="icon-button" aria-label="Sao chép giá trị đã sinh" onClick={() => void copy()}><Copy size={16} /></button><button type="button" className="secondary-button" onClick={() => onUse(output)}>Dùng giá trị</button></div>}
+    {output && <div className="generator-output"><code>{output}</code><button type="button" className="icon-button" aria-label="Sao chép giá trị đã sinh" onClick={() => void copy()}><Copy size={16} /></button>{onUse && <button type="button" className="secondary-button" onClick={() => onUse(output)}>Dùng giá trị</button>}</div>}
     {copied && <p className="form-help">Đã sao chép vào clipboard.</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
   </section>;

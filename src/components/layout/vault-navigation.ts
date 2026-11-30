@@ -9,7 +9,7 @@ export interface NavigationTarget {
   returnTab: VaultTab;
 }
 
-export function canQuickCreate(type: VaultItemType, schema: number, v2Write: boolean): boolean {
+export function canQuickCreate(type: VaultItemType, schema: number, v2Write: boolean, v3Write = false): boolean {
   if (type === "totp") return true;
-  return schema === 2 && v2Write;
+  return schema === 3 ? v3Write : schema === 2 && v2Write;
 }

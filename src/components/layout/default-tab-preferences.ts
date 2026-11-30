@@ -5,7 +5,7 @@ export type DefaultTabPreference = VaultTab | "recent";
 const DEFAULT_KEY = "toolnet-vault-default-tab";
 const RECENT_KEY = "toolnet-vault-recent-tab";
 const listeners = new Set<() => void>();
-const VALID_TABS: readonly VaultTab[] = ["overview", "authenticator", "storage", "settings"];
+const VALID_TABS: readonly VaultTab[] = ["projects", "overview", "authenticator", "storage", "settings"];
 
 function read(key: string): string | null {
   try { return window.localStorage.getItem(key); } catch { return null; }
@@ -13,12 +13,12 @@ function read(key: string): string | null {
 
 function readPreference(): DefaultTabPreference {
   const value = read(DEFAULT_KEY);
-  return value === "recent" || VALID_TABS.includes(value as VaultTab) ? value as DefaultTabPreference : "authenticator";
+  return value === "recent" || VALID_TABS.includes(value as VaultTab) ? value as DefaultTabPreference : "projects";
 }
 
 function readRecent(): VaultTab {
   const value = read(RECENT_KEY);
-  return VALID_TABS.includes(value as VaultTab) ? value as VaultTab : "authenticator";
+  return VALID_TABS.includes(value as VaultTab) ? value as VaultTab : "projects";
 }
 
 function currentDefaultTab(): VaultTab {
@@ -26,7 +26,7 @@ function currentDefaultTab(): VaultTab {
   return preference === "recent" ? readRecent() : preference;
 }
 
-let activeTab: VaultTab = typeof window === "undefined" ? "authenticator" : currentDefaultTab();
+let activeTab: VaultTab = typeof window === "undefined" ? "projects" : currentDefaultTab();
 
 export function subscribeDefaultTab(listener: () => void): () => void {
   listeners.add(listener);
@@ -34,11 +34,11 @@ export function subscribeDefaultTab(listener: () => void): () => void {
 }
 
 export function getDefaultTabSnapshot(): VaultTab { return activeTab; }
-export function getDefaultTabServerSnapshot(): VaultTab { return "authenticator"; }
+export function getDefaultTabServerSnapshot(): VaultTab { return "projects"; }
 export function getDefaultTabPreference(): DefaultTabPreference { return readPreference(); }
 
 export function setDefaultTabPreference(value: DefaultTabPreference): void {
-  const next: DefaultTabPreference = value === "recent" || VALID_TABS.includes(value as VaultTab) ? value : "authenticator";
+  const next: DefaultTabPreference = value === "recent" || VALID_TABS.includes(value as VaultTab) ? value : "projects";
   try { window.localStorage.setItem(DEFAULT_KEY, next); } catch { /* Device preference is optional. */ }
   listeners.forEach((listener) => listener());
 }

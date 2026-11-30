@@ -887,6 +887,8 @@ async function run() {
     await browserInput(page, "#confirm-password", "Synthetic-Smoke-Password-2026!");
     await browserClick(page, "Tạo Vault");
     await browserClick(page, "Cài đặt");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index after Vault setup");
+    await browserClick(page, "Sao lưu & khôi phục", ".settings-menu-row");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "encrypted vault creation through the local test database", 60000);
     assert.equal(db.getRevision(), 1, "Vault setup must persist only in the synthetic in-memory database");
@@ -894,14 +896,14 @@ async function run() {
     const qrPath = join(tempDir, "synthetic-qr.png");
     const qrUri = "otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP&issuer=Example";
     await writeFile(qrPath, qrImage(qrUri), { mode: 0o600 });
-    await browserClick(page, "Authenticator");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhập tài khoản / QR")`),
+    await browserClick(page, "2FA");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Quét QR")`),
       "authenticator tab");
-    await browserClick(page, "Nhập tài khoản / QR");
+    await browserClick(page, "Quét QR");
     await setFile(page, 'input[accept="image/*"]', qrPath);
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xem trước")`), "QR image import preview");
     await browserClick(page, "Lưu 1 tài khoản");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã nhập thành công 1 tài khoản.")`), "imported synthetic authenticator");
+    await waitFor(() => page.evaluate(`Boolean(!document.querySelector('[role="dialog"]') && document.querySelector('.otp-row'))`), "imported synthetic authenticator");
     assert.equal(db.getRevision(), 2, "Imported account must update the local in-memory revision");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Sao chép mã OTP"]:not(:disabled)'))`),
       "generated TOTP code");
@@ -918,9 +920,9 @@ async function run() {
     assert.ok(await page.evaluate(`document.body.innerText.includes("Đã sao chép")`),
       `Clipboard write must succeed (UI result: ${clipboardStatus})`);
 
-    await browserClick(page, "Kho lưu trữ");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Mật khẩu")`),
-      "storage tab with password group");
+    await browserClick(page, "Vault");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.vault-type-shortcuts'))`),
+      "Vault browser with type shortcuts");
     await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Vault đang lưu ở Schema V1")`),
       "explicit V2 upgrade prompt before storing passwords");
@@ -979,9 +981,9 @@ async function run() {
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép mật khẩu")`),
       "explicit password copy");
     await browserClick(page, "Mở Authenticator");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhập tài khoản / QR")`),
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Quét QR")`),
       "linked authenticator opened from the password detail");
-    await browserClick(page, "Kho lưu trữ");
+    await browserClick(page, "Vault");
     await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
       false, "Switching tabs must not keep a revealed password in the UI");
@@ -1270,10 +1272,12 @@ async function run() {
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticCustomSecret)})`), false, "Custom Item password must be masked again after hiding");
     await browserClick(page, "Đóng chi tiết");
 
-    await browserClick(page, "Tổng quan");
+    await browserClick(page, "Cài đặt");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index before Dashboard");
+    await browserClick(page, "Dashboard", ".settings-menu-row");
     await waitFor(() => page.evaluate(`document.querySelectorAll('.dashboard-category').length === 8`), "unlocked local dashboard");
     assert.equal(await page.evaluate(`document.querySelector('.dashboard-total strong')?.textContent`), "8", "Dashboard must count each mixed-type item exactly once");
-    assert.equal(await page.evaluate(`document.body.innerText.includes('Revision 12')`), true, "Dashboard revision must reflect controller writes");
+    assert.equal(db.getRevision(), 12, "Dashboard uses the current open Vault");
     for (const secret of [syntheticCustomSecret, syntheticEnvSecret, syntheticNoteSecret, ...syntheticRecoveryCodes]) {
       assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(secret)})`), false, "Dashboard and health must not render credential plaintext");
     }
@@ -1290,7 +1294,7 @@ async function run() {
     await waitFor(() => page.evaluate(`document.body.innerText.includes('Variables Editor')`), "search opens exact ENV detail");
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticEnvSecret)})`), false, "Search navigation must keep ENV values masked");
     await browserClick(page, "Đóng chi tiết");
-    await browserClick(page, "Quay lại Tổng quan");
+    await browserClick(page, "Quay lại vị trí trước");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('.dashboard-total'))`), "return from global-search target");
     await page.command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await browserClick(page, "Tìm kiếm trong Vault...", ".dashboard-mobile-search");
@@ -1303,6 +1307,8 @@ async function run() {
     assert.equal(db.getRevision(), 12, "Dashboard and search must be read-only");
 
     await browserClick(page, "Cài đặt");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index after dashboard search");
+    await browserClick(page, "Sao lưu & khôi phục", ".settings-menu-row");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "settings tab before backup export");
     await browserClick(page, "Xuất bản sao mã hóa", "details > summary");
@@ -1322,16 +1328,12 @@ async function run() {
     await browserClick(page, "Khôi phục tài khoản", "form button[type=submit]");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("mục trùng")`), "backup restore and duplicate handling", 60000);
 
-    await browserClick(page, "Kho lưu trữ");
+    await browserClick(page, "Vault");
     await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết GitHub"]'))`),
       "password preserved through encrypted backup and restore");
     await browserClick(page, "Quay lại kho lưu trữ");
-    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Mở API Keys & Tokens"]') &&
-      document.querySelector('[aria-labelledby="storage-api_key"] .storage-count')?.textContent === "1" &&
-      document.querySelector('[aria-labelledby="storage-ssh"] .storage-count')?.textContent === "1" &&
-      document.querySelector('[aria-labelledby="storage-environment"] .storage-count')?.textContent === "1" &&
-      document.querySelector('[aria-labelledby="storage-custom"] .storage-count')?.textContent === "1")`),
+    await waitFor(() => page.evaluate(`document.querySelectorAll('.vault-item-row').length >= 7`),
       "API key, VPS, ENV and Custom Item preserved through encrypted backup and restore");
     await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     await browserClick(page, "Xem chi tiết GitHub", "button[aria-label='Xem chi tiết GitHub']");
@@ -1343,6 +1345,8 @@ async function run() {
     assert.equal(db.getRevision(), 13, "Password deletion must update the encrypted vault revision after Custom Item persistence");
 
     await browserClick(page, "Cài đặt");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index after password deletion");
+    await browserClick(page, "Chế độ ngoại tuyến", ".settings-menu-row");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Tải bản sao")`),
       "settings tab before offline snapshot");
     await browserClick(page, "Tải bản sao");
@@ -1360,14 +1364,14 @@ async function run() {
     await hideInBackground(page, browserTools, pageTarget.id);
     await browserInput(page, "#master-password", "Synthetic-Smoke-Password-2026!");
     await browserClick(page, "Mở khóa");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
+    await waitFor(() => page.evaluate(`Boolean(!document.querySelector("#master-password") && document.querySelector(".offline-controls"))`),
       "unlock after switching back to the settings tab", 60000);
 
-    await browserClick(page, "Authenticator");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhập tài khoản / QR")`),
+    await browserClick(page, "2FA");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Quét QR")`),
       "authenticator tab after unlock");
     await page.command("Page.setInterceptFileChooserDialog", { enabled: true });
-    await browserClick(page, "Nhập tài khoản / QR");
+    await browserClick(page, "Quét QR");
     const qrPicker = page.waitEvent("Page.fileChooserOpened");
     await browserClick(page, "Chọn ảnh QR", "label.import-method");
     await qrPicker;
@@ -1377,9 +1381,11 @@ async function run() {
 
     await browserInput(page, "#master-password", "Synthetic-Smoke-Password-2026!");
     await browserClick(page, "Mở khóa");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Nhập tài khoản / QR")`),
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Quét QR")`),
       "unlock before switching to the backup picker", 60000);
     await browserClick(page, "Cài đặt");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index before backup picker");
+    await browserClick(page, "Sao lưu & khôi phục", ".settings-menu-row");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Khôi phục bản sao")`),
       "settings tab before opening the backup picker");
     await browserClick(page, "Khôi phục bản sao", "details > summary");

@@ -10,9 +10,10 @@ import {
 } from "@/components/layout/default-tab-preferences";
 
 const choices: Array<{ value: DefaultTabPreference; label: string }> = [
-  { value: "overview", label: "Tổng quan" },
-  { value: "authenticator", label: "Authenticator" },
-  { value: "storage", label: "Kho lưu trữ" },
+  { value: "projects", label: "Projects" },
+  { value: "overview", label: "Dashboard & Security Health" },
+  { value: "authenticator", label: "2FA" },
+  { value: "storage", label: "Vault" },
   { value: "recent", label: "Tab sử dụng gần nhất" },
 ];
 

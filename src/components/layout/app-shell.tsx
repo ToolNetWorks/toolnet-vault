@@ -3,9 +3,7 @@
 import { useCallback, useState, useSyncExternalStore } from "react";
 
 import {
-  ChevronDown,
   FolderClosed,
-  LayoutGrid,
   LockKeyhole,
   Settings,
   ShieldCheck,
@@ -14,6 +12,8 @@ import {
 } from "lucide-react";
 
 import { VaultWorkspace } from "@/components/vault/vault-workspace";
+import { ThemeSync } from "@/components/settings/appearance-settings";
+import { DisplaySync } from "@/components/settings/display-settings";
 
 import type { VaultTab } from "./tabs";
 import type { VaultItemType } from "@/core/vault/schema/types";
@@ -36,21 +36,21 @@ interface AppShellProps {
 
 const navigation: NavigationItem[] = [
   {
-    id: "overview",
-    label: "Tổng quan",
-    icon: LayoutGrid,
-    tab: "overview",
+    id: "projects",
+    label: "Projects",
+    icon: FolderClosed,
+    tab: "projects",
   },
   {
     id: "authenticator",
-    label: "Authenticator",
+    label: "2FA",
     icon: ShieldCheck,
     tab: "authenticator",
   },
   {
     id: "storage",
-    label: "Kho lưu trữ",
-    icon: FolderClosed,
+    label: "Vault",
+    icon: Vault,
     tab: "storage",
   },
   {
@@ -69,6 +69,7 @@ export function AppShell({
 }: AppShellProps) {
   const activeTab = useSyncExternalStore(subscribeDefaultTab, getDefaultTabSnapshot, getDefaultTabServerSnapshot);
   const [navigationTarget, setNavigationTarget] = useState<NavigationTarget | null>(null);
+  const [settingsPage, setSettingsPage] = useState<string | null>(null);
   const clearNavigation = useCallback(() => setNavigationTarget(null), []);
 
   function navigate(tab: VaultTab, module?: VaultItemType, itemId?: string, action?: VaultAction) {
@@ -86,11 +87,14 @@ export function AppShell({
   function select(item: NavigationItem) {
     if (!item.tab) return;
     setNavigationTarget(null);
+    setSettingsPage(null);
     setActiveVaultTab(item.tab);
   }
 
   return (
     <div className="app-shell">
+      <ThemeSync />
+      <DisplaySync />
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-icon">
@@ -102,16 +106,11 @@ export function AppShell({
             <span>Vault</span>
           </div>
 
-          <ChevronDown
-            className="brand-chevron"
-            size={14}
-          />
+          <span className="brand-chevron">PERSONAL</span>
         </div>
 
         <nav className="navigation">
-          <span className="nav-heading">
-            KHÔNG GIAN CÁ NHÂN
-          </span>
+          <span className="nav-heading">WORKSPACE</span>
 
           {navigation.map((item) => {
             const active = item.tab === activeTab;
@@ -158,7 +157,7 @@ export function AppShell({
 
       <main className="workspace">
         <header className="topbar">
-          <span>Không gian cá nhân</span>
+          <span>{navigation.find((item) => item.tab === activeTab)?.label ?? "Security Health"}</span>
 
           <div className="access-status">
             <LockKeyhole size={14} />
@@ -179,6 +178,8 @@ export function AppShell({
           navigationTarget={navigationTarget}
           onReturnFromTarget={returnFromTarget}
           onClearNavigation={clearNavigation}
+          settingsPage={settingsPage}
+          onSettingsPage={setSettingsPage}
         />
       </main>
 

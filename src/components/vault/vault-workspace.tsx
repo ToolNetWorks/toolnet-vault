@@ -7,11 +7,11 @@ import { StorageWorkspace } from "@/components/storage/storage-workspace";
 import { DashboardWorkspace, type DashboardAction } from "@/modules/dashboard/components/dashboard-workspace";
 import { GlobalSearch } from "@/modules/global-search/components/global-search";
 import { getVaultStatistics } from "@/modules/dashboard/utils/vault-statistics";
-import { useCloseOnBackground } from "./private-item-ui";
+import { PrivateSheet, useCloseOnBackground } from "./private-item-ui";
 import { LinkWorkspace } from "@/modules/smart-linking/components/link-workspace";
 import type { NavigationTarget } from "@/components/layout/vault-navigation";
 import { canQuickCreate } from "@/components/layout/vault-navigation";
-import type { ProjectLocation } from "@/modules/projects/components/project-workspace";
+import { ProjectWorkspace, type ProjectLocation } from "@/modules/projects/components/project-workspace";
 
 import type { VaultTab } from "@/components/layout/tabs";
 
@@ -72,6 +72,8 @@ interface WorkspaceProps {
   navigationTarget?: NavigationTarget | null;
   onReturnFromTarget?: () => void;
   onClearNavigation?: () => void;
+  settingsPage?: string | null;
+  onSettingsPage?: (page: string | null) => void;
 }
 
 interface AccountListProps {
@@ -112,7 +114,7 @@ function PreviewWorkspace() {
     <>
       <div className="page-heading">
         <div>
-          <h1>Authenticator</h1>
+          <h1>2FA</h1>
           <p>Quản lý mã xác thực hai bước.</p>
         </div>
 
@@ -190,6 +192,7 @@ function AccountList({
       ) {
         return false;
       }
+      if (filter.startsWith("project:") && (!data.version || data.version !== 3 || !data.memberships.some((membership) => membership.projectId === filter.slice(8) && membership.itemId === item.id))) return false;
 
       if (!keyword) return true;
 
@@ -232,7 +235,9 @@ function AccountList({
       data,
     );
 
-    return vault.commit(next);
+    const saved = await vault.commit(next);
+    if (saved) setImportOpen(false);
+    return saved;
   }
 
   async function deleteItem(
@@ -270,11 +275,11 @@ function AccountList({
     <>
       <div className="page-heading">
         <div>
-          <h1>Authenticator</h1>
-          <p>Quản lý mã xác thực hai bước.</p>
+          <h1>2FA</h1>
         </div>
 
         <div className="heading-actions">
+          <button type="button" className="secondary-button qr-add-button" disabled={vault.busy} onClick={() => { if (vault.canUse()) { setEditor(null); setImportOpen(true); } }}><Import size={17} /><span>Quét QR</span></button>
           <button
             type="button"
             className="secondary-button"
@@ -301,33 +306,19 @@ function AccountList({
         </div>
       </div>
 
-      <div className="import-toolbar">
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={vault.busy}
-          onClick={() => {
-            if (!vault.canUse()) return;
-
-            setEditor(null);
-            setImportOpen(true);
-          }}
-        >
-          <Import size={17} />
-          Nhập tài khoản / QR
-        </button>
-      </div>
-
       {importOpen && (
+        <PrivateSheet title="Nhập tài khoản / QR" onClose={() => setImportOpen(false)}>
         <ImportPanel
           existing={accounts}
           busy={vault.busy}
           onClose={() => setImportOpen(false)}
           onSave={saveImported}
         />
+        </PrivateSheet>
       )}
 
       {editor !== null && (
+        <PrivateSheet title={editor === "new" ? "Thêm tài khoản 2FA" : "Chỉnh sửa tài khoản"} onClose={() => setEditor(null)}>
         <AccountForm
           key={editor === "new" ? "new" : editor.id}
           initial={
@@ -337,6 +328,7 @@ function AccountList({
           onClose={() => setEditor(null)}
           onSave={save}
         />
+        </PrivateSheet>
       )}
 
       <div className="toolbar account-toolbar">
@@ -377,6 +369,7 @@ function AccountList({
               {category}
             </option>
           ))}
+          {data.version === 3 && data.projects.map((project) => <option key={project.id} value={`project:${project.id}`}>{project.name}</option>)}
         </select>
       </div>
 
@@ -429,6 +422,8 @@ export function VaultWorkspace({
   navigationTarget,
   onReturnFromTarget,
   onClearNavigation,
+  settingsPage,
+  onSettingsPage,
 }: WorkspaceProps) {
   const vault = useVault(preview);
 
@@ -515,10 +510,10 @@ export function VaultWorkspace({
     );
   }
 
-  return <OpenVaultWorkspace vault={vault} preview={preview} activeTab={activeTab} email={email} accessTeamDomain={accessTeamDomain} version={version} onNavigate={onNavigate} navigationTarget={navigationTarget} onReturnFromTarget={onReturnFromTarget} />;
+  return <OpenVaultWorkspace vault={vault} preview={preview} activeTab={activeTab} email={email} accessTeamDomain={accessTeamDomain} version={version} onNavigate={onNavigate} navigationTarget={navigationTarget} onReturnFromTarget={onReturnFromTarget} settingsPage={settingsPage} onSettingsPage={onSettingsPage} />;
 }
 
-function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain, version, onNavigate, navigationTarget, onReturnFromTarget }: WorkspaceProps & { vault: VaultController }) {
+function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain, version, onNavigate, navigationTarget, onReturnFromTarget, settingsPage, onSettingsPage }: WorkspaceProps & { vault: VaultController }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [projectLocation, setProjectLocation] = useState<ProjectLocation | null>(null);
   const [projectNavigation, setProjectNavigation] = useState(0);
@@ -550,30 +545,24 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
   if (!vault.data) return null;
   function navigate(tab: VaultTab, module?: VaultItemType, id?: string, action?: DashboardAction) {
     if (!vault.canUse()) return;
-    if (action && module && !canQuickCreate(module, vault.schemaVersion, vault.v2WriteEnabled)) return;
+    if (action && module && !canQuickCreate(module, vault.schemaVersion, vault.v2WriteEnabled, vault.v3WriteEnabled)) return;
     setSearchOpen(false);
     onNavigate?.(tab, module, id, action);
   }
   return (
-    <LinkWorkspace key={activeTab} vault={vault} onProject={(id) => { setProjectLocation({ projectId: id, unassigned: false }); setProjectNavigation((previous) => previous + 1); navigate("storage"); }}><section className="content">
+    <LinkWorkspace key={activeTab} vault={vault} onProject={(id) => { setProjectLocation({ projectId: id, unassigned: false }); setProjectNavigation((previous) => previous + 1); navigate("projects"); }}><section className="content">
       {preview && (
         <p className="local-test-notice">
           Môi trường kiểm thử. Chỉ sử dụng dữ liệu giả.
         </p>
       )}
 
-      {activeTab !== "overview" && <div className="import-toolbar"><button type="button" className="secondary-button" onClick={openSearch}><Search size={17} />Tìm trong toàn Vault <kbd>⌘K / Ctrl+K</kbd></button></div>}
+      {activeTab === "storage" && <div className="import-toolbar"><button type="button" className="secondary-button" onClick={openSearch}><Search size={17} />Tìm trong toàn Vault <kbd>⌘K / Ctrl+K</kbd></button></div>}
       {navigationTarget?.module && <div className="import-toolbar"><button type="button" className="secondary-button" onClick={onReturnFromTarget}>← Quay lại {navigationTarget.returnTab === "overview" ? "Tổng quan" : "vị trí trước"}</button></div>}
 
-      {activeTab === "overview" && (
-        <DashboardWorkspace
-          data={vault.data}
-          vault={vault}
-          preview={preview}
-          onNavigate={navigate}
-          onSearch={openSearch}
-        />
-      )}
+      {activeTab === "overview" && <DashboardWorkspace data={vault.data} vault={vault} preview={preview} onNavigate={navigate} onSearch={openSearch} />}
+
+      {activeTab === "projects" && <><div className="projects-global-search"><button type="button" className="search-box" onClick={openSearch}><Search size={18} /><span>Tìm trong toàn Vault</span><kbd>⌘K</kbd></button></div><ProjectWorkspace key={`projects:${projectNavigation}`} vault={vault} location={projectLocation ?? { projectId: null, unassigned: false }} onLocation={setProjectLocation} onBack={() => navigate("storage")} /></>}
 
       {activeTab === "authenticator" && (
         <AccountList
@@ -590,13 +579,11 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
           key={`${projectNavigation}:${navigationTarget?.module ?? ""}:${navigationTarget?.itemId ?? ""}:${navigationTarget?.action ?? ""}`}
           data={vault.data}
           vault={vault}
-          onOpenAuthenticator={(id) => {
-            navigate("authenticator", id ? "totp" : undefined, id);
+          onOpenAuthenticator={(id, create) => {
+            navigate("authenticator", id || create ? "totp" : undefined, id, create ? "create" : undefined);
           }}
           navigationTarget={navigationTarget}
           onReturnFromTarget={onReturnFromTarget}
-          projectLocation={projectLocation}
-          onProjectLocation={setProjectLocation}
         />
       )}
 
@@ -607,6 +594,9 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
           accessTeamDomain={accessTeamDomain}
           preview={preview}
           version={version}
+          selected={settingsPage ?? null}
+          onSelect={onSettingsPage ?? (() => {})}
+          dashboard={(view) => <DashboardWorkspace data={vault.data!} vault={vault} preview={preview} onNavigate={navigate} onSearch={openSearch} initialView={view} />}
         />
       )}
       {searchOpen && <GlobalSearch data={vault.data} open onClose={() => setSearchOpen(false)} onOpenItem={(item) => navigate(item.type === "totp" ? "authenticator" : "storage", item.type, item.id)} projects={facets.projects} categories={facets.categories} tags={facets.tags} />}

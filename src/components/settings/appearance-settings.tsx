@@ -58,6 +58,17 @@ export function AppearanceSettings() {
     getServerSnapshot,
   );
 
+  return (
+    <div className="theme-options" role="group" aria-label="Giao diện">
+      {options.map((option) => (
+        <button key={option.value} type="button" className={theme === option.value ? "theme-option active" : "theme-option"} aria-pressed={theme === option.value} onClick={() => updateTheme(option.value)}>{option.label}</button>
+      ))}
+    </div>
+  );
+}
+
+export function ThemeSync() {
+  const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   useEffect(() => {
     try {
       if (theme === "system") {
@@ -75,23 +86,5 @@ export function AppearanceSettings() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  return (
-    <div className="theme-options" role="group" aria-label="Giao diện">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          className={
-            theme === option.value
-              ? "theme-option active"
-              : "theme-option"
-          }
-          aria-pressed={theme === option.value}
-          onClick={() => updateTheme(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
+  return null;
 }

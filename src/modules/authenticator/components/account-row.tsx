@@ -7,7 +7,6 @@ import {
 } from "react";
 
 import {
-  Copy,
   Star,
   Pencil,
   Trash2,
@@ -16,8 +15,9 @@ import {
   Cloud,
   Triangle,
   Mail,
-  Check,
+  MoreHorizontal,
 } from "lucide-react";
+import { PrivateSheet } from "@/components/vault/private-item-ui";
 
 import type {
   AuthenticatorAccount,
@@ -86,6 +86,7 @@ export function AccountRow({
 
   const [remaining, setRemaining] = useState(0);
   const [message, setMessage] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     let disposed = false;
@@ -272,58 +273,8 @@ export function AccountRow({
         </text>
       </svg>
 
-      <div className="otp-actions">
-        {links?.vault.data?.version === 3 && <button type="button" className="icon-button" aria-label="Chi tiết và liên kết" disabled={busy} onClick={() => { if (canUse()) links.open(account.id); }}><ShieldCheck size={17} /></button>}
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Sao chép OTP"
-          disabled={!code}
-          onClick={copyCode}
-        >
-          {message === "Đã sao chép"
-            ? <Check size={17} />
-            : <Copy size={17} />}
-        </button>
-
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Yêu thích"
-          aria-pressed={account.favorite}
-          disabled={busy}
-          onClick={() => onFavorite(Date.now())}
-        >
-          <Star
-            size={17}
-            fill={
-              account.favorite
-                ? "currentColor"
-                : "none"
-            }
-          />
-        </button>
-
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Chỉnh sửa tài khoản"
-          disabled={busy}
-          onClick={onEdit}
-        >
-          <Pencil size={17} />
-        </button>
-
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Xóa tài khoản"
-          disabled={busy}
-          onClick={onDelete}
-        >
-          <Trash2 size={17} />
-        </button>
-      </div>
+      <div className="otp-actions"><button type="button" className="icon-button" aria-label={`Tùy chọn ${account.issuer}`} aria-haspopup="dialog" onClick={() => setMenuOpen(true)}><MoreHorizontal size={20} /></button></div>
+      {menuOpen && <PrivateSheet title={account.issuer} onClose={() => setMenuOpen(false)}><div className="otp-menu"><button type="button" className="secondary-button" disabled={busy} aria-pressed={account.favorite} onClick={() => { onFavorite(Date.now()); setMenuOpen(false); }}><Star size={17} />{account.favorite ? "Bỏ yêu thích" : "Thêm yêu thích"}</button>{links?.vault.data?.version === 3 && <button type="button" className="secondary-button" disabled={busy} onClick={() => { setMenuOpen(false); if (canUse()) links.open(account.id); }}><ShieldCheck size={17} />Liên kết mục</button>}<button type="button" className="secondary-button" disabled={busy} onClick={() => { setMenuOpen(false); onEdit(); }}><Pencil size={17} />Chỉnh sửa</button><button type="button" className="danger-button" disabled={busy} onClick={() => { setMenuOpen(false); onDelete(); }}><Trash2 size={17} />Xóa tài khoản</button></div></PrivateSheet>}
     </article>
   );
 }

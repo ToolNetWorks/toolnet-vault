@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { VaultBrowser } from "./vault-browser";
+import { ProjectItem } from "@/modules/projects/components/project-item";
+import { useItemLinks } from "@/components/vault/link-context";
 
 import {
   Box,
@@ -120,11 +123,12 @@ interface Props {
   data: VaultDataWithItems;
   vault?: VaultController;
   preview?: boolean;
-  onOpenAuthenticator?: (id?: string) => void;
+  onOpenAuthenticator?: (id?: string, create?: boolean) => void;
   navigationTarget?: { module?: VaultItemType; itemId?: string; action?: DashboardAction; returnTab: VaultTab } | null;
   onReturnFromTarget?: () => void;
   projectLocation?: ProjectLocation | null;
   onProjectLocation?: (location: ProjectLocation | null) => void;
+  projectsHome?: boolean;
 }
 
 export function StorageWorkspace({
@@ -136,7 +140,11 @@ export function StorageWorkspace({
   onReturnFromTarget,
   projectLocation,
   onProjectLocation,
+  projectsHome = false,
 }: Props) {
+  const links = useItemLinks();
+  const [creating, setCreating] = useState<VaultItemType | null>(null);
+  const [localAction, setLocalAction] = useState(false);
   const [openGroup, setOpenGroup] =
     useState<VaultItemType | null>(navigationTarget?.module ?? null);
   const [linkedItemId, setLinkedItemId] = useState<string | undefined>(navigationTarget?.itemId);
@@ -146,6 +154,7 @@ export function StorageWorkspace({
     setOpenGroup(type);
   };
   const back = () => {
+    setLocalAction(false);
     setOpenGroup(null);
     setLinkedItemId(undefined);
     if (navigationTarget?.module) onReturnFromTarget?.();
@@ -153,8 +162,8 @@ export function StorageWorkspace({
 
   const counts = countByType(data);
 
-  if (projectLocation && vault && !navigationTarget?.module) {
-    return <ProjectWorkspace vault={vault} location={projectLocation} onLocation={(location) => onProjectLocation?.(location)} onBack={() => onProjectLocation?.(null)} />;
+  if ((projectsHome || projectLocation) && vault && !navigationTarget?.module) {
+    return <ProjectWorkspace vault={vault} location={projectsHome ? { projectId: null, unassigned: false } : projectLocation!} onLocation={(location) => onProjectLocation?.(location)} onBack={() => onProjectLocation?.(null)} />;
   }
 
   if (linkedItemId && vault && openGroup && !vault.getItemById(linkedItemId)) {
@@ -171,7 +180,7 @@ export function StorageWorkspace({
         vault={vault}
         onBack={back}
         initialId={linkedItemId}
-        initialAction={navigationTarget?.module === "password" && (navigationTarget.action === "create" || navigationTarget.action === "generate") ? navigationTarget.action : undefined}
+        initialAction={localAction ? "create" : navigationTarget?.module === "password" && (navigationTarget.action === "create" || navigationTarget.action === "generate") ? navigationTarget.action : undefined}
         onOpenRecovery={(id) => openLinked("recovery_codes", id)}
         onOpenAuthenticator={onOpenAuthenticator}
       />
@@ -187,7 +196,7 @@ export function StorageWorkspace({
         vault={vault}
         onBack={back}
         initialId={linkedItemId}
-        initialAction={navigationTarget?.module === "api_key" && (navigationTarget.action === "create" || navigationTarget.action === "import") ? navigationTarget.action : undefined}
+        initialAction={localAction ? "create" : navigationTarget?.module === "api_key" && (navigationTarget.action === "create" || navigationTarget.action === "import") ? navigationTarget.action : undefined}
       />
     );
   }
@@ -201,7 +210,7 @@ export function StorageWorkspace({
         vault={vault}
         onBack={back}
         initialId={linkedItemId}
-        initialAction={navigationTarget?.module === "ssh" && (navigationTarget.action === "create" || navigationTarget.action === "import") ? navigationTarget.action : undefined}
+        initialAction={localAction ? "create" : navigationTarget?.module === "ssh" && (navigationTarget.action === "create" || navigationTarget.action === "import") ? navigationTarget.action : undefined}
       />
     );
   }
@@ -215,24 +224,26 @@ export function StorageWorkspace({
         vault={vault}
         onBack={back}
         initialId={linkedItemId}
-        initialAction={navigationTarget?.module === "environment" && (navigationTarget.action === "create" || navigationTarget.action === "import") ? navigationTarget.action : undefined}
+        initialAction={localAction ? "create" : navigationTarget?.module === "environment" && (navigationTarget.action === "create" || navigationTarget.action === "import") ? navigationTarget.action : undefined}
       />
     );
   }
 
   if (openGroup === "secure_note" && vault) {
-    return <SecureNoteList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={navigationTarget?.module === "secure_note" && navigationTarget.action === "create"} />;
+    return <SecureNoteList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={localAction || (navigationTarget?.module === "secure_note" && navigationTarget.action === "create")} />;
   }
 
   if (openGroup === "recovery_codes" && vault) {
-    return <RecoveryList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={navigationTarget?.module === "recovery_codes" && navigationTarget.action === "create"}
+    return <RecoveryList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={localAction || (navigationTarget?.module === "recovery_codes" && navigationTarget.action === "create")}
       onOpenPassword={(id) => openLinked("password", id)}
       onOpenAuthenticator={onOpenAuthenticator ?? (() => {})} />;
   }
 
   if (openGroup === "custom" && vault) {
-    return <CustomItemList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={navigationTarget?.module === "custom" && navigationTarget.action === "create"} />;
+    return <CustomItemList vault={vault} onBack={back} initialId={linkedItemId} initialCreate={localAction || (navigationTarget?.module === "custom" && navigationTarget.action === "create")} />;
   }
+
+  if (vault && !preview) return <><VaultBrowser data={data} canCreate={(type) => !vault.busy && (type === "totp" || (data.version === 3 ? vault.v3WriteEnabled : data.version === 2 && vault.v2WriteEnabled))} onManage={(type) => { if (!vault.canUse()) return; if (type === "totp") onOpenAuthenticator?.(); else { setLocalAction(false); setLinkedItemId(undefined); setOpenGroup(type); } }} onOpen={(item) => { if (!vault.canUse()) return; if (data.version === 3) links?.open(item.id); else if (item.type === "totp") onOpenAuthenticator?.(item.id); else openLinked(item.type, item.id); }} onCreate={(type) => { if (!vault.canUse()) return; if (type === "totp") onOpenAuthenticator?.(undefined, true); else if (data.version === 3) setCreating(type); else { setLocalAction(true); setOpenGroup(type); } }} />{creating && <ProjectItem vault={vault} type={creating} onClose={() => setCreating(null)} onOpen={(item) => links?.open(item.id)} />}</>;
 
   return (
     <>

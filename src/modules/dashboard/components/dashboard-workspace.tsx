@@ -41,6 +41,7 @@ interface Props {
   preview: boolean;
   onNavigate: (tab: VaultTab, module?: VaultItemType, itemId?: string, action?: DashboardAction) => void;
   onSearch: () => void;
+  initialView?: "all" | "health";
 }
 
 const CATEGORY_LIST: Array<{ type: VaultItemType; label: string; icon: LucideIcon; tab: VaultTab }> = [
@@ -66,7 +67,7 @@ const ACTIONS: Array<{ title: string; icon: LucideIcon; type: VaultItemType; act
   { title: "Tạo Custom Item", icon: FolderClosed, type: "custom", action: "create" },
 ];
 
-export function DashboardWorkspace({ data, vault, preview, onNavigate, onSearch }: Props) {
+export function DashboardWorkspace({ data, vault, preview, onNavigate, onSearch, initialView = "all" }: Props) {
   const now = useSyncExternalStore(subscribeToClock, getCurrentTime, getServerTime);
   const [snapshot, setSnapshot] = useState<{ savedAt: number; revision: number } | null>(null);
   const statistics = useMemo(() => getVaultStatistics(data), [data]);
@@ -98,7 +99,8 @@ export function DashboardWorkspace({ data, vault, preview, onNavigate, onSearch 
   }
 
   return (
-    <div className="dashboard-workspace">
+    <div className="dashboard-workspace" data-initial-view={initialView}>
+      {initialView === "all" && <>
       <header className="dashboard-header">
         <div className="dashboard-brand">
           <span className="dashboard-brand-icon"><Vault size={20} /></span>
@@ -138,21 +140,22 @@ export function DashboardWorkspace({ data, vault, preview, onNavigate, onSearch 
         <div className="dashboard-section-heading"><div><h2 id="dashboard-actions-title">Thao tác nhanh</h2><p>Mở biểu mẫu và luồng import hiện có.</p></div></div>
         <div className="dashboard-actions-grid">
           {ACTIONS.map((action) => {
-            const allowed = canQuickCreate(action.type, vault.schemaVersion, vault.v2WriteEnabled);
+            const allowed = canQuickCreate(action.type, vault.schemaVersion, vault.v2WriteEnabled, vault.v3WriteEnabled);
             const disabled = vault.busy || !allowed;
-            const blockedReason = vault.schemaVersion !== 2 ? "Cần nâng cấp Schema V2 tường minh trước khi tạo mục." : "Ghi Schema V2 chưa được bật cho bản dựng này.";
+            const blockedReason = vault.schemaVersion === 3 ? "Ghi Schema V3 chưa được bật cho bản dựng này." : vault.schemaVersion !== 2 ? "Cần nâng cấp Schema V2 tường minh trước khi tạo mục." : "Ghi Schema V2 chưa được bật cho bản dựng này.";
             return <button key={action.title} className="dashboard-action" type="button" disabled={disabled} title={disabled && !vault.busy ? blockedReason : undefined} onClick={() => navigateAction(action.type, action.action)}>
               <action.icon size={17} /><span>{action.title}</span>
             </button>;
           })}
-          <button className="dashboard-action" type="button" disabled={vault.busy || !canQuickCreate("password", vault.schemaVersion, vault.v2WriteEnabled)} title={vault.schemaVersion !== 2 ? "Cần nâng cấp Schema V2 tường minh trước khi tạo mục." : !vault.v2WriteEnabled ? "Ghi Schema V2 chưa được bật cho bản dựng này." : undefined} onClick={() => navigateAction("password", "generate")}><Fingerprint size={17} /><span>Tạo mật khẩu</span></button>
+          <button className="dashboard-action" type="button" disabled={vault.busy || !canQuickCreate("password", vault.schemaVersion, vault.v2WriteEnabled, vault.v3WriteEnabled)} title={vault.schemaVersion === 3 ? !vault.v3WriteEnabled ? "Ghi Schema V3 chưa được bật cho bản dựng này." : undefined : vault.schemaVersion !== 2 ? "Cần nâng cấp Schema V2 tường minh trước khi tạo mục." : !vault.v2WriteEnabled ? "Ghi Schema V2 chưa được bật cho bản dựng này." : undefined} onClick={() => navigateAction("password", "generate")}><Fingerprint size={17} /><span>Tạo mật khẩu</span></button>
           <button className="dashboard-action" type="button" disabled={vault.busy || !vault.canUse()} onClick={() => { requestImportExport("import"); onNavigate("settings"); }}><ArrowLeftRight size={17} /><span>Nhập/Xuất dữ liệu</span></button>
           <button className="dashboard-action" type="button" onClick={() => onNavigate("settings")}><Database size={17} /><span>Sao lưu Vault</span></button>
           <button className="dashboard-action" type="button" onClick={vault.lock}><LockKeyhole size={17} /><span>Khóa Vault</span></button>
         </div>
-        {(vault.schemaVersion !== 2 || !vault.v2WriteEnabled) && <p className="dashboard-inline-note"><LockKeyhole size={14} /> Các thao tác tạo item V2 yêu cầu Schema V2 đã được nâng cấp tường minh và cờ Schema V2 Write được cho phép; Dashboard không tự động nâng cấp Vault.</p>}
+        {(vault.schemaVersion === 3 ? !vault.v3WriteEnabled : vault.schemaVersion !== 2 || !vault.v2WriteEnabled) && <p className="dashboard-inline-note"><LockKeyhole size={14} /> Các thao tác tạo mục yêu cầu schema tương thích và cờ ghi phù hợp; Dashboard không tự động nâng cấp Vault.</p>}
       </section>
 
+      </>}
       <section className="dashboard-section" aria-labelledby="dashboard-health-title">
         <div className="dashboard-section-heading"><div><h2 id="dashboard-health-title">Bảo mật</h2><p>Kiểm tra cục bộ trên metadata và credential đã giải mã.</p></div><span className="dashboard-badge">{alerts} cần xem</span></div>
         {alerts === 0 ? <div className="dashboard-notice"><Check size={17} /> Chưa phát hiện cảnh báo theo các quy tắc cục bộ hiện có. Đây không phải chứng nhận an toàn.</div> : <div className="dashboard-health-list">
@@ -171,6 +174,7 @@ export function DashboardWorkspace({ data, vault, preview, onNavigate, onSearch 
         <p className="dashboard-inline-note">Mật khẩu được đánh giá bằng heuristic cục bộ, không tra cứu rò rỉ. Trùng lặp so sánh chính xác; plaintext không hiển thị trong cảnh báo.</p>
       </section>
 
+      {initialView === "all" && <>
       <section className="dashboard-section" aria-labelledby="dashboard-favorites-title">
         <div className="dashboard-section-heading"><div><h2 id="dashboard-favorites-title">Yêu thích</h2><p>Mục đánh dấu từ tất cả nhóm dữ liệu.</p></div><button type="button" className="text-button" onClick={() => onNavigate("storage")}>Xem tất cả <ArrowRight size={15} /></button></div>
         {statistics.favorites === 0 ? <p className="dashboard-empty-line">Chưa có mục yêu thích.</p> : <div className="dashboard-item-list">{data.items.filter((item) => item.favorite).slice(0, 8).map((item) => <DashboardItemRow key={`favorite-${item.id}`} item={item} onOpen={openItem} onFavorite={() => void toggleFavorite(item)} />)}</div>}
@@ -188,6 +192,7 @@ export function DashboardWorkspace({ data, vault, preview, onNavigate, onSearch 
         <div className="dashboard-status-panel"><h2><Smartphone size={17} /> Ngoại tuyến</h2><strong>{snapshot ? "Đã có snapshot mã hóa trên thiết bị" : "Chưa có snapshot được ghi nhận"}</strong>{snapshot && <><p>{new Date(snapshot.savedAt).toLocaleString("vi-VN")} · Revision {snapshot.revision}</p><p>{vault.revision && snapshot.revision < vault.revision ? "Snapshot cũ hơn revision đang mở." : "Chỉ Authenticator dùng được ngoại tuyến."}</p></>}<button type="button" className="text-button" onClick={() => onNavigate("settings")}>{snapshot ? "Cập nhật trong Cài đặt" : "Mở Cài đặt ngoại tuyến"} <ArrowRight size={14} /></button></div>
       </section>
       <p className="dashboard-version-note">Schema {vault.schemaVersion} · Schema V2 Write {vault.v2WriteEnabled ? "được bật cho bản dựng này" : "chưa được bật"} · phiên Access hiện được xác thực.</p>
+      </>}
 
       <span className="visually-hidden" aria-live="polite">{preview ? "Chế độ xem trước" : "Vault đã mở khóa"}</span>
     </div>
