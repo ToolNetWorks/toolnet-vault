@@ -11,7 +11,8 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   const body = (text) => page.evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`);
   const dialogClosed = () => waitFor(() => page.evaluate(`!document.querySelector('[role="dialog"]')`), "project sheet closed");
   const openA = async () => { await click("Workspace A", ".project-card-open"); await waitFor(() => body("Liên kết mục có sẵn"), "project A opened"); };
-  const back = async () => { await click("Quay lại", '.project-workspace button[aria-label="Quay lại"]'); await waitFor(() => page.evaluate(`Boolean(document.querySelector('select[aria-label="Nhóm Project"]'))`), "project list returned"); };
+  const back = async () => { await click("Quay lại", '.project-workspace button[aria-label="Quay lại"]'); await waitFor(() => page.evaluate(`Boolean(document.querySelector('.project-index'))`), "project list returned"); };
+  const filter = async (label) => { await click("Bộ lọc dự án", 'button[aria-label="Bộ lọc dự án"]'); await click(label, '[role="radio"]'); await click("Xong", '.project-filter-sheet button'); };
   const close = () => click("Đóng chi tiết", 'button[aria-label="Đóng chi tiết"]');
   const revision = async (before, label) => waitFor(() => db.getRevision() === before + 1, `${label}: one encrypted revision`);
   const initial = inspect();
@@ -27,7 +28,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   await input('input[aria-label="Tìm Project"]', "Workspace B");
   await waitFor(() => page.evaluate(`document.querySelectorAll('.project-card').length === 1`), "project name search");
   await input('input[aria-label="Tìm Project"]', "");
-  await select('select[aria-label="Sắp xếp Project"]', "name");
+  await filter("Tên A–Z");
 
   // Only the project name is required, with optional fields collapsed.
   await click("Tạo Project");
@@ -35,20 +36,21 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   assert.equal(await page.evaluate(`document.querySelector('[role="dialog"] details').open`), false);
   await input("#project-name", "Workspace disposable");
   let before = db.getRevision();
-  await click("Lưu Project", 'button[type="submit"]');
+  await click("Lưu", '.project-save-button');
   await dialogClosed(); await revision(before, "create project");
   await click("Workspace disposable", ".project-card-open");
   await click("Tùy chọn Project", 'button[aria-label="Tùy chọn Project"]');
   await click("Chỉnh sửa Project");
   await input("#project-name", "Workspace renamed");
-  await click("Thông tin thêm (tùy chọn)", "summary");
+  await click("Thông tin bổ sung", "summary");
   await input("#project-description", "Synthetic mobile workspace");
   await input("#project-repository", "https://example.test/repository");
   await input("#project-website", "https://example.test/");
-  await select("#project-icon", "code");
-  await select("#project-color", "#737373");
+  await click("Chọn biểu tượng", 'button[aria-label="Chọn biểu tượng"]');
+  await click("Mã nguồn", '.project-icon-picker button');
+  await click("Xanh dương", '.project-color-picker button');
   before = db.getRevision();
-  await click("Lưu Project", 'button[type="submit"]');
+  await click("Lưu", '.project-save-button');
   await dialogClosed(); await revision(before, "edit project");
   assert.equal(await body("Workspace renamed"), true);
   assert.equal(await body("Synthetic mobile workspace"), true);
@@ -57,7 +59,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   before = db.getRevision(); await click("Yêu thích Project", 'button[aria-label="Yêu thích Project"]'); await revision(before, "favorite");
   before = db.getRevision(); await click("Lưu trữ Project"); await revision(before, "archive");
   await close();
-  await back(); await select('select[aria-label="Nhóm Project"]', "archived");
+  await back(); await filter("Đã lưu trữ");
   await waitFor(() => body("Workspace renamed"), "archived project group");
   await click("Workspace renamed", ".project-card-open");
   await click("Tùy chọn Project", 'button[aria-label="Tùy chọn Project"]');
@@ -65,7 +67,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   const itemsBeforeDelete = inspect().itemCount;
   before = db.getRevision(); await click("Xóa Project", 'button[aria-label="Xóa Project"]'); await revision(before, "delete project");
   assert.equal(inspect().itemCount, itemsBeforeDelete, "Deleting a project must keep all original items");
-  await select('select[aria-label="Nhóm Project"]', "all");
+  await filter("Tất cả dự án");
   await openA();
 
   // All eight types render in a single project, without mandatory subpages.
@@ -176,7 +178,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   assert.equal(await page.evaluate(`document.querySelector('.project-workspace h1')?.innerText`), "Workspace B");
   assert.equal(await page.evaluate(`Boolean(document.querySelector('#master-password'))`), false);
   await page.command("Emulation.clearDeviceMetricsOverride");
-  await back(); await select('select[aria-label="Nhóm Project"]', "unassigned");
+  await back(); await click("Mục chưa thuộc dự án", '.unclassified-row');
   await select('select[aria-label="Chế độ xem Project"]', "type");
   assert.equal(await body("Workspace unassigned note"), true);
   await back(); await openA();
@@ -249,7 +251,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   assert.equal(await body("Unsaved project draft"), false);
   assert.equal(db.getRevision(), beforeLock);
   await input("#master-password", "Synthetic-Smoke-Password-2026!"); await click("Mở khóa");
-  await waitFor(() => page.evaluate(`Boolean(document.querySelector('select[aria-label="Nhóm Project"]'))`), "unlock restores Projects with no project drafts", 60000);
+  await waitFor(() => page.evaluate(`Boolean(document.querySelector('.project-index'))`), "unlock restores Projects with no project drafts", 60000);
   await click("Projects", ".nav-item"); await openA();
 
   const beforeExpiry = db.getRevision();
@@ -259,7 +261,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   await page.evaluate(`Date.now = window.__projectSmokeNow; delete window.__projectSmokeNow`);
   assert.equal(db.getRevision(), beforeExpiry, "An expired session cannot write project data");
   await input("#master-password", "Synthetic-Smoke-Password-2026!"); await click("Mở khóa");
-  await waitFor(() => page.evaluate(`Boolean(document.querySelector('select[aria-label="Nhóm Project"]'))`), "unlock after project session expiry", 60000);
+  await waitFor(() => page.evaluate(`Boolean(document.querySelector('.project-index'))`), "unlock after project session expiry", 60000);
   await click("Projects", ".nav-item"); await openA();
 
   // A concurrent encrypted write makes the next project write fail closed.

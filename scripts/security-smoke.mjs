@@ -1550,7 +1550,7 @@ async function run() {
     assert.equal(projectFixture("inspect").schemaVersion, 2, "Opening Projects must not auto-migrate");
     await browserClick(page, "Nâng cấp Vault lên V3", ".primary-button");
     await waitFor(() => db.getRevision() === beforeMigration + 1, "V3 upgrade commits exactly one encrypted revision", 60000);
-    await waitFor(() => page.evaluate(`document.body.innerText.includes('Tạo Project')`), "Project Manager enabled after migration");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Tạo Project"]'))`), "Project Manager enabled after migration");
     const migratedFixture = projectFixture("inspect");
     assert.equal(migratedFixture.schemaVersion, 3, "UI migration persists V3 with the existing Master Password");
     assert.equal(migratedFixture.itemCount, migrationFixture.itemCount, "UI migration preserves every item");

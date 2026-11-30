@@ -564,7 +564,7 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
 
       {activeTab === "overview" && <DashboardWorkspace data={vault.data} vault={vault} preview={preview} onNavigate={navigate} onSearch={openSearch} />}
 
-      {activeTab === "projects" && <><div className="projects-global-search"><button type="button" className="search-box" onClick={openSearch}><Search size={18} /><span>Tìm trong toàn Vault</span><kbd>⌘K</kbd></button></div><ProjectWorkspace key={`projects:${projectNavigation}`} vault={vault} location={projectLocation ?? { projectId: null, unassigned: false }} onLocation={setProjectLocation} onBack={() => navigate("storage")} /></>}
+      {activeTab === "projects" && <ProjectWorkspace key={`projects:${projectNavigation}`} vault={vault} location={projectLocation ?? { projectId: null, unassigned: false }} onLocation={setProjectLocation} onBack={() => navigate("storage")} />}
 
       {activeTab === "authenticator" && (
         <AccountList

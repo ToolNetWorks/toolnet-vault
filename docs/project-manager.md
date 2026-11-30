@@ -8,13 +8,15 @@ chạy migration production. Quy trình kích hoạt riêng ở
 
 ## Danh sách và thông tin Project
 
-Danh sách có biểu tượng cục bộ, tên, số mục, các dịch vụ, ngày cập nhật, ghim,
-yêu thích và lưu trữ. Có tìm kiếm theo tên/mô tả/URL; sắp xếp theo tên, cập nhật
+Danh sách có biểu tượng cục bộ, tên, số mục và các dịch vụ. Ghim, yêu thích và
+lưu trữ có trong menu chi tiết; bộ lọc nằm trong sheet. Có tìm kiếm theo tên/mô tả/URL; sắp xếp theo tên, cập nhật
 hoặc số mục, ưu tiên Project đã ghim. Các nhóm gồm tất cả, đã ghim, đang hoạt
 động, đã lưu trữ và mục chưa thuộc Project; có lọc yêu thích riêng.
 
-Tạo Project chỉ cần tên. Mô tả, biểu tượng, màu xám, repository và website nằm
-trong phần tùy chọn thu gọn. URL chỉ cho phép HTTP(S) không chứa credentials.
+Tạo Project chỉ cần tên. Mô tả tùy chọn, biểu tượng chọn bằng lưới icon cục bộ,
+màu nhận diện chọn trực tiếp; repository và website nằm trong phần thu gọn.
+Form có thanh Hủy / tiêu đề / Lưu và switch ghim. Xem ảnh và kiểm chứng
+[TASK 11.7.1](qa/task-11-7-1/README.md). URL chỉ cho phép HTTP(S) không chứa credentials.
 Đổi tên không đổi ID hoặc membership. Lưu trữ có thể khôi phục; xóa yêu cầu
 xác nhận và chỉ xóa Project/membership, giữ nguyên mọi mục trong Vault.
 
