@@ -7,7 +7,7 @@ import {
   Search, Server, ShieldCheck, Smartphone, Star, StickyNote, TriangleAlert,
   Upload, Vault, type LucideIcon,
 } from "lucide-react";
-import type { VaultDataV2, VaultItem, VaultItemType } from "@/core/vault/schema/types";
+import type { VaultDataWithItems, VaultItem, VaultItemType } from "@/core/vault/schema/types";
 import type { useVault } from "@/core/vault/use-vault";
 import type { VaultTab } from "@/components/layout/tabs";
 import { readOfflineSnapshot } from "@/core/storage/offline-snapshot";
@@ -36,7 +36,7 @@ function getCurrentTime(): number { return currentTime; }
 function getServerTime(): number { return 0; }
 
 interface Props {
-  data: VaultDataV2;
+  data: VaultDataWithItems;
   vault: VaultController;
   preview: boolean;
   onNavigate: (tab: VaultTab, module?: VaultItemType, itemId?: string, action?: DashboardAction) => void;
@@ -198,7 +198,7 @@ function DashboardItemRow({ item, onOpen, onFavorite }: { item: VaultItem; onOpe
   return <div className="dashboard-item-row"><button type="button" className="dashboard-item-open" onClick={() => onOpen(item)}><span className="dashboard-item-icon"><ItemIcon type={item.type} /></span><span className="dashboard-item-info"><strong>{item.title || (item.type === "totp" ? item.issuer : item.type)}</strong><small>{itemTypeLabel(item.type)}{itemDisplayMetadata(item) ? ` · ${itemDisplayMetadata(item)}` : ""}</small></span><small className="dashboard-item-date"><Clock3 size={13} />{new Date(item.updatedAt).toISOString().slice(0, 10)}</small></button><button type="button" className="icon-button" aria-label={`${item.favorite ? "Bỏ yêu thích" : "Thêm yêu thích"} ${item.title || item.id}`} onClick={onFavorite}><Star size={16} fill={item.favorite ? "currentColor" : "none"} /></button></div>;
 }
 
-function HealthItem({ title, itemId, data, item, onOpen }: { title: string; itemId?: string; data?: VaultDataV2; item?: VaultItem; onOpen: (item: VaultItem) => void }) {
+function HealthItem({ title, itemId, data, item, onOpen }: { title: string; itemId?: string; data?: VaultDataWithItems; item?: VaultItem; onOpen: (item: VaultItem) => void }) {
   const target = item ?? data?.items.find((candidate) => candidate.id === itemId);
   if (!target) return null;
   const targetTitle = target.type === "totp" ? target.issuer : target.title;

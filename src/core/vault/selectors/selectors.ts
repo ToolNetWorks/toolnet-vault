@@ -6,7 +6,7 @@ import type {
   CustomItem,
   EnvironmentItem,
   SshItem,
-  VaultDataV2,
+  VaultDataWithItems,
   VaultItem,
   VaultItemFor,
   VaultItemType,
@@ -75,34 +75,60 @@ export function itemTitle(
   return item.title;
 }
 
+/** Legacy UI compatibility view; the persisted V3 payload stays single-source. */
+function itemView(data: VaultDataWithItems, item: VaultItem): VaultItem {
+  if (data.version !== 3) return item;
+  if (item.type === "password") {
+    const link = data.relationships.find((relationship) =>
+      relationship.type === "authenticates" && relationship.targetId === item.id);
+    return link ? { ...item, totpId: link.sourceId } : item;
+  }
+  if (item.type === "recovery_codes") {
+    const links = data.relationships.filter((relationship) =>
+      relationship.type === "recovery_for" && relationship.sourceId === item.id);
+    const password = links.find((link) =>
+      data.items.some((candidate) => candidate.id === link.targetId && candidate.type === "password"));
+    const totp = links.find((link) =>
+      data.items.some((candidate) => candidate.id === link.targetId && candidate.type === "totp"));
+    if (!password && !totp) return item;
+    return {
+      ...item,
+      ...(password ? { passwordId: password.targetId } : {}),
+      ...(totp ? { totpId: totp.targetId } : {}),
+    };
+  }
+  return item;
+}
+
 export function getItemsByType<T extends VaultItemType>(
-  data: VaultDataV2,
+  data: VaultDataWithItems,
   type: T,
 ): VaultItemFor<T>[] {
   return data.items.filter(
     (item): item is VaultItemFor<T> =>
       item.type === type,
-  );
+  ).map((item) => itemView(data, item) as VaultItemFor<T>);
 }
 
 export function getItemById(
-  data: VaultDataV2,
+  data: VaultDataWithItems,
   id: string,
 ): VaultItem | undefined {
   if (!id) return undefined;
-  return data.items.find(
+  const item = data.items.find(
     (item) => item.id === id,
   );
+  return item ? itemView(data, item) : undefined;
 }
 
 export function getTotpItems(
-  data: VaultDataV2,
+  data: VaultDataWithItems,
 ): VaultItemFor<"totp">[] {
   return getItemsByType(data, "totp");
 }
 
 export function searchItems(
-  data: VaultDataV2,
+  data: VaultDataWithItems,
   query: string,
 ): VaultItem[] {
   const keyword = query.trim().toLowerCase();
@@ -112,11 +138,18 @@ export function searchItems(
   }
 
   return data.items.filter((item) => {
+    const projectNames = data.version === 3
+      ? data.projects
+        .filter((project) => data.memberships.some((membership) =>
+          membership.projectId === project.id && membership.itemId === item.id))
+        .map((project) => project.name)
+      : [];
     const fields: string[] = [
       itemTitle(item),
       item.category,
       item.project ?? "",
       ...(item.tags ?? []),
+      ...projectNames,
       item.type === "totp"
         ? item.account
         : item.type === "password"
@@ -141,7 +174,7 @@ export function searchItems(
 }
 
 export function filterByCategory(
-  data: VaultDataV2,
+  data: VaultDataWithItems,
   category: string,
 ): VaultItem[] {
   const value = category.trim().toLowerCase();
@@ -153,11 +186,24 @@ export function filterByCategory(
 }
 
 export function filterByProject(
-  data: VaultDataV2,
+  data: VaultDataWithItems,
   project: string,
 ): VaultItem[] {
   const value = project.trim().toLowerCase();
   if (!value) return [...data.items];
+  if (data.version === 3) {
+    const projectIds = new Set(
+      data.projects
+        .filter((project) => project.name.trim().toLowerCase() === value)
+        .map((project) => project.id),
+    );
+    const itemIds = new Set(
+      data.memberships
+        .filter((membership) => projectIds.has(membership.projectId))
+        .map((membership) => membership.itemId),
+    );
+    return data.items.filter((item) => itemIds.has(item.id));
+  }
   return data.items.filter(
     (item) =>
       (item.project ?? "").trim().toLowerCase() ===
@@ -166,7 +212,7 @@ export function filterByProject(
 }
 
 export function filterByTags(
-  data: VaultDataV2,
+  data: VaultDataWithItems,
   tags: string[],
 ): VaultItem[] {
   if (!tags.length) return [...data.items];
@@ -188,7 +234,7 @@ export function filterByTags(
 }
 
 export function countByType(
-  data: VaultDataV2,
+  data: VaultDataWithItems,
 ): Record<VaultItemType, number> {
   const result = Object.fromEntries(
     VAULT_ITEM_TYPES.map((type) => [type, 0]),

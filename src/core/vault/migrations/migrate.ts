@@ -1,6 +1,7 @@
 import {
   validateV1Data,
   validateV2Data,
+  validateV3Data,
   validateVaultData,
 } from "../validation/validate";
 
@@ -11,13 +12,16 @@ import type {
 import type {
   VaultDataV1,
   VaultDataV2,
+  VaultDataV3,
 } from "../schema/types";
 
 import {
   SCHEMA_VERSION_V1,
   SCHEMA_VERSION_V2,
+  SCHEMA_VERSION_V3,
   assertSupportedSchemaVersion,
   canPersistSchemaV2,
+  canPersistSchemaV3,
   writeVersionFor,
   type SchemaVersion,
   type StoredVaultData,
@@ -56,6 +60,10 @@ export function migrateVaultData(
   if (value.version === SCHEMA_VERSION_V2) {
     validateV2Data(value);
     return value;
+  }
+
+  if (value.version === SCHEMA_VERSION_V3) {
+    throw new Error("Schema V3 cần được xử lý bằng migrateVaultDataToV3.");
   }
 
   validateV1Data(value);
@@ -114,9 +122,19 @@ export function isDowngradeable(
 }
 
 export function resolveStoredData(
-  data: VaultDataV2,
+  data: VaultDataV2 | VaultDataV3,
   target: SchemaVersion,
 ): StoredVaultData {
+  if (data.version === SCHEMA_VERSION_V3) {
+    validateV3Data(data);
+    if (target !== SCHEMA_VERSION_V3) {
+      throw new Error(
+        "Vault chứa Project/relationship không thể ghi bằng schema cũ.",
+      );
+    }
+    return data;
+  }
+
   validateV2Data(data);
   assertSupportedSchemaVersion(target);
 
@@ -124,6 +142,12 @@ export function resolveStoredData(
 
   if (version === SCHEMA_VERSION_V2) {
     return data;
+  }
+
+  if (version === SCHEMA_VERSION_V3) {
+    throw new Error(
+      "Cần migrate Vault sang Schema V3 trước khi ghi.",
+    );
   }
 
   const v1 = downgradeToV1(data);
@@ -144,6 +168,18 @@ export function canWriteSchemaV2(
   if (!canPersistSchemaV2()) return false;
   try {
     validateV2Data(data);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function canWriteSchemaV3(
+  data: unknown,
+): boolean {
+  if (!canPersistSchemaV3()) return false;
+  try {
+    validateV3Data(data);
     return true;
   } catch {
     return false;

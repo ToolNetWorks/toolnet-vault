@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Search, Star, X } from "lucide-react";
-import type { VaultDataV2, VaultItem, VaultItemType } from "@/core/vault/schema/types";
+import type { VaultDataWithItems, VaultItem, VaultItemType } from "@/core/vault/schema/types";
 import { buildSearchIndex, searchIndex, type SearchEntry, type SearchFilters } from "../utils/search-engine";
 
 const TYPES: Array<{ value: VaultItemType | "all"; label: string }> = [
@@ -21,7 +21,7 @@ const TYPE_LABEL: Record<VaultItemType, string> = {
 export function GlobalSearch({
   data, open, onClose, onOpenItem, projects, categories, tags,
 }: {
-  data: VaultDataV2;
+  data: VaultDataWithItems;
   open: boolean;
   onClose: () => void;
   onOpenItem: (item: VaultItem) => void;

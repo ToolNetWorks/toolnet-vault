@@ -2,6 +2,7 @@ import { validateVaultData } from "@/core/vault/validation/validate";
 import type {
   VaultData,
   VaultDataV2,
+  VaultDataWithItems,
   VaultItem,
 } from "@/core/vault/schema/types";
 
@@ -9,7 +10,7 @@ import { checkImportCapacity } from "./import-limits";
 import { assertV2Writable } from "./import-validation";
 
 export interface ImportCommitOptions {
-  current: VaultDataV2;
+  current: VaultDataWithItems;
   items: readonly VaultItem[];
   replacedIds?: readonly string[];
   schemaVersion: number;
@@ -47,6 +48,11 @@ export async function commitImportItems(
   }
   if (options.items.length === 0) {
     return { ok: true, imported: 0, replaced: 0, failed: 0, reason: "" };
+  }
+
+  // The V2 import pipeline must not replace a V3 payload with an item-only one.
+  if (options.current.version === 3) {
+    return failed("Import này chưa hỗ trợ Vault có Projects. Dùng khôi phục backup mã hóa để giữ liên kết.");
   }
 
   try {

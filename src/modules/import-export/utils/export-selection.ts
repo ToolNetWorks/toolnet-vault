@@ -1,5 +1,5 @@
 import type {
-  VaultDataV2,
+  VaultDataWithItems,
   VaultItem,
   VaultItemType,
 } from "@/core/vault/schema/types";
@@ -14,7 +14,7 @@ export type ExportScope =
 
 /** All selection and filtering happens in memory inside the unlocked session. */
 export function selectExportItems(
-  data: VaultDataV2 | null,
+  data: VaultDataWithItems | null,
   scope: ExportScope,
 ): VaultItem[] {
   const items = data?.items ?? [];
@@ -24,6 +24,15 @@ export function selectExportItems(
     case "type":
       return items.filter((item) => item.type === scope.type);
     case "project":
+      if (data?.version === 3) {
+        const projectIds = new Set(data.projects
+          .filter((entry) => entry.name === scope.project)
+          .map((entry) => entry.id));
+        const itemIds = new Set(data.memberships
+          .filter((membership) => projectIds.has(membership.projectId))
+          .map((membership) => membership.itemId));
+        return items.filter((item) => itemIds.has(item.id));
+      }
       return items.filter((item) => item.project === scope.project);
     case "category":
       return items.filter((item) => item.category === scope.category);

@@ -244,9 +244,75 @@ export interface VaultDataV2 {
   items: VaultItem[];
 }
 
+/**
+ * Project metadata is encrypted with the rest of the vault. Memberships and
+ * item relationships are deliberately kept as ID-only records so a
+ * credential is never copied into a project.
+ */
+export interface Project {
+  id: string;
+  name: string;
+  description?: string;
+  icon: string;
+  color?: string;
+  repositoryUrl?: string;
+  websiteUrl?: string;
+  favorite: boolean;
+  pinned: boolean;
+  archived: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ProjectMembership {
+  projectId: string;
+  itemId: string;
+}
+
+export const ITEM_RELATIONSHIP_TYPES = [
+  "related_to",
+  "authenticates",
+  "recovery_for",
+  "credential_for",
+  "token_for",
+  "environment_for",
+  "hosted_on",
+  "database_for",
+  "depends_on",
+] as const;
+
+export type ItemRelationshipType =
+  (typeof ITEM_RELATIONSHIP_TYPES)[number];
+
+export interface ItemRelationship {
+  sourceId: string;
+  targetId: string;
+  type: ItemRelationshipType;
+}
+
+export interface VaultDataV3 {
+  version: 3;
+  items: VaultItem[];
+  projects: Project[];
+  memberships: ProjectMembership[];
+  relationships: ItemRelationship[];
+}
+
 export type VaultData =
   | VaultDataV1
-  | VaultDataV2;
+  | VaultDataV2
+  | VaultDataV3;
+
+export type VaultDataWithItems = VaultDataV2 | VaultDataV3;
+
+export type NewProject = Omit<
+  Project,
+  "id" | "createdAt" | "updatedAt"
+>;
+
+export type ProjectPatch = Partial<
+  Omit<Project, "id" | "createdAt">
+> & { [key: string]: unknown };
 
 export type NewVaultItem =
   | Omit<TotpItem, "id" | "createdAt" | "updatedAt">

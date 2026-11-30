@@ -101,6 +101,8 @@ export function ImportWizard({ vault, onClose }: Props) {
   // so it must never be invoked from the render path.
   if (vault.mode !== "open") {
     blockedReason = "Vault đã khóa. Mở khóa lại trước khi nhập.";
+  } else if (vault.data?.version === 3) {
+    blockedReason = "Import này chưa hỗ trợ Vault có Projects. Dùng khôi phục backup mã hóa để giữ liên kết.";
   } else if (outcome && toAdd > 0) {
     try {
       assertV2Writable(outcome.items, vault.schemaVersion, vault.v2WriteEnabled);

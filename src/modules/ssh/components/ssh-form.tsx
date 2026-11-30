@@ -1,4 +1,5 @@
 "use client";
+import { ProjectField } from "@/components/vault/project-form-context";
 
 import {
   useState,
@@ -722,23 +723,7 @@ export function SshForm({
           <section className="ssh-form-section">
             <h3>Project & Notes</h3>
 
-            <label htmlFor="ssh-project">Project</label>
-            <input
-              id="ssh-project"
-              list="ssh-project-form-options"
-              value={form.project}
-              maxLength={200}
-              disabled={busy}
-              onChange={(event) =>
-                set("project", event.target.value)
-              }
-            />
-
-            <datalist id="ssh-project-form-options">
-              {projects.map((project) => (
-                <option key={project} value={project} />
-              ))}
-            </datalist>
+            <ProjectField id="ssh-project" value={form.project} options={projects} disabled={busy} onChange={(project) => set("project", project)} />
 
             <label htmlFor="ssh-category">Danh mục</label>
             <input

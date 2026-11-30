@@ -124,3 +124,14 @@ cấu hình cho Production và redeploy. Server từ chối client không gửi
 khi người dùng chủ động gọi migration. Production không tự động migration, không
 đổi key/salt và vẫn lưu dữ liệu hiện tại nguyên vẹn. Chi tiết:
 [schema-v2-rollout.md](schema-v2-rollout.md).
+
+## Kế tiếp: Schema V3
+
+Giai đoạn 11.1 bổ sung Schema V3 trong mã nguồn cho Project entities,
+ID-only memberships và ID-only item relationships. Đây là schema mới độc lập;
+không thêm các trường Project vào payload V2 vì client V2 có thể bỏ mất chúng
+khi ghi. V3 yêu cầu write protocol 3; cờ client V3 và minimum protocol server
+chưa được bật trong phạm vi Task 11.1. Xem
+[Project architecture](project-architecture.md),
+[item relationships](item-relationships.md), và
+[Project migration](project-migration.md).

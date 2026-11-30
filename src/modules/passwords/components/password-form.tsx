@@ -28,6 +28,7 @@ import {
 } from "../utils/password-display";
 
 import { PasswordGeneratorPanel } from "@/modules/password-generator/components/password-generator-panel";
+import { ProjectField } from "@/components/vault/project-form-context";
 
 interface Props {
   initial?: PasswordItemInput;
@@ -288,21 +289,7 @@ export function PasswordForm({
             ))}
           </datalist>
 
-          <label htmlFor="pw-project">Project</label>
-          <input
-            id="pw-project"
-            list="password-project-options"
-            value={project}
-            maxLength={200}
-            disabled={busy}
-            onChange={(event) => setProject(event.target.value)}
-          />
-
-          <datalist id="password-project-options">
-            {projects.map((value) => (
-              <option key={value} value={value} />
-            ))}
-          </datalist>
+          <ProjectField id="pw-project" value={project} options={projects} disabled={busy} onChange={setProject} />
 
           <label htmlFor="pw-tags">
             Tags (phân cách bằng dấu phẩy)

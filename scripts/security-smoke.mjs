@@ -13,6 +13,7 @@ import { createServer as createHttpServer, request as httpRequest } from "node:h
 import { createServer as createHttpsServer, request as httpsRequest } from "node:https";
 import { createServer as createNetServer } from "node:net";
 import { deflateSync } from "node:zlib";
+import { runProjectWorkspaceSmoke } from "./project-workspace-smoke.mjs";
 
 const root = process.cwd();
 
@@ -614,6 +615,7 @@ function createTestDatabaseFixture() {
     },
     getRevision: () => revision,
     getVault: () => vault,
+    seedEnvelope(envelope) { vault = JSON.stringify(envelope); revision += 1; },
   };
 }
 
@@ -682,6 +684,7 @@ async function run() {
     VAULT_UI_PREVIEW: "false",
     VAULT_MIN_WRITE_PROTOCOL: "2",
     NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE: "true",
+    NEXT_PUBLIC_VAULT_SCHEMA_V3_WRITE: "true",
     NEXT_TELEMETRY_DISABLED: "1",
   };
   const nextBin = join(root, "node_modules/next/dist/bin/next");
@@ -720,6 +723,7 @@ async function run() {
     }
   }, "production server ready");
 
+  let proxyBackendPort = backendPort;
   const httpsProxy = trackServer(createHttpsServer({ key: tls.key, cert: tls.cert }, (req, res) => {
     if (req.url?.startsWith("/v3-protobuf")) {
       res.writeHead(404).end();
@@ -735,7 +739,7 @@ async function run() {
     }
     const outgoing = httpRequest({
       hostname: "127.0.0.1",
-      port: backendPort,
+      port: proxyBackendPort,
       path: req.url,
       method: req.method,
       headers: forwardedHeaders,
@@ -822,7 +826,13 @@ async function run() {
       return targets.find((target) => target.type === "page") ?? false;
     }, "Chrome page target");
     const page = new DevTools(pageTarget.webSocketDebuggerUrl);
+    let expectingProjectConflict = false;
+    let expectedConflictLogs = 0;
     page.on("Log.entryAdded", ({ entry }) => {
+      if (expectingProjectConflict && entry.source === "network" && entry.url === `${appUrl}/api/vault` && /status of 409 \(Conflict\)/.test(entry.text)) {
+        expectedConflictLogs += 1;
+        return;
+      }
       if (entry.level === "error") browserErrors.push(entry.text);
       if (entry.level === "warning") browserWarnings.push(entry.text);
     });
@@ -1377,10 +1387,6 @@ async function run() {
     assert.equal(await page.evaluate(`Boolean(document.querySelector("#master-password"))`), true,
       "Vault must stay locked after returning from the backup picker");
 
-    page.close();
-    browserTools.close();
-    stopChild(browser);
-
     const noCsrf = await request(`${appUrl}/api/vault`, {
       ...baseRequest,
       token: validToken,
@@ -1408,6 +1414,19 @@ async function run() {
       body: JSON.stringify({ expectedRevision: currentRevision, envelope: JSON.parse(db.getVault()) }),
     });
     assert.equal(validWrite.status, 200, "A same-origin authenticated update must succeed");
+    const protocol3BeforeRollout = await request(`${appUrl}/api/vault`, {
+      ...baseRequest,
+      token: validToken,
+      method: "PUT",
+      headers: {
+        origin: appUrl,
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+        "x-toolnet-vault-write-protocol": "3",
+      },
+      body: JSON.stringify({ expectedRevision: validWrite.revision, envelope: JSON.parse(db.getVault()) }),
+    });
+    assert.equal(protocol3BeforeRollout.status, 426, "Protocol 3 must remain disabled until the server minimum is explicitly raised");
     const conflict = await request(`${appUrl}/api/vault`, {
       ...baseRequest,
       token: validToken,
@@ -1449,6 +1468,35 @@ async function run() {
       body: JSON.stringify({ expectedRevision: currentRevision, envelope: JSON.parse(db.getVault()) }),
     });
     assert.equal(noProtocol.status, 426, "Missing write protocol header must be treated as legacy V1");
+
+    // Explicit V3 rollout in this disposable fixture only, after the default-off checks.
+    const projectPort = await unusedPort();
+    const projectBackend = startChild(process.execPath,
+      [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(projectPort)], {
+        detached: true, cwd: isolatedRoot,
+        env: { ...runtimeEnv, VAULT_MIN_WRITE_PROTOCOL: "3", NODE_ENV: "production", NODE_OPTIONS: `--require=${fetchHook}`, NODE_EXTRA_CA_CERTS: join(tempDir, "smoke-ca.crt"), PORT: String(projectPort) },
+      });
+    projectBackend.stdout.resume(); projectBackend.stderr.resume();
+    await waitFor(async () => {
+      if (projectBackend.exitCode !== null) throw new Error("Project fixture server exited");
+      try { return (await fetch(`http://127.0.0.1:${projectPort}/`)).status === 403; } catch { return false; }
+    }, "isolated project fixture server");
+    proxyBackendPort = projectPort;
+    function projectFixture(mode) {
+      const result = spawnSync(process.execPath, ["--import", "tsx", "scripts/project-workspace-fixture.ts"], {
+        cwd: root, encoding: "utf8", input: JSON.stringify({ mode, envelope: JSON.parse(db.getVault()) }),
+      });
+      assert.equal(result.status, 0, `Synthetic project fixture failed: ${result.stderr}`);
+      return JSON.parse(result.stdout);
+    }
+    db.seedEnvelope(projectFixture("prepare").envelope);
+    await runProjectWorkspaceSmoke({ page, browserTools, pageTargetId: pageTarget.id, db, browserInput, browserClick, browserSelect, waitFor, hideInBackground,
+      inspect: () => projectFixture("inspect"), networkPayloads,
+      causeConflict: async () => { expectingProjectConflict = true; db.seedEnvelope(JSON.parse(db.getVault())); },
+    });
+    await waitFor(() => expectedConflictLogs === 1, "one expected browser HTTP 409 from the intentional project conflict");
+    expectingProjectConflict = false;
+    page.close(); browserTools.close(); stopChild(browser);
 
   assert.deepEqual(browserErrors, [], "Browser console and runtime errors must be empty");
   const hydrationWarnings = browserWarnings.filter((warning) => /hydration|did not match|server html/i.test(warning));

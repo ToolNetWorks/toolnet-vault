@@ -32,7 +32,17 @@ import {
   MAX_URL_BYTES,
   MAX_VAULT_PLAINTEXT_BYTES,
   MAX_CONTENT_BYTES,
+  MAX_PROJECTS,
 } from "../schema/limits";
+
+import {
+  validateProject,
+  validateProjectMemberships,
+} from "../projects/validation";
+
+import {
+  validateItemRelationships,
+} from "../relationships/validation";
 
 import {
   assertSupportedSchemaVersion,
@@ -55,7 +65,9 @@ import type {
   TotpItem,
   VaultDataV1,
   VaultDataV2,
+  VaultDataV3,
   VaultItem,
+  Project,
 } from "../schema/types";
 
 const encoder = new TextEncoder();
@@ -874,6 +886,30 @@ export function validateVaultItem(
   validateItemBytes(value);
 }
 
+/**
+ * V3 has one authoritative source for project membership and relationships.
+ * The V2 string project field and the V2 Password/Recovery foreign keys are
+ * therefore not allowed to carry values after the V2 -> V3 migration.
+ */
+function validateV3Item(value: unknown): asserts value is VaultItem {
+  validateVaultItem(value);
+  const item = value as VaultItem & {
+    passwordId?: unknown;
+    totpId?: unknown;
+  };
+
+  if (item.project !== undefined && item.project !== "") {
+    throw new Error("Schema V3 yêu cầu membership Project thay cho project string.");
+  }
+  if (item.type === "password" && item.totpId !== undefined) {
+    throw new Error("Schema V3 yêu cầu relationship thay cho totpId.");
+  }
+  if (item.type === "recovery_codes" &&
+      (item.passwordId !== undefined || item.totpId !== undefined)) {
+    throw new Error("Schema V3 yêu cầu relationship thay cho foreign ID legacy.");
+  }
+}
+
 function validateItems(
   items: unknown,
   validate: (item: unknown) => void,
@@ -961,9 +997,53 @@ export function validateV2Data(
   validateItems(value.items, validateVaultItem);
 }
 
+export function validateV3Data(
+  value: unknown,
+): asserts value is VaultDataV3 {
+  if (!isRecord(value) || value.version !== 3 ||
+      Object.keys(value).length !== 5 ||
+      !Object.hasOwn(value, "items") ||
+      !Object.hasOwn(value, "projects") ||
+      !Object.hasOwn(value, "memberships") ||
+      !Object.hasOwn(value, "relationships")) {
+    throw new Error("Phiên bản hoặc dữ liệu Vault V3 không hợp lệ.");
+  }
+
+  if (!Array.isArray(value.projects) || value.projects.length > MAX_PROJECTS) {
+    throw new Error("Danh sách Project không hợp lệ.");
+  }
+
+  const projectIds = new Set<string>();
+  for (const project of value.projects) {
+    validateProject(project);
+    if (projectIds.has(project.id)) {
+      throw new Error("Duplicate project ID");
+    }
+    projectIds.add(project.id);
+  }
+
+  const items = value.items as unknown[];
+  validateItems(items, validateV3Item);
+  for (const item of items as VaultItem[]) {
+    if (!isText(item.id, MAX_ID_BYTES, true)) {
+      throw new Error("Schema V3 yêu cầu item ID hợp lệ.");
+    }
+  }
+  validateProjectMemberships(
+    value.memberships,
+    value.projects as Project[],
+    value.items as { id: string }[],
+  );
+  validateItemRelationships(
+    value.relationships,
+    value.items as { id: string }[],
+  );
+  validateSize(value);
+}
+
 export function validateVaultData(
   value: unknown,
-): asserts value is VaultDataV1 | VaultDataV2 {
+): asserts value is VaultDataV1 | VaultDataV2 | VaultDataV3 {
   if (!isRecord(value)) {
     throw new Error(
       "Phiên bản hoặc dữ liệu Vault không hợp lệ.",
@@ -974,6 +1054,11 @@ export function validateVaultData(
 
   if (value.version === 1) {
     validateV1Data(value);
+    return;
+  }
+
+  if (value.version === 3) {
+    validateV3Data(value);
     return;
   }
 

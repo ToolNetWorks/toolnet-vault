@@ -21,6 +21,7 @@ import type {
 import {
   validateAccount,
 } from "@/core/vault/data";
+import { ProjectFormNotice } from "@/components/vault/project-form-context";
 
 interface Props {
   initial?: AuthenticatorAccount;
@@ -135,6 +136,7 @@ export function AccountForm({
         autoComplete="off"
         onSubmit={submit}
       >
+        <ProjectFormNotice />
         <label htmlFor="issuer">
           Tên dịch vụ
         </label>

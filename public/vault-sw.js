@@ -3,7 +3,7 @@
  * Phase 10.9 refreshes the shell version; offline UI stays TOTP only and no
  * import/export data is cached. */
 const PREFIX = "toolnet-vault-shell-";
-const CACHE_NAME = PREFIX + "d1ec350c8b30d0cb";
+const CACHE_NAME = PREFIX + "e4dffa87b775a49d";
 const ASSETS = {
   "/vault-offline.html": "text/html",
   "/vault-offline.css": "text/css",

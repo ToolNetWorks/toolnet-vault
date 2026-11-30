@@ -387,13 +387,13 @@ test("Legacy client write protocol is rejected when required", () => {
   assert.equal(parseWriteProtocol(null), 1);
   assert.equal(parseWriteProtocol("2"), 2);
 
-  for (const invalid of ["", "abc", "0", "3", "2.5", " 2 "]) {
+  for (const invalid of ["", "abc", "0", "4", "2.5", " 2 "]) {
     assert.throws(() => parseWriteProtocol(invalid));
   }
 
   assert.equal(minimumWriteProtocol(undefined), 0);
   assert.equal(minimumWriteProtocol("2"), 2);
-  assert.equal(minimumWriteProtocol("invalid"), 3);
+  assert.equal(minimumWriteProtocol("invalid"), 4);
 
   assert.equal(
     isWriteProtocolAllowed(parseWriteProtocol(null), 2),

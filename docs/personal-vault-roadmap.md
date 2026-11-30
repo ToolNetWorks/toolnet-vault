@@ -19,6 +19,35 @@ ngược.
 | 10.9 | Import & Export | Đã triển khai; không bật ghi V2 production |
 | 10.10 | Security Audit, Production Testing & Release V1.0.0 | Đã hoàn tất; production read-only, không đổi hạ tầng |
 | 10.11 | Production Activation & Schema V2 Rollout | Đã kích hoạt Stage A + B; không tự migrate dữ liệu production |
+| 11.1 | Project Architecture & Relationship Engine | Đã triển khai lõi Schema V3; chưa bật ghi/migration production |
+| 11.2 | Project Manager & Project Workspace | Đã triển khai giao diện; ghi/migration V3 production vẫn tắt |
+
+## 11.2 — Project Manager & Project Workspace
+
+Đã có Projects trong Kho lưu trữ: CRUD, ghim/yêu thích/lưu trữ, tìm kiếm/lọc/
+sắp xếp, mục chưa thuộc Project, nhóm theo tám loại dữ liệu hoặc dịch vụ,
+Bottom Sheet chọn loại với form module hiện có và Project chọn sẵn. Tạo item
+và membership nguyên tử; bulk link/unlink không copy credentials; shared badge
+và danh sách Projects; chỉnh sửa item gốc và giữ ngữ cảnh quay lại Project.
+Xóa Project giữ toàn bộ item. Dùng cùng Vault session/App Shell; secret che mặc
+định, metadata search cục bộ và icon cục bộ, hỗ trợ iPhone/Light/Dark/System.
+
+Không bật ghi/migration V3 production hoặc triển khai TASK 11.3+. Chi tiết tại
+[project-manager.md](project-manager.md).
+
+## 11.1 — Project Architecture & Relationship Engine
+
+Đã có nền tảng Schema V3 phía client: Project entity mã hóa trong payload,
+membership nhiều-nhiều theo ID, relationship item hai chiều khi truy vấn,
+validation chống ID trùng/dangling/self-link, CRUD/controller dùng encrypted
+commit hiện có, migration V2→V3 xác định và lặp an toàn, backup subset/project
+và merge collision-aware. Giữ nguyên tám loại item, envelope và crypto hiện tại.
+
+Ghi Schema V3 và write protocol tối thiểu 3 vẫn tắt theo mặc định; không chạy
+migration production, không thêm backend/database/table. Giao diện Projects
+được bổ sung riêng ở TASK 11.2.
+Trước khi kích hoạt cần rollout server-side minimum protocol 3 rồi mới bật cờ
+client và đánh giá dữ liệu production/backup trong đợt riêng.
 
 ## 10.1 — Multi-Type Vault Architecture
 

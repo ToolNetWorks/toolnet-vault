@@ -7,6 +7,39 @@ import {
 } from "./operations/operations";
 
 import {
+  createItemV3 as createProjectItemOperation,
+  updateItemV3 as updateProjectItemOperation,
+  deleteItemV3 as deleteProjectItemOperation,
+  toggleFavoriteV3 as toggleProjectItemFavoriteOperation,
+} from "./operations/v3";
+
+import {
+  addItemToProject as addItemToProjectOperation,
+  archiveProject as archiveProjectOperation,
+  createProject as createProjectOperation,
+  deleteProject as deleteProjectOperation,
+  removeItemFromProject as removeItemFromProjectOperation,
+  updateProject as updateProjectOperation,
+} from "./projects/operations";
+import { changeProjectItems, createItemInProject } from "./projects/workspace";
+
+import {
+  getItemProjects as getItemProjectsSelector,
+  getProjectById as getProjectByIdSelector,
+  getProjectItems as getProjectItemsSelector,
+  getProjects as getProjectsSelector,
+} from "./projects/selectors";
+
+import {
+  createItemRelationship as createItemRelationshipOperation,
+  removeItemRelationship as removeItemRelationshipOperation,
+} from "./relationships/operations";
+
+import {
+  getRelatedItems as getRelatedItemsSelector,
+} from "./relationships/selectors";
+
+import {
   countByType,
   filterByCategory,
   filterByProject,
@@ -19,19 +52,24 @@ import {
 
 import type {
   NewVaultItem,
-  VaultData,
-  VaultDataV2,
+  NewProject,
+  Project,
+  ProjectPatch,
+  ItemRelationship,
+  ItemRelationshipType,
+  VaultDataWithItems,
   VaultItem,
   VaultItemFor,
   VaultItemType,
 } from "./schema/types";
 
 export interface VaultControllerDeps {
-  read: () => VaultDataV2 | null;
-  write: (data: VaultData) => Promise<boolean>;
+  read: () => VaultDataWithItems | null;
+  write: (data: VaultDataWithItems) => Promise<boolean>;
   canUse: () => boolean;
   isBusy: () => boolean;
   migrateToV2: () => Promise<boolean>;
+  migrateToV3?: () => Promise<boolean>;
 }
 
 export function createVaultController(
@@ -40,7 +78,7 @@ export function createVaultController(
   const resolve = (): VaultControllerDeps =>
     typeof source === "function" ? source() : source;
 
-  function current(): VaultDataV2 | null {
+  function current(): VaultDataWithItems | null {
     const deps = resolve();
     if (!deps.canUse()) return null;
     return deps.read();
@@ -101,11 +139,17 @@ export function createVaultController(
 
     createItem: async (
       input: NewVaultItem,
+      projectId?: string,
     ): Promise<VaultItem | null> => {
       const data = current();
       if (!data || resolve().isBusy()) return null;
 
-      const next = createItemOperation(data, input);
+       if (projectId && data.version !== 3) return null;
+       const next = data.version === 3 && projectId
+         ? createItemInProject(data, input, projectId)
+         : data.version === 3
+         ? createProjectItemOperation(data, input)
+         : createItemOperation(data, input);
       const created =
         next.items[next.items.length - 1];
 
@@ -122,12 +166,9 @@ export function createVaultController(
       if (!data || resolve().isBusy()) return false;
       if (!getItemById(data, id)) return false;
 
-      const next = updateItemOperation(
-        data,
-        id,
-        patch,
-        Date.now(),
-      );
+       const next = data.version === 3
+         ? updateProjectItemOperation(data, id, patch, Date.now())
+         : updateItemOperation(data, id, patch, Date.now());
 
       return resolve().write(next);
     },
@@ -139,9 +180,11 @@ export function createVaultController(
       if (!data || resolve().isBusy()) return false;
       if (!getItemById(data, id)) return false;
 
-      return resolve().write(
-        deleteItemOperation(data, id),
-      );
+       return resolve().write(
+         data.version === 3
+           ? deleteProjectItemOperation(data, id)
+           : deleteItemOperation(data, id),
+       );
     },
 
     toggleFavorite: async (
@@ -151,16 +194,116 @@ export function createVaultController(
       if (!data || resolve().isBusy()) return false;
       if (!getItemById(data, id)) return false;
 
-      return resolve().write(
-        toggleFavoriteOperation(
-          data,
-          id,
-          Date.now(),
-        ),
-      );
+       return resolve().write(
+         data.version === 3
+           ? toggleProjectItemFavoriteOperation(data, id, Date.now())
+           : toggleFavoriteOperation(data, id, Date.now()),
+       );
+    },
+
+    getProjects: (): Project[] => {
+      const data = resolve().read();
+      return data?.version === 3 ? getProjectsSelector(data) : [];
+    },
+
+    getProjectById: (id: string): Project | undefined => {
+      const data = resolve().read();
+      return data?.version === 3
+        ? getProjectByIdSelector(data, id)
+        : undefined;
+    },
+
+    createProject: async (input: NewProject): Promise<Project | null> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return null;
+      const next = createProjectOperation(data, input);
+      const project = next.projects[next.projects.length - 1];
+      return (await resolve().write(next)) ? project : null;
+    },
+
+    updateProject: async (
+      id: string,
+      patch: ProjectPatch,
+    ): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      if (!getProjectByIdSelector(data, id)) return false;
+      return resolve().write(updateProjectOperation(data, id, patch, Date.now()));
+    },
+
+    archiveProject: async (id: string, archived = true): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      if (!getProjectByIdSelector(data, id)) return false;
+      return resolve().write(archiveProjectOperation(data, id, archived, Date.now()));
+    },
+
+    deleteProject: async (id: string): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      if (!getProjectByIdSelector(data, id)) return false;
+      return resolve().write(deleteProjectOperation(data, id));
+    },
+
+    addItemToProject: async (projectId: string, itemId: string): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      return resolve().write(addItemToProjectOperation(data, projectId, itemId));
+    },
+
+    removeItemFromProject: async (projectId: string, itemId: string): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      return resolve().write(removeItemFromProjectOperation(data, projectId, itemId));
+    },
+
+    changeProjectItems: async (projectId: string, add: readonly string[], remove: readonly string[] = []): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      return resolve().write(changeProjectItems(data, projectId, add, remove));
+    },
+
+    getProjectItems: (projectId: string): VaultItem[] => {
+      const data = resolve().read();
+      return data?.version === 3 ? getProjectItemsSelector(data, projectId) : [];
+    },
+
+    getItemProjects: (itemId: string): Project[] => {
+      const data = resolve().read();
+      return data?.version === 3 ? getItemProjectsSelector(data, itemId) : [];
+    },
+
+    createItemRelationship: async (
+      sourceId: string,
+      targetId: string,
+      type: ItemRelationshipType,
+    ): Promise<ItemRelationship | null> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return null;
+      const next = createItemRelationshipOperation(data, sourceId, targetId, type);
+      const relationship = next.relationships[next.relationships.length - 1];
+      return (await resolve().write(next)) ? relationship : null;
+    },
+
+    removeItemRelationship: async (
+      sourceId: string,
+      targetId: string,
+      type: ItemRelationshipType,
+    ): Promise<boolean> => {
+      const data = current();
+      if (!data || data.version !== 3 || resolve().isBusy()) return false;
+      return resolve().write(removeItemRelationshipOperation(data, sourceId, targetId, type));
+    },
+
+    getRelatedItems: (itemId: string): VaultItem[] => {
+      const data = resolve().read();
+      return data?.version === 3 ? getRelatedItemsSelector(data, itemId) : [];
     },
 
     migrateToV2: async (): Promise<boolean> =>
       resolve().migrateToV2(),
+
+    migrateToV3: async (): Promise<boolean> =>
+      resolve().migrateToV3 ? resolve().migrateToV3!() : false,
   };
 }

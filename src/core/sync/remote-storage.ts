@@ -9,6 +9,7 @@ import type {
 import {
   WRITE_PROTOCOL_HEADER,
   VAULT_WRITE_PROTOCOL_V2,
+  writeProtocolForSchema,
   validateSyncEnvelope,
 } from "./protocol";
 
@@ -97,6 +98,7 @@ export async function readRemoteVault():
 export async function saveRemoteVault(
   envelope: VaultEnvelope,
   expectedRevision: number,
+  schemaVersion = 2,
 ): Promise<number> {
   validateSyncEnvelope(envelope);
 
@@ -106,7 +108,9 @@ export async function saveRemoteVault(
     headers: {
       "Content-Type": "application/json",
       [WRITE_PROTOCOL_HEADER]: String(
-        VAULT_WRITE_PROTOCOL_V2,
+        schemaVersion === 2
+          ? VAULT_WRITE_PROTOCOL_V2
+          : writeProtocolForSchema(schemaVersion),
       ),
     },
 

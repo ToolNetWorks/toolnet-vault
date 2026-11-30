@@ -19,6 +19,7 @@ export interface VaultStorage {
   save: (
     envelope: VaultEnvelope,
     expectedRevision: number,
+    schemaVersion?: number,
   ) => Promise<number>;
 }
 

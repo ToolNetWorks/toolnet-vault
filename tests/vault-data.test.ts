@@ -77,7 +77,7 @@ test("Rejects invalid OTP settings", () => {
 
 test("Accepts V2 and rejects unsupported vault versions", () => {
   validateVaultData({ version: 2, items: [] });
-  for (const version of [0, 3, 99, "2", undefined]) {
+  for (const version of [0, 4, 99, "2", undefined]) {
     assert.throws(() =>
       validateVaultData({
         version,

@@ -1,4 +1,4 @@
-import type { ApiKeyItem, PasswordItem, RecoveryCodesItem, SshItem, VaultDataV2, VaultItem, VaultItemType } from "@/core/vault/schema/types";
+import type { ApiKeyItem, PasswordItem, RecoveryCodesItem, SshItem, VaultDataWithItems, VaultItem, VaultItemType } from "@/core/vault/schema/types";
 import { expirationStatus } from "@/modules/api-keys/utils/api-key-expiration";
 import { renewalDate, renewalStatus } from "@/modules/ssh/utils/ssh-renewal";
 import { normalizedMonthly } from "@/modules/ssh/utils/ssh-cost";
@@ -38,7 +38,7 @@ export interface SecurityHealth {
   yearlyCostByCurrency: Array<{ currency: string; amount: number }>;
 }
 
-export function analyzeSecurityHealth(data: VaultDataV2, now: number): SecurityHealth {
+export function analyzeSecurityHealth(data: VaultDataWithItems, now: number): SecurityHealth {
   const passwords = data.items.filter((item): item is PasswordItem => item.type === "password");
   const apiKeys = data.items.filter((item): item is ApiKeyItem => item.type === "api_key");
   const servers = data.items.filter((item): item is SshItem => item.type === "ssh");

@@ -3,13 +3,13 @@
 import { useState } from "react";
 
 import { VAULT_ITEM_TYPES } from "@/core/vault/schema/types";
-import type { VaultItemType } from "@/core/vault/schema/types";
+import type { VaultDataWithItems, VaultItemType } from "@/core/vault/schema/types";
 
 import { selectExportItems } from "../utils/export-selection";
 import type { ExportScope } from "../utils/export-selection";
 
 interface Props {
-  data: { version: 2; items: import("@/core/vault/schema/types").VaultItem[] } | null;
+  data: VaultDataWithItems | null;
   scope: ExportScope;
   onScope: (scope: ExportScope) => void;
   selectedIds: ReadonlySet<string>;
@@ -21,7 +21,7 @@ export function ExportSelection({ data, scope, onScope, selectedIds, onToggle }:
   const [project, setProject] = useState("");
   const [category, setCategory] = useState("");
   const items = data?.items ?? [];
-  const projects = [...new Set(items.map((item) => item.project).filter(Boolean))];
+  const projects = data?.version === 3 ? [...new Set(data.projects.map((project) => project.name))] : [...new Set(items.map((item) => item.project).filter(Boolean))];
   const categories = [...new Set(items.map((item) => item.category).filter(Boolean))];
   const count = selectExportItems(data, scope).length;
 

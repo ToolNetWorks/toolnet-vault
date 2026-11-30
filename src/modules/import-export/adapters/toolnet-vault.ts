@@ -143,13 +143,17 @@ export async function parseToolNetBackup(
   const backup = parseBackup(text);
   const unlocked = await unlockVault(password, backup.envelope);
   validateVaultData(unlocked.data);
-  const data = normalizeVaultData(unlocked.data);
+  const data = typeof unlocked.data === "object" && unlocked.data !== null &&
+    (unlocked.data as { version?: unknown }).version === 3
+    ? unlocked.data as import("@/core/vault/schema/types").VaultDataV3
+    : normalizeVaultData(unlocked.data);
   validateVaultData(data);
   return {
     raw: data.items.map((item, index) => vaultItemToRaw(item, "toolnet-vault", index + 1)),
     warnings: [
       "Backup được giải mã hoàn toàn phía client bằng Master Password của chính backup.",
       "Các item nhập được mã hóa lại bằng khóa phiên Vault hiện tại; Master Password hiện tại không thay đổi.",
+      ...(data.version === 3 ? ["Các liên kết Project và item không được nhập qua luồng chuyển đổi item; dùng Khôi phục Backup mã hóa để bảo toàn quan hệ."] : []),
     ],
     unsupportedFields: [],
   };

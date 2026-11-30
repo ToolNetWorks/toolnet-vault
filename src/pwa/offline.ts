@@ -201,13 +201,16 @@ async function unlock(masterPassword: string): Promise<void> {
     const session = await unlockVault(masterPassword, snapshot.vault.envelope);
     if (operation !== generation || document.hidden) return;
     validateVaultData(session.data);
-    const data = normalizeVaultData(session.data);
+    const data = typeof session.data === "object" && session.data !== null &&
+      (session.data as { version?: unknown }).version === 3
+      ? session.data as import("@/core/vault/schema/types").VaultDataV3
+      : normalizeVaultData(session.data);
     opened = true;
     lastActivity = Date.now();
     info.textContent = "Bản sao ngày " +
       new Date(snapshot.savedAt).toLocaleString("vi-VN") +
       " · Revision " + snapshot.vault.revision +
-      " · Chỉ hiển thị Authenticator; bản sao mã hóa chứa toàn bộ mục V2, gồm VPS & SSH và Environment.";
+      " · Chỉ hiển thị Authenticator; bản sao mã hóa chứa toàn bộ dữ liệu Vault.";
     renderAccounts(getTotpItems(data));
     unlockPanel.hidden = true;
     accountsPanel.hidden = false;

@@ -20,10 +20,34 @@ export function useCloseOnBackground(onClose: () => void) {
 }
 
 export function PrivateSheet({ title, onClose, children, error }: { title: string; onClose: () => void; children: ReactNode; error?: string }) {
+  const sheet = useRef<HTMLElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; }, [onClose]);
+  useEffect(() => {
+    const previous = document.activeElement;
+    const panel = sheet.current;
+    panel?.focus();
+    const keyboard = (event: KeyboardEvent) => {
+      if (!panel || !panel.contains(document.activeElement)) return;
+      if (event.key === "Escape") { event.preventDefault(); close.current(); }
+      if (event.key !== "Tab") return;
+      const focusable = [...panel.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary, [tabindex="0"]')].filter((element) => element.getClientRects().length);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first) { event.preventDefault(); panel.focus(); }
+      else if (event.shiftKey && (document.activeElement === first || document.activeElement === panel)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || document.activeElement === panel)) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", keyboard);
+    return () => {
+      document.removeEventListener("keydown", keyboard);
+      if (!document.hidden && previous instanceof HTMLElement && previous.isConnected) previous.focus();
+    };
+  }, []);
   return <div className="pw-overlay" role="presentation" onMouseDown={(event) => {
     if (event.currentTarget === event.target) onClose();
   }}>
-    <section className="pw-sheet private-sheet" role="dialog" aria-modal="true" aria-label={title}>
+    <section ref={sheet} tabIndex={-1} className="pw-sheet private-sheet" role="dialog" aria-modal="true" aria-label={title}>
       <div className="editor-heading"><h2>{title}</h2>
         <button type="button" className="icon-button" aria-label="Đóng chi tiết" onClick={onClose}><X size={20} /></button>
       </div>

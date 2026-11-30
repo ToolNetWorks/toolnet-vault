@@ -7,6 +7,7 @@ import {
   Braces,
   Code2,
   FileText,
+  FolderClosed,
   KeyRound,
   LifeBuoy,
   Server,
@@ -22,7 +23,8 @@ import type {
   useVault,
 } from "@/core/vault/use-vault";
 
-import type { VaultDataV2, VaultItemType } from "@/core/vault/data";
+import type { VaultDataWithItems, VaultItemType } from "@/core/vault/data";
+import { ProjectWorkspace, type ProjectLocation } from "@/modules/projects/components/project-workspace";
 import type { DashboardAction } from "@/modules/dashboard/components/dashboard-workspace";
 import type { VaultTab } from "@/components/layout/tabs";
 
@@ -115,12 +117,14 @@ const GROUPS: readonly StorageGroupDefinition[] = [
 ];
 
 interface Props {
-  data: VaultDataV2;
+  data: VaultDataWithItems;
   vault?: VaultController;
   preview?: boolean;
   onOpenAuthenticator?: (id?: string) => void;
   navigationTarget?: { module?: VaultItemType; itemId?: string; action?: DashboardAction; returnTab: VaultTab } | null;
   onReturnFromTarget?: () => void;
+  projectLocation?: ProjectLocation | null;
+  onProjectLocation?: (location: ProjectLocation | null) => void;
 }
 
 export function StorageWorkspace({
@@ -130,6 +134,8 @@ export function StorageWorkspace({
   onOpenAuthenticator,
   navigationTarget,
   onReturnFromTarget,
+  projectLocation,
+  onProjectLocation,
 }: Props) {
   const [openGroup, setOpenGroup] =
     useState<VaultItemType | null>(navigationTarget?.module ?? null);
@@ -146,6 +152,10 @@ export function StorageWorkspace({
   };
 
   const counts = countByType(data);
+
+  if (projectLocation && vault && !navigationTarget?.module) {
+    return <ProjectWorkspace vault={vault} location={projectLocation} onLocation={(location) => onProjectLocation?.(location)} onBack={() => onProjectLocation?.(null)} />;
+  }
 
   if (linkedItemId && vault && openGroup && !vault.getItemById(linkedItemId)) {
     return <div className="empty-state"><h2>Mục không còn tồn tại</h2><p>Mục đã bị xóa hoặc không còn khả dụng trong Vault đang mở.</p><button type="button" className="secondary-button" onClick={back}>Quay lại</button></div>;
@@ -240,6 +250,8 @@ export function StorageWorkspace({
           ? "Bản xem trước không chứa dữ liệu thật. Nhóm Mật khẩu cần Vault đã mở khóa."
           : "Mật khẩu, API Keys, VPS & SSH, Environment Variables, Ghi chú bảo mật và Recovery Codes đã sẵn sàng."}
       </p>
+
+      {vault && !preview && <button type="button" className="secondary-button project-entry" onClick={() => { if (vault.canUse()) onProjectLocation?.({ projectId: null, unassigned: false }); }}><FolderClosed size={19} /><span>Projects<small>Quản lý không gian làm việc và các mục dùng chung</small></span><span>{vault.getProjects().length}</span></button>}
 
       <div className="storage-grid">
         {GROUPS.map((group) => {

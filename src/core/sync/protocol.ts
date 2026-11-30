@@ -14,9 +14,15 @@ export const WRITE_PROTOCOL_HEADER =
 
 export const VAULT_WRITE_PROTOCOL_V1 = 1;
 export const VAULT_WRITE_PROTOCOL_V2 = 2;
+export const VAULT_WRITE_PROTOCOL_V3 = 3;
 
 export const SUPPORTED_WRITE_PROTOCOL =
-  VAULT_WRITE_PROTOCOL_V2;
+  VAULT_WRITE_PROTOCOL_V3;
+
+export function writeProtocolForSchema(schemaVersion: number): number {
+  if (schemaVersion === 3) return VAULT_WRITE_PROTOCOL_V3;
+  return VAULT_WRITE_PROTOCOL_V2;
+}
 
 export function parseWriteProtocol(
   value: string | null,

@@ -1,4 +1,4 @@
-import type { VaultDataV2, VaultItem, VaultItemType } from "@/core/vault/schema/types";
+import type { VaultDataWithItems, VaultItem, VaultItemType } from "@/core/vault/schema/types";
 import { countByType } from "@/core/vault/selectors/selectors";
 import { MAX_ITEMS, MAX_VAULT_PLAINTEXT_BYTES } from "@/core/vault/schema/limits";
 
@@ -20,7 +20,7 @@ export interface StorageUsage {
   usageRatio: number;
 }
 
-export function getVaultStatistics(data: VaultDataV2, recentLimit = 8): VaultStatistics {
+export function getVaultStatistics(data: VaultDataWithItems, recentLimit = 8): VaultStatistics {
   const byType = countByType(data);
   const normalizedLimit = Math.max(0, Math.floor(recentLimit));
   return {
@@ -30,13 +30,16 @@ export function getVaultStatistics(data: VaultDataV2, recentLimit = 8): VaultSta
     recent: [...data.items]
       .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
       .slice(0, normalizedLimit),
-    projects: uniqueSorted(data.items.flatMap((item) => [item.project ?? "", item.type === "environment" ? item.projectName : ""])),
+    projects: uniqueSorted([
+      ...data.items.flatMap((item) => [item.project ?? "", item.type === "environment" ? item.projectName : ""]),
+      ...(data.version === 3 ? data.projects.map((project) => project.name) : []),
+    ]),
     categories: uniqueSorted(data.items.map((item) => item.category)),
     tags: uniqueSorted(data.items.flatMap((item) => item.tags ?? [])),
   };
 }
 
-export function calculateStorageUsage(data: VaultDataV2): StorageUsage {
+export function calculateStorageUsage(data: VaultDataWithItems): StorageUsage {
   const serialized = JSON.stringify(data);
   const plaintextJsonBytes = new TextEncoder().encode(serialized).byteLength;
   return {

@@ -9,6 +9,8 @@ import type {
 
 import {
   validateVaultData,
+  validateV3Data,
+  validateVaultItem,
 } from "./validation/validate";
 
 import {
@@ -32,6 +34,7 @@ export {
   validateVaultData,
   validateV1Data,
   validateV2Data,
+  validateV3Data,
   validateVaultItem,
   isValidVaultData,
   utf8Bytes,
@@ -45,12 +48,23 @@ export {
   resolveStoredData,
   schemaVersionOf,
   canWriteSchemaV2,
+  canWriteSchemaV3,
 } from "./migrations/migrate";
+
+export { migrateVaultDataToV3 } from "./migrations/projects";
 
 export type {
   VaultData,
   VaultDataV1,
   VaultDataV2,
+  VaultDataV3,
+  VaultDataWithItems,
+  Project,
+  ProjectPatch,
+  NewProject,
+  ProjectMembership,
+  ItemRelationship,
+  ItemRelationshipType,
   VaultItem,
   VaultItemType,
   VaultItemMetadata,
@@ -63,6 +77,22 @@ export function upsertAccount<T extends VaultData>(
   account: AuthenticatorAccount,
 ): T {
   validateVaultData(data);
+
+  if (data.version === 3) {
+    const item = { ...account } as TotpItem;
+    delete item.project;
+    validateVaultItem(item);
+    const index = data.items.findIndex((entry) => entry.id === item.id);
+    if (index >= 0 && data.items[index].type !== "totp") {
+      throw new Error("ID này đã được dùng cho loại mục khác.");
+    }
+    const items = [...data.items];
+    if (index >= 0) items[index] = item;
+    else items.push(item);
+    const next = { ...data, items };
+    validateV3Data(next);
+    return next as T;
+  }
 
   const normalized = normalizeVaultData(data);
   const next = upsertTotpAccount(
@@ -81,6 +111,18 @@ export function removeAccount<T extends VaultData>(
   id: string,
 ): T {
   validateVaultData(data);
+
+  if (data.version === 3) {
+    const next = {
+      ...data,
+      items: data.items.filter((item) => item.id !== id),
+      memberships: data.memberships.filter((membership) => membership.itemId !== id),
+      relationships: data.relationships.filter((relationship) =>
+        relationship.sourceId !== id && relationship.targetId !== id),
+    };
+    validateV3Data(next);
+    return next as T;
+  }
 
   const normalized = normalizeVaultData(data);
   const next = removeTotpAccount(normalized, id);

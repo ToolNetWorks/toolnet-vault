@@ -1,6 +1,8 @@
 "use client";
+import { ProjectField, ProjectFormContext } from "@/components/vault/project-form-context";
 
 import {
+  useContext,
   useState,
   type FormEvent,
 } from "react";
@@ -70,12 +72,13 @@ export function EnvironmentForm({
   onClose,
   onSave,
 }: Props) {
+  const workspaceProject = useContext(ProjectFormContext);
   const [form, setForm] =
     useState<EnvironmentItemInput>(
       initial ?? {
         type: "environment",
         title: "",
-        projectName: "",
+        projectName: workspaceProject ?? "",
         serviceName: "",
         environment: "development",
         filename: ".env",
@@ -389,16 +392,7 @@ export function EnvironmentForm({
               ))}
             </datalist>
 
-            <label htmlFor="env-project">Project metadata</label>
-            <input
-              id="env-project"
-              value={form.project}
-              maxLength={200}
-              disabled={busy}
-              onChange={(event) =>
-                set("project", event.target.value)
-              }
-            />
+            <ProjectField id="env-project" value={form.project} disabled={busy} onChange={(project) => set("project", project)} />
 
             <label htmlFor="env-tags">
               Tags (phân cách bằng dấu phẩy)

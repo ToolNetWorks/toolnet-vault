@@ -31,15 +31,20 @@ import {
 import {
   validateVaultData,
   validateV2Data,
+  validateV3Data,
   normalizeVaultData,
   resolveStoredData,
   schemaVersionOf,
   canWriteSchemaV2,
+  canWriteSchemaV3,
+  migrateVaultDataToV3,
 } from "./data";
 
 import type {
   VaultData,
   VaultDataV2,
+  VaultDataV3,
+  VaultDataWithItems,
 } from "./data";
 
 import type {
@@ -48,6 +53,7 @@ import type {
 
 import {
   canPersistSchemaV2,
+  canPersistSchemaV3,
 } from "./schema/version";
 
 import {
@@ -55,6 +61,7 @@ import {
 } from "./controller";
 import { createBackup, validateBackup, type VaultBackup } from "@/core/backup/format";
 import { mergeBackupData } from "@/core/backup/merge";
+import { selectBackupProject, selectBackupSubset } from "@/core/backup/select";
 import { rekeyVault } from "@/core/crypto/rekey";
 import { deleteOfflineSnapshot } from "@/core/storage/offline-snapshot";
 
@@ -104,7 +111,7 @@ export function useVault(
     useState<VaultMode>("loading");
 
   const [data, setData] =
-    useState<VaultDataV2 | null>(null);
+    useState<VaultDataWithItems | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -275,11 +282,12 @@ export function useVault(
       session.data,
     );
 
-    const normalized = normalizeVaultData(
-      session.data,
-    );
+    const normalized = storedVersion === 3
+      ? session.data
+      : normalizeVaultData(session.data);
 
-    validateV2Data(normalized);
+    if (storedVersion === 3) validateV3Data(normalized);
+    else validateV2Data(normalized);
 
     exists.current = true;
 
@@ -295,7 +303,7 @@ export function useVault(
     setRevision(revision);
     setLastSyncedAt(syncedAt ?? null);
     setSyncStatus("synced");
-    setData(normalized);
+    setData(normalized as VaultDataWithItems);
     setMode("open");
   }
 
@@ -612,9 +620,16 @@ export function useVault(
     try {
       validateVaultData(next);
 
-      const normalized = normalizeVaultData(next);
+      if (next.version === 3 && !canWriteSchemaV3(next)) {
+        throw new Error("Ghi schema V3 chưa được kích hoạt cho bản dựng này.");
+      }
 
-      validateV2Data(normalized);
+      const normalized = next.version === 3
+        ? next
+        : normalizeVaultData(next);
+
+      if (normalized.version === 3) validateV3Data(normalized);
+      else validateV2Data(normalized);
 
       const stored = resolveStoredData(
         normalized,
@@ -633,6 +648,7 @@ export function useVault(
       const revision = await storage.save(
         encrypted,
         current.revision,
+        current.schemaVersion,
       );
 
       if (operation !== generation.current) {
@@ -652,7 +668,7 @@ export function useVault(
       setLastSyncedAt(Date.now());
       setSyncStatus("synced");
 
-      setData(normalized);
+       setData(normalized);
 
       return true;
     } catch (cause) {
@@ -692,31 +708,26 @@ export function useVault(
    */
   const exportBackupSubset = async (ids: string[]) => {
     return securityOperation(async (current, check) => {
-      if (!Array.isArray(ids) || ids.length === 0) {
-        throw new Error("Chưa chọn item để sao lưu.");
-      }
-      const selected = new Set(ids);
-      const source = current.session.data as VaultDataV2;
-      const items = source.items
-        .filter((item) => selected.has(item.id))
-        .map((item) => {
-          if (item.type === "password" && item.totpId && !selected.has(item.totpId)) {
-            const next = { ...item };
-            delete next.totpId;
-            return next;
-          }
-          if (item.type === "recovery_codes") {
-            const next = { ...item };
-            if (next.passwordId && !selected.has(next.passwordId)) delete next.passwordId;
-            if (next.totpId && !selected.has(next.totpId)) delete next.totpId;
-            return next;
-          }
-          return item;
-        });
-      const subset: VaultDataV2 = { version: 2, items };
-      validateV2Data(subset);
+      const source = current.session.data as VaultDataV2 | VaultDataV3;
+      const subset = selectBackupSubset(source, ids);
       const stored = resolveStoredData(subset, current.schemaVersion);
       validateVaultData(stored);
+      const encrypted = await sealVault(current.session, stored);
+      check();
+      return createBackup(encrypted);
+    });
+  };
+
+  const exportBackupProject = async (projectId: string) => {
+    return securityOperation(async (current, check) => {
+      const source = current.session.data;
+      if (typeof source !== "object" || source === null ||
+          (source as { version?: unknown }).version !== 3) {
+        throw new Error("Backup Project yêu cầu schema V3.");
+      }
+      const data = source as VaultDataV3;
+      const subset = selectBackupProject(data, projectId);
+      const stored = resolveStoredData(subset, current.schemaVersion);
       const encrypted = await sealVault(current.session, stored);
       check();
       return createBackup(encrypted);
@@ -731,12 +742,13 @@ export function useVault(
       validateVaultData(imported.data);
       validateVaultData(current.session.data);
       const result = mergeBackupData(
-        normalizeVaultData(current.session.data),
-        normalizeVaultData(imported.data),
+        current.session.data as VaultData,
+        imported.data as VaultData,
       );
-      if (result.added > 0) {
-        const merged = normalizeVaultData(result.data);
-        validateV2Data(merged);
+      if (result.added > 0 || result.changed) {
+        const merged = result.data;
+        if (merged.version === 3) validateV3Data(merged);
+        else validateV2Data(merged);
         const stored = resolveStoredData(
           merged,
           current.schemaVersion,
@@ -746,17 +758,18 @@ export function useVault(
           stored,
         );
         markWrite();
-        const revision = await storage.save(encrypted, current.revision);
+         const revision = await storage.save(encrypted, current.revision, merged.version);
         check();
         active.current = {
-          session: { ...current.session, data: merged },
+           session: { ...current.session, data: merged },
           revision,
-          schemaVersion: current.schemaVersion,
+           schemaVersion: merged.version,
         };
         setRevision(revision);
         setLastSyncedAt(Date.now());
         setSyncStatus("synced");
-        setData(merged);
+          setData(merged);
+          setSchemaVersion(merged.version);
       }
       return { added: result.added, duplicates: result.duplicates, conflicts: result.conflicts };
     });
@@ -778,7 +791,7 @@ export function useVault(
       const rotated = await rekeyVault(verified.data, newPassword);
       check();
       markWrite();
-      await storage.save(rotated.envelope, current.revision);
+       await storage.save(rotated.envelope, current.revision, current.schemaVersion);
       // Only discard the offline copy after the new envelope is durably saved.
       // On a failed save the old encrypted snapshot remains recoverable.
       if (!preview) {
@@ -831,6 +844,7 @@ export function useVault(
           const revision = await storage.save(
             encrypted,
             current.revision,
+            2,
           );
 
           check();
@@ -856,10 +870,49 @@ export function useVault(
     [securityOperation, storage],
   );
 
+  const migrateToV3 = useCallback(
+    async (): Promise<boolean> =>
+      securityOperation(
+        async (current, check, markWrite) => {
+          if (!canPersistSchemaV3() || current.schemaVersion === 3) {
+            throw new Error("Ghi schema V3 chưa được kích hoạt cho bản dựng này.");
+          }
+
+          const stored = await storage.read();
+          check();
+          if (!stored || stored.revision !== current.revision) {
+            throw new Error("Vault đã thay đổi. Hãy mở khóa lại trước khi di chuyển.");
+          }
+
+          const migrated = migrateVaultDataToV3(current.session.data);
+          if (!canWriteSchemaV3(migrated)) {
+            throw new Error("Dữ liệu không đủ điều kiện ghi schema V3.");
+          }
+          const encrypted = await sealVault(current.session, migrated);
+          markWrite();
+          const revision = await storage.save(encrypted, current.revision, 3);
+          check();
+
+          active.current = {
+            session: { ...current.session, data: migrated },
+            revision,
+            schemaVersion: 3,
+          };
+          setRevision(revision);
+          setLastSyncedAt(Date.now());
+          setSyncStatus("synced");
+          setSchemaVersion(3);
+          setData(migrated);
+          return true;
+        },
+      ),
+    [securityOperation, storage],
+  );
+
   const readData = useCallback(
-    (): VaultDataV2 | null =>
+    (): VaultDataWithItems | null =>
       (active.current?.session.data as
-        | VaultDataV2
+        | VaultDataWithItems
         | undefined) ?? null,
     [],
   );
@@ -877,6 +930,7 @@ export function useVault(
         canUse: () => canUse(),
         isBusy: () => isBusy(),
         migrateToV2: () => migrateToV2(),
+        migrateToV3: () => migrateToV3(),
       })),
     [
       readData,
@@ -884,6 +938,7 @@ export function useVault(
       canUse,
       isBusy,
       migrateToV2,
+      migrateToV3,
     ],
   );
 
@@ -971,6 +1026,7 @@ export function useVault(
     syncStatus,
     syncStatusLabel: !isOnline ? "Ngoại tuyến" : syncStatus === "synced" ? "Đã đồng bộ" : syncStatus === "saving" ? "Đang lưu" : syncStatus === "offline" ? "Ngoại tuyến" : syncStatus === "conflict" ? "Xung đột revision" : syncStatus === "error" ? "Lỗi kết nối" : "Chưa xác định",
     v2WriteEnabled: canPersistSchemaV2(),
+    v3WriteEnabled: canPersistSchemaV3(),
     mode,
     data,
     busy,
@@ -987,6 +1043,7 @@ export function useVault(
     commit,
     exportBackup,
     exportBackupSubset,
+    exportBackupProject,
     restoreBackup,
     changeMasterPassword,
     canUse,

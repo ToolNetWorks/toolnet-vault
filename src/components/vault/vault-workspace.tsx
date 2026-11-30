@@ -10,6 +10,7 @@ import { getVaultStatistics } from "@/modules/dashboard/utils/vault-statistics";
 import { useCloseOnBackground } from "./private-item-ui";
 import type { NavigationTarget } from "@/components/layout/vault-navigation";
 import { canQuickCreate } from "@/components/layout/vault-navigation";
+import type { ProjectLocation } from "@/modules/projects/components/project-workspace";
 
 import type { VaultTab } from "@/components/layout/tabs";
 
@@ -30,7 +31,7 @@ import {
 } from "@/core/vault/data";
 
 import type {
-  VaultDataV2,
+  VaultDataWithItems,
   VaultItemType,
 } from "@/core/vault/data";
 
@@ -73,7 +74,7 @@ interface WorkspaceProps {
 }
 
 interface AccountListProps {
-  data: VaultDataV2;
+  data: VaultDataWithItems;
   vault: VaultController;
   initialAccountId?: string;
   initialAction?: DashboardAction;
@@ -518,6 +519,7 @@ export function VaultWorkspace({
 
 function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain, version, onNavigate, navigationTarget, onReturnFromTarget }: WorkspaceProps & { vault: VaultController }) {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [projectLocation, setProjectLocation] = useState<ProjectLocation | null>(null);
   const searchReturnFocus = useRef<HTMLElement | null>(null);
   const canUse = vault.canUse;
   const facets = useMemo(() => getVaultStatistics(vault.data!), [vault.data]);
@@ -591,6 +593,8 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
           }}
           navigationTarget={navigationTarget}
           onReturnFromTarget={onReturnFromTarget}
+          projectLocation={projectLocation}
+          onProjectLocation={setProjectLocation}
         />
       )}
 

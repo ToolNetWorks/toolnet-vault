@@ -1,11 +1,23 @@
 export const MAX_ITEMS = 1000;
 
+export const MAX_PROJECTS = 250;
+
+export const MAX_PROJECT_MEMBERSHIPS = 5000;
+
+export const MAX_ITEM_RELATIONSHIPS = 5000;
+
 export const MAX_VAULT_PLAINTEXT_BYTES =
   2 * 1024 * 1024;
 
 export const MAX_ITEM_BYTES = 256 * 1024;
 
 export const MAX_TITLE_BYTES = 200;
+
+export const MAX_PROJECT_DESCRIPTION_BYTES = 8000;
+
+export const MAX_ICON_BYTES = 100;
+
+export const MAX_COLOR_BYTES = 20;
 
 export const MAX_SHORT_TEXT_BYTES = 200;
 
@@ -51,6 +63,9 @@ export const MAX_SSH_KEY_BYTES = 16 * 1024;
 
 export const VAULT_LIMITS = {
   maxItems: MAX_ITEMS,
+  maxProjects: MAX_PROJECTS,
+  maxProjectMemberships: MAX_PROJECT_MEMBERSHIPS,
+  maxItemRelationships: MAX_ITEM_RELATIONSHIPS,
   maxVaultPlaintextBytes: MAX_VAULT_PLAINTEXT_BYTES,
   maxItemBytes: MAX_ITEM_BYTES,
   maxCiphertextStringBytes: 4 * 1024 * 1024,

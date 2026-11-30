@@ -1,4 +1,4 @@
-import type { VaultDataV2, VaultItem, VaultItemType } from "@/core/vault/schema/types";
+import type { VaultDataWithItems, VaultItem, VaultItemType } from "@/core/vault/schema/types";
 import { itemTitle } from "@/core/vault/selectors/selectors";
 import { parseEnv } from "@/modules/environment/utils/env-parser";
 
@@ -38,13 +38,19 @@ export interface SearchEntry {
   normalized: SearchFields;
 }
 
-export function buildSearchIndex(data: VaultDataV2): SearchEntry[] {
+export function buildSearchIndex(data: VaultDataWithItems): SearchEntry[] {
   return data.items.map((item) => {
-    const fields = searchableFields(item);
+    const projects = data.version === 3
+      ? data.memberships
+        .filter((membership) => membership.itemId === item.id)
+        .map((membership) => data.projects.find((project) => project.id === membership.projectId)?.name ?? "")
+        .filter(Boolean)
+      : [];
+    const fields = searchableFields(item, projects);
     return {
       id: item.id, type: item.type, title: fields.title, metadata: fields.display.filter(Boolean).join(" · "),
       favorite: item.favorite, updatedAt: item.updatedAt, category: normalizeSearchText(item.category),
-      projects: projectFields(item).map(normalizeSearchText), tags: (item.tags ?? []).map(normalizeSearchText),
+      projects: [...projectFields(item), ...projects].map(normalizeSearchText), tags: (item.tags ?? []).map(normalizeSearchText),
       normalized: { title: normalizeSearchText(fields.title), preferred: fields.preferred.map(normalizeSearchText), project: fields.project.map(normalizeSearchText), other: fields.other.map(normalizeSearchText), display: [] },
     };
   });
@@ -79,7 +85,7 @@ export function normalizeSearchText(value: string): string {
 }
 
 export function searchVault(
-  data: VaultDataV2,
+  data: VaultDataWithItems,
   query: string,
   filters: SearchFilters = {},
 ): SearchResult[] {
@@ -112,26 +118,27 @@ function projectFields(item: VaultItem): string[] {
   return [item.project ?? "", item.type === "environment" ? item.projectName : ""].filter(Boolean);
 }
 
-function searchableFields(item: VaultItem): SearchFields {
+function searchableFields(item: VaultItem, projects: string[] = []): SearchFields {
   const title = itemTitle(item);
+  const project = [...projectFields(item), ...projects];
   switch (item.type) {
     case "totp":
-      return { title, preferred: [], project: [item.project ?? ""], other: [item.issuer, item.account, item.category, ...(item.tags ?? [])], display: [item.category, item.project ?? ""] };
+      return { title, preferred: [], project, other: [item.issuer, item.account, item.category, ...(item.tags ?? [])], display: [item.category, ...project] };
     case "password":
-      return { title, preferred: [item.serviceName], project: [item.project ?? ""], other: [item.username, item.email, item.websiteUrl, item.category, ...(item.tags ?? [])], display: [item.serviceName, item.username, item.project ?? ""] };
+      return { title, preferred: [item.serviceName], project, other: [item.username, item.email, item.websiteUrl, item.category, ...(item.tags ?? [])], display: [item.serviceName, item.username, ...project] };
     case "api_key":
-      return { title, preferred: [item.provider], project: [item.project ?? ""], other: [item.keyName, item.environment, item.category, ...(item.tags ?? [])], display: [item.provider, item.project ?? "", item.environment] };
+      return { title, preferred: [item.provider], project, other: [item.keyName, item.environment, item.category, ...(item.tags ?? [])], display: [item.provider, ...project, item.environment] };
     case "ssh":
-      return { title, preferred: [item.provider], project: [item.project ?? ""], other: [item.serverName, item.host, item.hostname ?? "", item.ipv4 ?? "", item.ipv6 ?? "", item.username, item.region, item.operatingSystem ?? "", item.osVersion ?? "", item.category, ...(item.tags ?? [])], display: [item.provider, item.region, item.project ?? ""] };
+      return { title, preferred: [item.provider], project, other: [item.serverName, item.host, item.hostname ?? "", item.ipv4 ?? "", item.ipv6 ?? "", item.username, item.region, item.operatingSystem ?? "", item.osVersion ?? "", item.category, ...(item.tags ?? [])], display: [item.provider, item.region, ...project] };
     case "environment": {
       const keys = parseEnv(item.rawContent).variables.filter((variable) => variable.keyValid).map((variable) => variable.key);
-      return { title, preferred: [item.serviceName ?? ""], project: [item.projectName, item.project ?? ""], other: [item.environment, item.filename, item.relativePath ?? "", item.category, ...keys, ...(item.tags ?? [])], display: [item.projectName || item.project, item.serviceName ?? "", item.environment, item.filename] };
+      return { title, preferred: [item.serviceName ?? ""], project: [item.projectName, ...project], other: [item.environment, item.filename, item.relativePath ?? "", item.category, ...keys, ...(item.tags ?? [])], display: [item.projectName || item.project, ...project, item.serviceName ?? "", item.environment, item.filename] };
     }
     case "secure_note":
-      return { title, preferred: [], project: [item.project ?? ""], other: [item.category, ...(item.tags ?? [])], display: [item.category, item.project ?? ""] };
+      return { title, preferred: [], project, other: [item.category, ...(item.tags ?? [])], display: [item.category, ...project] };
     case "recovery_codes":
-      return { title, preferred: [item.provider ?? "", item.service], project: [item.project ?? ""], other: [item.account, item.username ?? "", item.email ?? "", item.category, ...(item.tags ?? [])], display: [item.provider || item.service, item.account, item.project ?? ""] };
+      return { title, preferred: [item.provider ?? "", item.service], project, other: [item.account, item.username ?? "", item.email ?? "", item.category, ...(item.tags ?? [])], display: [item.provider || item.service, item.account, ...project] };
     case "custom":
-      return { title, preferred: [], project: [item.project ?? ""], other: [item.category, ...item.fields.flatMap((field) => [field.label ?? "", field.key]), ...(item.tags ?? [])], display: [item.category, item.project ?? ""] };
+      return { title, preferred: [], project, other: [item.category, ...item.fields.flatMap((field) => [field.label ?? "", field.key]), ...(item.tags ?? [])], display: [item.category, ...project] };
   }
 }

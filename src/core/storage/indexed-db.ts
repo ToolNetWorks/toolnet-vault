@@ -127,7 +127,9 @@ export async function readLocalVault():
 export async function saveLocalVault(
   envelope: VaultEnvelope,
   expectedRevision: number,
+  _schemaVersion?: number,
 ): Promise<number> {
+  void _schemaVersion;
   validateEnvelope(envelope);
 
   if (

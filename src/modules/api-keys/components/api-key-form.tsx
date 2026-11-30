@@ -1,4 +1,5 @@
 "use client";
+import { ProjectField } from "@/components/vault/project-form-context";
 
 import {
   useState,
@@ -489,23 +490,7 @@ export function ApiKeyForm({
             }
           />
 
-          <label htmlFor="ak-project">Project</label>
-          <input
-            id="ak-project"
-            list="api-project-options"
-            value={form.project}
-            maxLength={200}
-            disabled={busy}
-            onChange={(event) =>
-              set("project", event.target.value)
-            }
-          />
-
-          <datalist id="api-project-options">
-            {projects.map((project) => (
-              <option key={project} value={project} />
-            ))}
-          </datalist>
+          <ProjectField id="ak-project" value={form.project} options={projects} disabled={busy} onChange={(project) => set("project", project)} />
 
           <label htmlFor="ak-tags">
             Tags (phân cách bằng dấu phẩy)

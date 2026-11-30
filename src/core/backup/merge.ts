@@ -9,11 +9,21 @@ import {
 
 import {
   MAX_ID_BYTES,
+  MAX_ITEM_RELATIONSHIPS,
   MAX_ITEMS,
+  MAX_PROJECT_MEMBERSHIPS,
+  MAX_PROJECTS,
 } from "../vault/schema/limits";
+
+import { newVaultId } from "../vault/operations/id";
+
+import { migrateVaultDataToV3 } from "../vault/migrations/projects";
+
+import { validateV3Data } from "../vault/validation/validate";
 
 import type {
   VaultData,
+  VaultDataV3,
   VaultItem,
 } from "../vault/schema/types";
 
@@ -22,6 +32,127 @@ export interface MergeResult {
   added: number;
   duplicates: number;
   conflicts: number;
+  changed?: boolean;
+}
+
+function sameProject(left: unknown, right: unknown): boolean {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function mergeProjectVaultData(
+  current: VaultData,
+  incoming: VaultData,
+): MergeResult {
+  const base = migrateVaultDataToV3(current);
+  const source = migrateVaultDataToV3(incoming);
+  assertRestorableItems(source.items);
+
+  const projects = [...base.projects];
+  const items = [...base.items];
+  const memberships = [...base.memberships];
+  const relationships = [...base.relationships];
+  const projectIdMap = new Map<string, string>();
+  const itemIdMap = new Map<string, string>();
+  let added = 0;
+  let duplicates = 0;
+  let conflicts = 0;
+  let changed = false;
+
+  for (const project of source.projects) {
+    const existing = projects.find((candidate) => candidate.id === project.id);
+    if (existing && sameProject(existing, project)) {
+      projectIdMap.set(project.id, existing.id);
+      continue;
+    }
+
+    let id = project.id;
+    if (projects.some((candidate) => candidate.id === id)) {
+      do id = newVaultId();
+      while (projects.some((candidate) => candidate.id === id));
+    }
+    projects.push({ ...project, id });
+    projectIdMap.set(project.id, id);
+    changed = true;
+  }
+
+  for (const item of source.items) {
+    const existingById = items.find((candidate) => candidate.id === item.id);
+    if (existingById) {
+      if (existingById.type === item.type && fingerprint(existingById) === fingerprint(item)) {
+        itemIdMap.set(item.id, existingById.id);
+        duplicates += 1;
+      } else {
+        conflicts += 1;
+      }
+      continue;
+    }
+
+    const identityMatch = items.find((candidate) => identity(candidate) === identity(item));
+    if (identityMatch) {
+      if (identityMatch.type === item.type && fingerprint(identityMatch) === fingerprint(item)) {
+        itemIdMap.set(item.id, identityMatch.id);
+        duplicates += 1;
+      } else {
+        conflicts += 1;
+      }
+      continue;
+    }
+
+    if (items.length >= MAX_ITEMS) {
+      throw new Error("Vượt quá giới hạn mục Vault. Backup chưa được lưu.");
+    }
+    items.push(item);
+    itemIdMap.set(item.id, item.id);
+    added += 1;
+    changed = true;
+  }
+
+  const membershipKeys = new Set(
+    memberships.map((membership) => `${membership.projectId}\u0000${membership.itemId}`),
+  );
+  for (const membership of source.memberships) {
+    const projectId = projectIdMap.get(membership.projectId);
+    const itemId = itemIdMap.get(membership.itemId);
+    if (!projectId || !itemId) continue;
+    const key = `${projectId}\u0000${itemId}`;
+    if (!membershipKeys.has(key)) {
+      memberships.push({ projectId, itemId });
+      membershipKeys.add(key);
+      changed = true;
+    }
+  }
+
+  const relationshipKeys = new Set(
+    relationships.map((relationship) =>
+      `${relationship.sourceId}\u0000${relationship.targetId}\u0000${relationship.type}`),
+  );
+  for (const relationship of source.relationships) {
+    const sourceId = itemIdMap.get(relationship.sourceId);
+    const targetId = itemIdMap.get(relationship.targetId);
+    if (!sourceId || !targetId || sourceId === targetId) continue;
+    const key = `${sourceId}\u0000${targetId}\u0000${relationship.type}`;
+    if (!relationshipKeys.has(key)) {
+      relationships.push({ ...relationship, sourceId, targetId });
+      relationshipKeys.add(key);
+      changed = true;
+    }
+  }
+
+  if (projects.length > MAX_PROJECTS ||
+      memberships.length > MAX_PROJECT_MEMBERSHIPS ||
+      relationships.length > MAX_ITEM_RELATIONSHIPS) {
+    throw new Error("Backup vượt giới hạn Project hoặc relationship.");
+  }
+
+  const data: VaultDataV3 = {
+    version: 3,
+    items,
+    projects,
+    memberships,
+    relationships,
+  };
+  validateV3Data(data);
+  return { data, added, duplicates, conflicts, changed };
 }
 
 /**
@@ -193,6 +324,10 @@ export function mergeBackupData(
 ): MergeResult {
   validateVaultData(current);
   validateVaultData(incoming);
+
+  if (current.version === 3 || incoming.version === 3) {
+    return mergeProjectVaultData(current, incoming);
+  }
 
   const base = normalizeVaultData(current);
   const source = normalizeVaultData(incoming);
