@@ -3,7 +3,7 @@ import { itemTitle } from "@/core/vault/selectors/selectors";
 import { itemService } from "@/modules/projects/utils/workspace";
 import { buildSearchIndex, normalizeSearchText, searchIndex } from "@/modules/global-search/utils/search-engine";
 
-export const SERVICE_PROVIDERS = ["GitHub", "GitLab", "Neon", "Turso", "Aiven", "Supabase", "Cloudflare", "Vercel", "Render", "Railway", "Northflank", "Telegram", "OpenAI", "Gemini", "Hugging Face", "VPS", "Custom Provider"] as const;
+export const SERVICE_PROVIDERS = ["GitHub", "GitLab", "Neon", "Turso", "Aiven", "Supabase", "Cloudflare", "Vercel", "Render", "Railway", "Northflank", "DigitalOcean", "AWS", "Google Cloud", "Azure", "Telegram", "OpenAI", "Gemini", "OpenRouter", "Hugging Face", "Docker", "Ubuntu", "Debian", "Linux", "MySQL", "PostgreSQL", "Redis", "VPS", "Custom Provider"] as const;
 export const RELATIONSHIP_LABELS: Record<ItemRelationshipType, string> = { related_to: "Liên quan", authenticates: "Xác thực 2FA", recovery_for: "Khôi phục cho", credential_for: "Thông tin đăng nhập", token_for: "Token cho", environment_for: "Môi trường cho", hosted_on: "Lưu trữ trên", database_for: "Database cho", depends_on: "Phụ thuộc" };
 export interface LinkFilters { query?: string; projectId?: string; provider?: string; type?: VaultItemType | "all"; favorite?: boolean; unlinked?: boolean }
 export function relationshipEndpoints(data: VaultDataV3, sourceId: string, targetId: string, type: ItemRelationshipType) {

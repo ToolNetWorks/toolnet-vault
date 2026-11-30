@@ -57,7 +57,7 @@ export async function runUnifiedItemSmoke({ page, db, browserClick, browserInput
     ["VPS", "Host & SSH", "#ssh-host", ""],
   ];
   for (const [provider, label, selector, expected] of templates) {
-    await click("Thêm mục"); await select("#quick-provider", provider); await click(label, ".project-type-picker button");
+    await click("Thêm mới"); await select("#quick-provider", provider); await click(label, ".project-type-picker button");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('.unified-item-form'))`), "template opens shared form");
     assert.equal(await page.evaluate(`document.querySelectorAll('.item-form-section').length`), 5);
     assert.equal(await page.evaluate(`document.querySelector('.item-form-section.item-advanced:last-child').open`), false);
@@ -69,7 +69,7 @@ export async function runUnifiedItemSmoke({ page, db, browserClick, browserInput
   }
   assert.equal(db.getRevision(), beforeTemplates, "Opening and discarding templates never writes");
 
-  await click("Thêm mục"); await click("Tài khoản & mật khẩu", ".project-type-picker button");
+  await click("Thêm mới"); await click("Tài khoản & mật khẩu", ".project-type-picker button");
   await click("Lưu mật khẩu", 'button[type="submit"]');
   assert.equal(await page.evaluate(`Boolean(document.querySelector('.unified-item-form :invalid'))`), true);
   assert.equal(db.getRevision(), beforeTemplates, "Required-field validation cannot write");

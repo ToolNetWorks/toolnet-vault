@@ -10,7 +10,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   const select = (selector, value) => browserSelect(page, selector, value);
   const body = (text) => page.evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`);
   const dialogClosed = () => waitFor(() => page.evaluate(`!document.querySelector('[role="dialog"]')`), "project sheet closed");
-  const openA = async () => { await click("Workspace A", ".project-card-open"); await waitFor(() => body("Liên kết mục có sẵn"), "project A opened"); };
+  const openA = async () => { await click("Workspace A", ".project-card-open"); await waitFor(() => body("Liên kết dữ liệu"), "project A opened"); };
   const back = async () => { await click("Quay lại", '.project-workspace button[aria-label="Quay lại"]'); await waitFor(() => page.evaluate(`Boolean(document.querySelector('.project-index'))`), "project list returned"); };
   const filter = async (label) => { await click("Bộ lọc dự án", 'button[aria-label="Bộ lọc dự án"]'); await click(label, '[role="radio"]'); await click("Xong", '.project-filter-sheet button'); };
   const close = () => click("Đóng chi tiết", 'button[aria-label="Đóng chi tiết"]');
@@ -71,18 +71,18 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   await openA();
 
   // All eight types render in a single project, without mandatory subpages.
-  await select('select[aria-label="Chế độ xem Project"]', "type");
+  await click("Theo loại dữ liệu", ".project-view-segment button");
   assert.equal(await page.evaluate(`document.querySelectorAll('.project-item-group').length`), 8);
   await click("Authenticator", ".project-item-group > summary");
   assert.equal(await page.evaluate(`[...document.querySelectorAll('.project-item-group')].find(el => el.querySelector('summary').innerText.includes('Authenticator')).open`), false);
   await click("Authenticator", ".project-item-group > summary");
-  await select('select[aria-label="Chế độ xem Project"]', "service");
+  await click("Theo dịch vụ", ".project-view-segment button");
   assert.equal(await body("Chưa có nhóm dịch vụ"), true, "Provider metadata never auto-merges accounts into service groups");
-  await select('select[aria-label="Chế độ xem Project"]', "type");
+  await click("Theo loại dữ liệu", ".project-view-segment button");
   assert.equal(await body("Synthetic-project-password-2026!"), false, "Project list masks credentials");
-  await input('input[aria-label="Tìm mục trong Project"]', "Synthetic-project-password-2026!");
+  await input('input[aria-label="Tìm trong Project"]', "Synthetic-project-password-2026!");
   assert.equal(await page.evaluate(`document.querySelectorAll('.project-item-row').length`), 0, "Item search cannot find a secret");
-  await input('input[aria-label="Tìm mục trong Project"]', "");
+  await input('input[aria-label="Tìm trong Project"]', "");
 
   // Shared list and editing reuse one original credential.
   await page.evaluate(`[...document.querySelectorAll('.project-item-row')].find(el => el.innerText.includes('Workspace shared account')).querySelector('.project-shared').click()`);
@@ -92,16 +92,17 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   await click("Workspace shared account", ".project-item-open");
   assert.equal(await body("Synthetic-project-password-2026!"), false, "Existing password detail defaults to masked");
   await click("Chỉnh sửa", '[role="dialog"] button');
+  assert.equal(await page.evaluate(`Boolean(document.querySelector('[role="dialog"] .project-shared-notice'))`), true, "Shared editing notice is visible inside the active editor");
   await input("#pw-password", "Updated-synthetic-shared-credential!");
   before = db.getRevision(); await click("Lưu mật khẩu", 'button[type="submit"]'); await dialogClosed(); await revision(before, "edit shared credential");
-  assert.equal(await body("Liên kết mục có sẵn"), true, "Editing returns to the same project");
+  assert.equal(await body("Liên kết dữ liệu"), true, "Editing returns to the same project");
   assert.equal(inspect().sharedCredentialUpdated, true);
   await back(); await click("Workspace B", ".project-card-open");
-  await select('select[aria-label="Chế độ xem Project"]', "type");
+  await click("Theo loại dữ liệu", ".project-view-segment button");
   assert.equal(await body("Workspace shared account"), true);
 
   // Multi-select link state survives search/type changes, with one commit.
-  await click("Liên kết mục có sẵn");
+  await click("Liên kết dữ liệu");
   const sharedChecked = await page.evaluate(`[...document.querySelectorAll('.project-link-row')].find(el => el.innerText.includes('Workspace shared account')).querySelector('input').checked`);
   assert.equal(sharedChecked, true);
   await input('input[aria-label="Tìm mục trong toàn Vault"]', "Workspace unassigned note");
@@ -109,13 +110,14 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   await input('input[aria-label="Tìm mục trong toàn Vault"]', "");
   await select('select[aria-label="Lọc loại dữ liệu"]', "api_key");
   await page.evaluate(`document.querySelector('.project-link-row input').click()`);
-  before = db.getRevision(); await click("Lưu liên kết (2)"); await dialogClosed(); await revision(before, "bulk link");
+  before = db.getRevision(); await click("Xác nhận", ".project-link-confirm button"); await dialogClosed(); await revision(before, "bulk link");
   assert.equal(await body("Workspace unassigned note"), true);
-  before = db.getRevision(); await click("Gỡ liên kết Workspace unassigned note", 'button[aria-label="Gỡ liên kết Workspace unassigned note"]'); await revision(before, "unlink");
+  await click("Thao tác với Workspace unassigned note", 'button[aria-label="Thao tác với Workspace unassigned note"]');
+  before = db.getRevision(); await click("Gỡ khỏi Project", ".project-item-action-list button"); await revision(before, "unlink");
   assert.equal(inspect().items.some((item) => item.title === "Workspace unassigned note"), true);
 
   // Add sheets offer all types and use the existing forms with a fixed project.
-  await click("Thêm mục");
+  await click("Thêm mới");
   assert.equal(await page.evaluate(`document.querySelectorAll('.project-type-picker > button').length`), 8);
   await click("Tài khoản & mật khẩu", ".project-type-picker > button");
   assert.equal(await page.evaluate(`document.querySelector('.project-form-notice').innerText.includes('Workspace B')`), true);
@@ -128,7 +130,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   const b = created.projects.find((project) => project.name === "Workspace B");
   assert.equal(created.memberships.some((link) => link.projectId === b.id && link.itemId === added.id), true);
 
-  await click("Thêm mục"); await click("Authenticator", ".project-type-picker > button");
+  await click("Thêm mới"); await click("Authenticator", ".project-type-picker > button");
   await input("#issuer", "Workspace added TOTP"); await input("#account", "synthetic@example.test"); await input("#secret", "JBSWY3DPEHPK3PXP");
   before = db.getRevision(); await click("Lưu tài khoản", 'button[type="submit"]'); await dialogClosed(); await revision(before, "create TOTP plus membership");
   await click("Workspace added TOTP", ".project-item-open");
@@ -144,7 +146,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
     { label: "Ghi chú bảo mật", title: "Workspace added note", save: "Lưu ghi chú", fields: [["#note-title", "Workspace added note"], ["#note-content", "synthetic-project-note"]] },
   ];
   for (const entry of remainingTypes) {
-    await click("Thêm mục"); await click(entry.label, ".project-type-picker > button");
+    await click("Thêm mới"); await click(entry.label, ".project-type-picker > button");
     assert.equal(await page.evaluate(`document.querySelector('.project-form-notice').innerText.includes('Workspace B')`), true);
     if (entry.label === "Environment Variables") assert.equal(await page.evaluate(`document.querySelector('#env-project-name').value`), "Workspace B");
     for (const [selector, value] of entry.fields) await input(selector, value);
@@ -159,7 +161,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   assert.equal(new Set(allCreated.items.filter((item) => item.title.startsWith("Workspace added")).map((item) => item.type)).size, 8, "Every module form creates its item in the workspace");
   await runUnifiedItemSmoke({ page, db, browserClick, browserInput, browserSelect, waitFor, inspect, dialogs });
   await runSmartLinkingSmoke({ page, db, browserClick, browserInput, browserSelect, waitFor, inspect, networkPayloads });
-  await select('select[aria-label="Chế độ xem Project"]', "type");
+  await click("Theo loại dữ liệu", ".project-view-segment button");
   await click("Workspace added note", ".project-item-open");
   before = db.getRevision(); await click("Xóa", '.danger-button'); await dialogClosed(); await revision(before, "delete original item returns to project");
   assert.equal(await page.evaluate(`document.querySelector('.project-workspace h1')?.innerText`), "Workspace B");
@@ -167,7 +169,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   // Mobile sizing and tab navigation retain the same open Vault session/project.
   await page.command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   assert.equal(await page.evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, "iPhone workspace must not overflow horizontally");
-  await click("Thêm mục");
+  await click("Thêm mới");
   assert.equal(await page.evaluate(`document.querySelector('[role="dialog"]').getBoundingClientRect().width <= innerWidth`), true);
   await close();
   await click("Cài đặt", ".mobile-navigation button");
@@ -179,7 +181,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   assert.equal(await page.evaluate(`Boolean(document.querySelector('#master-password'))`), false);
   await page.command("Emulation.clearDeviceMetricsOverride");
   await back(); await click("Mục chưa thuộc dự án", '.unclassified-row');
-  await select('select[aria-label="Chế độ xem Project"]', "type");
+  await click("Theo loại dữ liệu", ".project-view-segment button");
   assert.equal(await body("Workspace unassigned note"), true);
   await back(); await openA();
 
@@ -223,7 +225,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   await click("Workspace A", ".project-card-open");
   await page.command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await page.evaluate(`document.documentElement.dataset.theme = "light"`);
-  await click("Thêm mục");
+  await click("Thêm mới");
   await waitFor(() => page.evaluate(`Boolean(document.querySelector('[role="dialog"]'))`), "add item bottom sheet");
   assert.equal(await page.evaluate(`document.querySelector('[role="dialog"]').getBoundingClientRect().width <= innerWidth`), true);
   await saveScreenshot("project-add-sheet-390-light");
@@ -239,8 +241,8 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   console.log(`Responsive visual smoke: PASS (375, 390, 430, 768, 1024, 1440px; Light/Dark; screenshots at ${screenshotDir}; isolated synthetic Vault data).`);
 
   // Background locking clears project sheets and drafts before reauthentication.
-  await waitFor(() => page.evaluate(`Boolean(document.querySelector('.project-workspace h1')?.innerText === "Workspace A" && [...document.querySelectorAll('.project-workspace button')].some((button) => button.innerText.includes("Thêm mục")) && !document.querySelector('[role="dialog"]'))`), "Project A restored after keyboard viewport check");
-  await click("Thêm mục");
+  await waitFor(() => page.evaluate(`Boolean(document.querySelector('.project-workspace h1')?.innerText === "Workspace A" && [...document.querySelectorAll('.project-workspace button')].some((button) => button.innerText.includes("Thêm mới")) && !document.querySelector('[role="dialog"]'))`), "Project A restored after keyboard viewport check");
+  await click("Thêm mới");
   await waitFor(() => page.evaluate(`Boolean(document.querySelector('[role="dialog"]'))`), "background-lock add item sheet");
   await waitFor(() => page.evaluate(`Boolean(document.querySelector('.project-type-picker'))`), "add item picker before background-lock test");
   await click("Tài khoản & mật khẩu", ".project-type-picker > button");
@@ -256,7 +258,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
 
   const beforeExpiry = db.getRevision();
   await page.evaluate(`window.__projectSmokeNow = Date.now; Date.now = () => window.__projectSmokeNow() + 86400000`);
-  await click("Thêm mục");
+  await click("Thêm mới");
   await waitFor(() => page.evaluate(`Boolean(document.querySelector('#master-password'))`), "expired project session auto-locks before opening a form");
   await page.evaluate(`Date.now = window.__projectSmokeNow; delete window.__projectSmokeNow`);
   assert.equal(db.getRevision(), beforeExpiry, "An expired session cannot write project data");

@@ -10,6 +10,7 @@ import { useItemLinks } from "./link-context";
 export const ItemDraftContext = createContext<{
   projects: Project[]; projectIds: string[]; setProjectIds: (ids: string[]) => void;
   items: VaultItem[]; links: ItemRelationship[]; linkedIds: string[]; setLinkedIds: (ids: string[]) => void;
+  shared?: boolean;
 } | null>(null);
 const alwaysUsable = () => true;
 
@@ -61,7 +62,9 @@ export function ItemForm({ title, busy, onClose, onSubmit, error, main, credenti
   title: string; busy: boolean; onClose: () => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   error?: string; main: ReactNode; credential: ReactNode; projects: ReactNode; linked?: ReactNode; advanced: ReactNode; saveLabel: string;
 }) {
+  const draft = useContext(ItemDraftContext);
   return <PrivateSheet title={title} onClose={onClose}>
+    {draft?.shared && <p className="project-shared-notice">Thay đổi này áp dụng cho tất cả Projects đang sử dụng mục này.</p>}
     <form className="vault-form password-form unified-item-form" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} onSubmit={onSubmit} onInvalidCapture={(event) => {
       // Native validation must focus an invalid field even inside a collapsed section.
       let parent = (event.target as HTMLElement).parentElement;

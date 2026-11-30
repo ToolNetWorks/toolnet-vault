@@ -38,18 +38,18 @@ function inputOf<T extends VaultItem>(item: T): Omit<T, "id" | "createdAt" | "up
 }
 
 /** Adapts the existing eight forms/details to the same session and return context. */
-export function ProjectItem({ vault, projectId, projectName, type, itemId, onClose, onOpen, related, template, startEditing = false, initialGenerator = false }: {
+export function ProjectItem({ vault, projectId, projectName, type, itemId, onClose, onOpen, related, template, groupId, groupProvider, startEditing = false, initialGenerator = false }: {
   vault: Vault; projectId?: string; projectName?: string; type: VaultItemType; itemId?: string;
   onClose: () => void; onOpen: (item: VaultItem) => void;
   related?: RelatedCreation;
-  template?: QuickTemplate; startEditing?: boolean; initialGenerator?: boolean;
+  template?: QuickTemplate; groupId?: string; groupProvider?: string; startEditing?: boolean; initialGenerator?: boolean;
 }) {
   const relatedProvider = useRelatedProvider();
   const [editing, setEditing] = useState(!itemId || startEditing);
   const [error, setError] = useState("");
   const [now] = useState(() => Date.now());
   const item = itemId ? vault.getItemById(itemId) : undefined;
-  const [projectIds, setProjectIds] = useState<string[]>(() => itemId ? vault.getItemProjects(itemId).map((project) => project.id) : [...new Set([
+  const [projectIds, setProjectIds] = useState<string[]>(() => itemId ? vault.getItemProjects(itemId).map((project) => project.id) : groupId && vault.data?.version === 3 ? [...(vault.data.serviceGroups?.find((group) => group.id === groupId)?.projectIds ?? (projectId ? [projectId] : []))] : [...new Set([
     ...(related?.projectIds ?? (projectId ? [projectId] : [])),
     ...(vault.data?.version === 3 && related?.groupId ? vault.data.serviceGroups?.find((group) => group.id === related.groupId)?.projectIds ?? [] : []),
   ])]);
@@ -69,7 +69,7 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
   async function save(input: NewVaultItem) {
     const ok = await perform(() => {
       if (vault.data?.version !== 3) return Promise.resolve(false);
-      return vault.commit(itemFormCandidate(vault.data, input, { itemId: item?.id, projectIds, linkedIds, related }));
+      return vault.commit(itemFormCandidate(vault.data, input, { itemId: item?.id, projectIds, linkedIds, related, groupId }));
     });
     if (!ok) throw new Error("Không thể lưu mục. Hãy thử lại sau khi mở khóa Vault.");
     onClose();
@@ -117,5 +117,6 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
       case "custom": content = <CustomItemDetail item={item} {...detailProps} error={error} />; break;
     }
   }
-  return <RelatedProviderContext.Provider value={template?.provider ?? relatedProvider}><QuickTemplateContext.Provider value={template}><CurrentProjectContext.Provider value={projectId}><ProjectFormContext.Provider value={projectName ?? ""}><ItemDraftContext.Provider value={{ projects: vault.getProjects(), projectIds, setProjectIds, items: (vault.data?.items ?? []).filter((entry) => entry.id !== itemId), links: vault.data?.version === 3 ? vault.data.relationships.filter((link) => link.sourceId === itemId || link.targetId === itemId) : [], linkedIds, setLinkedIds }}>{error && <p className="form-error" role="alert">{error}</p>}{content}</ItemDraftContext.Provider></ProjectFormContext.Provider></CurrentProjectContext.Provider></QuickTemplateContext.Provider></RelatedProviderContext.Provider>;
+  const shared = Boolean(item && vault.getItemProjects(item.id).length > 1);
+  return <RelatedProviderContext.Provider value={groupProvider ?? template?.provider ?? relatedProvider}><QuickTemplateContext.Provider value={template}><CurrentProjectContext.Provider value={projectId}><ProjectFormContext.Provider value={projectName ?? ""}><ItemDraftContext.Provider value={{ projects: vault.getProjects(), projectIds, setProjectIds, items: (vault.data?.items ?? []).filter((entry) => entry.id !== itemId), links: vault.data?.version === 3 ? vault.data.relationships.filter((link) => link.sourceId === itemId || link.targetId === itemId) : [], linkedIds, setLinkedIds, shared }}>{error && <p className="form-error" role="alert">{error}</p>}{content}</ItemDraftContext.Provider></ProjectFormContext.Provider></CurrentProjectContext.Provider></QuickTemplateContext.Provider></RelatedProviderContext.Provider>;
 }

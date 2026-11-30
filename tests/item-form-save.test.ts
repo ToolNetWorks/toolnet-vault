@@ -72,6 +72,19 @@ test("project selection preserves a service membership while moving between the 
   assert.equal(related.serviceMemberships!.some((link) => link.itemId === related.items.at(-1)!.id && link.groupId === groupId), true);
 });
 
+test("creating an item in a service group commits its item, project and group memberships together", () => {
+  let data = fixture();
+  data = saveServiceGroup(data, { name: "Neon Production", provider: "Neon", projectIds: data.projects.map((project) => project.id) });
+  const groupId = data.serviceGroups![0].id;
+  const next = itemFormCandidate(data, password, { projectIds: data.projects.map((project) => project.id), linkedIds: [], groupId });
+  const created = next.items.at(-1)!;
+  validateV3Data(next);
+  assert.equal(next.items.filter((item) => item.type === "password" && item.title === password.title).length, 1);
+  assert.deepEqual(next.memberships.filter((link) => link.itemId === created.id).map((link) => link.projectId), data.projects.map((project) => project.id));
+  assert.deepEqual(next.serviceMemberships?.filter((link) => link.itemId === created.id), [{ groupId, itemId: created.id }]);
+  assert.equal(data.items.some((item) => item.id === created.id), false, "candidate construction does not mutate the active Vault data");
+});
+
 test("all eight form types keep credential bytes with empty optional metadata and multiple projects", () => {
   const data = fixture();
   const inputs: NewVaultItem[] = [totp, password,

@@ -42,7 +42,7 @@ test("stable service groups keep same-provider accounts separate and share origi
   const original = data.items;
   const [production, staging] = data.serviceGroups!;
   assert.notEqual(production.id, staging.id);
-  assert.equal(SERVICE_PROVIDERS.length, 17);
+  for (const provider of ["GitHub", "Neon", "Cloudflare", "DigitalOcean", "PostgreSQL", "Custom Provider"]) assert.ok(SERVICE_PROVIDERS.includes(provider as typeof SERVICE_PROVIDERS[number]));
   const groups = serviceWorkspaceGroups(data, data.projects[0].id, data.items);
   assert.deepEqual(groups.find((group) => group.key === production.id)!.items.map((item) => item.id), [data.items[0].id]);
   assert.deepEqual(groups.find((group) => group.key === staging.id)!.items.map((item) => item.id), [data.items[1].id]);
