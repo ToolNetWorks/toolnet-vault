@@ -680,6 +680,7 @@ async function run() {
     TURSO_AUTH_TOKEN: expectedDbToken,
     VAULT_AUTO_LOCK_SECONDS: "300",
     VAULT_UI_PREVIEW: "false",
+    VAULT_MIN_WRITE_PROTOCOL: "2",
     NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE: "true",
     NEXT_TELEMETRY_DISABLED: "1",
   };
@@ -1402,6 +1403,7 @@ async function run() {
         origin: appUrl,
         "sec-fetch-site": "same-origin",
         "content-type": "application/json",
+        "x-toolnet-vault-write-protocol": "2",
       },
       body: JSON.stringify({ expectedRevision: currentRevision, envelope: JSON.parse(db.getVault()) }),
     });
@@ -1414,10 +1416,39 @@ async function run() {
         origin: appUrl,
         "sec-fetch-site": "same-origin",
         "content-type": "application/json",
+        "x-toolnet-vault-write-protocol": "2",
       },
       body: JSON.stringify({ expectedRevision: currentRevision, envelope: JSON.parse(db.getVault()) }),
     });
     assert.equal(conflict.status, 409, "Stale API revisions must return conflict");
+
+    for (const [protocol, label] of [["1", "Legacy V1 client"], ["garbage", "Invalid protocol"]]) {
+      const rejected = await request(`${appUrl}/api/vault`, {
+        ...baseRequest,
+        token: validToken,
+        method: "PUT",
+        headers: {
+          origin: appUrl,
+          "sec-fetch-site": "same-origin",
+          "content-type": "application/json",
+          "x-toolnet-vault-write-protocol": protocol,
+        },
+        body: JSON.stringify({ expectedRevision: currentRevision, envelope: JSON.parse(db.getVault()) }),
+      });
+      assert.equal(rejected.status, 426, `${label} must be rejected while protocol minimum is 2`);
+    }
+    const noProtocol = await request(`${appUrl}/api/vault`, {
+      ...baseRequest,
+      token: validToken,
+      method: "PUT",
+      headers: {
+        origin: appUrl,
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ expectedRevision: currentRevision, envelope: JSON.parse(db.getVault()) }),
+    });
+    assert.equal(noProtocol.status, 426, "Missing write protocol header must be treated as legacy V1");
 
   assert.deepEqual(browserErrors, [], "Browser console and runtime errors must be empty");
   const hydrationWarnings = browserWarnings.filter((warning) => /hydration|did not match|server html/i.test(warning));
