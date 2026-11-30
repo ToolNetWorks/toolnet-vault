@@ -115,3 +115,12 @@ nội dung giải mã có thể là V1 hoặc V2 và được chuẩn hóa trong
   và ánh xạ lại liên kết Password ↔ TOTP ↔ Recovery Codes, tránh collision ID nguồn.
 
 Xem [import-export.md](import-export.md) và [import-security.md](import-security.md).
+
+## Trạng thái production sau Giai đoạn 10.11
+
+`VAULT_MIN_WRITE_PROTOCOL=2` và `NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE=true` đã được
+cấu hình cho Production và redeploy. Server từ chối client không gửi
+`X-ToolNet-Vault-Write-Protocol: 2` (HTTP 426); client hiện tại được phép ghi V2
+khi người dùng chủ động gọi migration. Production không tự động migration, không
+đổi key/salt và vẫn lưu dữ liệu hiện tại nguyên vẹn. Chi tiết:
+[schema-v2-rollout.md](schema-v2-rollout.md).

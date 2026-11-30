@@ -67,6 +67,7 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 - [PWA and offline mode](docs/pwa-offline.md)
 - [Backup and restore](docs/backup-restore.md)
 - [Vault schema V2](docs/vault-schema-v2.md)
+- [Schema V2 production rollout](docs/schema-v2-rollout.md)
 - [Vault migration](docs/vault-migration.md)
 - [Password manager](docs/password-manager.md)
 - [API key manager](docs/api-key-manager.md)

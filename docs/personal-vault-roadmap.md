@@ -18,6 +18,7 @@ ngược.
 | 10.8 | Dashboard, Global Search & Security Health | Đã triển khai cục bộ; không tự migrate hoặc bật ghi Schema V2 |
 | 10.9 | Import & Export | Đã triển khai; không bật ghi V2 production |
 | 10.10 | Security Audit, Production Testing & Release V1.0.0 | Đã hoàn tất; production read-only, không đổi hạ tầng |
+| 10.11 | Production Activation & Schema V2 Rollout | Đã kích hoạt Stage A + B; không tự migrate dữ liệu production |
 
 ## 10.1 — Multi-Type Vault Architecture
 

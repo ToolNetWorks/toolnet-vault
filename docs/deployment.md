@@ -252,3 +252,10 @@ Luôn tải offline snapshot từ chính ứng dụng sẽ dùng khi mất mạn
 - [ ] Kiểm thử JWT sai/hết hạn, host Vercel trực tiếp, CSRF và revision 409.
 - [ ] Kiểm thử chức năng Vault, backup/restore, PWA/offline.
 - [ ] Ghi lại deployment URL và DNS cũ để rollback.
+
+## Cập nhật rollout Schema V2 (10.11)
+
+Production hiện có `VAULT_MIN_WRITE_PROTOCOL=2` (server) và
+`NEXT_PUBLIC_VAULT_SCHEMA_V2_WRITE=true` (build-time). Khi thay đổi biến build-time
+phải redeploy Production. Để rollback, gỡ hai biến này rồi redeploy; không ghi đè
+database production bằng backup cũ. Xem [schema-v2-rollout.md](schema-v2-rollout.md).
