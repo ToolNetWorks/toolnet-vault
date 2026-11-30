@@ -11,7 +11,7 @@ Master Password or Quick Unlock, open **Projects**, and choose **Nâng cấp Vau
 lên V3**. This explicit action also accepts V1 input; a separate V2 migration is
 not required. Wait for the Project list and synced status before editing.
 If a revision conflict occurs, unlock again to load the latest Vault and retry.
-Opening Projects alone never migrates data. Settings → Advanced shows the
+Opening Projects alone never migrates data. **Cài đặt → Thông tin kỹ thuật** shows the
 persisted schema after migration. Protocol 1–3 writes are blocked once the server
 minimum is 4, so an unmigrated V1/V2 Vault must be upgraded before saving edits.
 
