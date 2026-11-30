@@ -22,6 +22,22 @@ ngược.
 | 11.1 | Project Architecture & Relationship Engine | Đã triển khai lõi Schema V3; chưa bật ghi/migration production |
 | 11.2 | Project Manager & Project Workspace | Đã triển khai giao diện; ghi/migration V3 production vẫn tắt |
 | 11.3 | Smart Item Linking & Service Groups | Đã triển khai; ghi metadata nhóm và migration V3 production vẫn tắt |
+| 11.4 | Navigation & Projects-first Workspace | Đã triển khai; dùng chung Vault session, tab mặc định Projects |
+| 11.5 | Unified Forms & Item Detail | Đã triển khai; form tám loại, chọn Project/liên kết và lưu nguyên tử |
+| 11.6 | Integration Testing, Security Regression & Release V1.1.0 | Hoàn tất kiểm thử cô lập và chuẩn bị release; chưa deploy/kích hoạt V3 production |
+
+## 11.6 — Integration Testing & Release V1.1.0
+
+Đã kiểm tra tích hợp các giai đoạn 11.1–11.5 cùng Dashboard, Authenticator,
+Storage, Settings, import/export và PWA. Fixture chỉ dùng dữ liệu giả cho
+ToolNet Service Bot, ToolNet API, Project A/B và GitHub, Neon, Cloudflare,
+Render, Vercel, Telegram, VPS, ENV; kiểm tra chia sẻ item gốc, graph cleanup,
+migration V1/V2→V3, backup/restore và metadata luôn ở trong encrypted envelope.
+Thêm regression Quick Unlock sau migration và cross-tab lock (channel/fallback).
+
+Phiên bản package là `1.1.0`. Kết quả, giới hạn kiểm thử và quy trình rollout/
+rollback protocol 4 tại [release-v1.1.0.md](release-v1.1.0.md). Không chạy
+migration hoặc tạo dữ liệu demo trên production.
 
 ## 11.2 — Project Manager & Project Workspace
 
@@ -33,7 +49,7 @@ và danh sách Projects; chỉnh sửa item gốc và giữ ngữ cảnh quay l�
 Xóa Project giữ toàn bộ item. Dùng cùng Vault session/App Shell; secret che mặc
 định, metadata search cục bộ và icon cục bộ, hỗ trợ iPhone/Light/Dark/System.
 
-Không bật ghi/migration V3 production hoặc triển khai TASK 11.3+. Chi tiết tại
+Không bật ghi/migration V3 production trong giai đoạn này. Chi tiết tại
 [project-manager.md](project-manager.md).
 
 ## 11.1 — Project Architecture & Relationship Engine
@@ -44,7 +60,7 @@ validation chống ID trùng/dangling/self-link, CRUD/controller dùng encrypted
 commit hiện có, migration V2→V3 xác định và lặp an toàn, backup subset/project
 và merge collision-aware. Giữ nguyên tám loại item, envelope và crypto hiện tại.
 
-Ghi Schema V3 và write protocol tối thiểu 3 vẫn tắt theo mặc định; không chạy
+Ghi Schema V3 vẫn tắt theo mặc định; client V3 hiện tại dùng protocol 4. Không chạy
 migration production, không thêm backend/database/table. Giao diện Projects
 được bổ sung riêng ở TASK 11.2.
 Trước khi kích hoạt cần rollout server-side minimum protocol 4 rồi mới bật cờ

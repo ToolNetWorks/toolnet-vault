@@ -4,6 +4,8 @@ Personal encrypted vault and two-factor authenticator.
 
 ## Features
 
+- Projects with shared original credentials, service groups and item relationships (Schema V3 rollout gated)
+- Projects-first navigation, unified item forms and linked item details
 - TOTP authenticator
 - Encrypted password manager with TOTP links
 - Encrypted API key and token manager with copy tools
@@ -59,6 +61,7 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 
 ## Documentation
 
+- [Release V1.1.0 readiness, integration audit and rollout](docs/release-v1.1.0.md)
 - [Release V1.0.0](docs/release-v1.0.0.md)
 - [Security](docs/security.md)
 - [Threat model](docs/threat-model.md)

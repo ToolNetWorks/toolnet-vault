@@ -43,10 +43,13 @@ exists. The current offline interface remains unchanged.
 Existing limits remain 1,000 items and 2 MiB of serialized plaintext. V3 limits
 projects to 250, memberships to 5,000, and item relationships to 5,000; all are
 also bounded by the total plaintext limit. `NEXT_PUBLIC_VAULT_SCHEMA_V3_WRITE`
-defaults to off. Production schema/write activation is deliberately not part of
-this change. Before activation, the server minimum write protocol must be raised
-to 3 as a separately approved rollout step; otherwise deployed protocol-2
-clients remain capable of submitting writes.
+and `NEXT_PUBLIC_VAULT_SMART_LINKING_WRITE` default to off. Current V3 writes
+advertise protocol 4. Before activation, deploy compatible clients/server and
+raise `VAULT_MIN_WRITE_PROTOCOL` to 4, then rebuild with the client flags enabled
+and explicitly migrate after unlock. Older protocol 1–3 writes must receive
+HTTP 426. A server minimum below 4 also rejects updated-client V3 writes, so
+browser flags alone cannot activate them. Release verification uses a disposable
+test server; it does not activate production. See [release rollout and rollback](release-v1.1.0.md).
 
 See [relationships](item-relationships.md) and
 [migration](project-migration.md).
