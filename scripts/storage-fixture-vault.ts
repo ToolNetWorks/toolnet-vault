@@ -313,6 +313,7 @@ export function storageFixture(): VaultDataV3 {
 
 export function useVault() {
   const [data, setData] = useState<VaultDataWithItems | null>(() => storageFixture());
+  const quickUnlockReady = new URLSearchParams(location.search).get("quick") === "ready";
   const [revision, setRevision] = useState(1);
   const live = useRef(data);
   const generation = useRef(1);
@@ -355,5 +356,7 @@ export function useVault() {
     lastSyncedAt: now,
     autoLockSeconds: 300,
     lockOnAppSwitch: true,
+    quickUnlockReady,
+    quickUnlockCreatedAt: quickUnlockReady ? now - 3 * day : null,
   };
 }

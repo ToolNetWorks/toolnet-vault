@@ -31,7 +31,6 @@ interface NavigationItem {
 interface AppShellProps {
   email?: string;
   preview: boolean;
-  accessTeamDomain: string;
   version: string;
 }
 
@@ -65,13 +64,14 @@ const navigation: NavigationItem[] = [
 export function AppShell({
   email,
   preview,
-  accessTeamDomain,
   version,
 }: AppShellProps) {
   const activeTab = useSyncExternalStore(subscribeDefaultTab, getDefaultTabSnapshot, getDefaultTabServerSnapshot);
   const [navigationTarget, setNavigationTarget] = useState<NavigationTarget | null>(null);
   const [settingsPage, setSettingsPage] = useState<string | null>(null);
+  const [vaultLocked, setVaultLocked] = useState(true);
   const clearNavigation = useCallback(() => setNavigationTarget(null), []);
+  const updateVaultMode = useCallback((mode: string) => setVaultLocked(mode !== "open"), []);
 
   function navigate(tab: VaultTab, module?: VaultItemType, itemId?: string, action?: VaultAction) {
     if (!confirmItemNavigation()) return;
@@ -96,7 +96,7 @@ export function AppShell({
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${vaultLocked ? " vault-locked" : ""}`}>
       <ThemeSync />
       <DisplaySync />
       <aside className="sidebar">
@@ -113,7 +113,7 @@ export function AppShell({
           <span className="brand-chevron">PERSONAL</span>
         </div>
 
-        <nav className="navigation">
+        {!vaultLocked && <nav className="navigation">
           <span className="nav-heading">WORKSPACE</span>
 
           {navigation.map((item) => {
@@ -141,9 +141,9 @@ export function AppShell({
               </button>
             );
           })}
-        </nav>
+        </nav>}
 
-        <div className="sidebar-footer">
+        {!vaultLocked && <div className="sidebar-footer">
           <div className="profile-icon">
             <LockKeyhole size={18} />
           </div>
@@ -156,38 +156,38 @@ export function AppShell({
                 : email}
             </small>
           </div>
-        </div>
+        </div>}
       </aside>
 
       <main className="workspace">
         <header className="topbar">
-          <span>{navigation.find((item) => item.tab === activeTab)?.label ?? "Security Health"}</span>
+          <span>{vaultLocked ? "ToolNet Vault" : navigation.find((item) => item.tab === activeTab)?.label ?? "Security Health"}</span>
 
-          <div className="access-status">
+          {!vaultLocked && <div className="access-status">
             <LockKeyhole size={14} />
 
             {preview
               ? "Chế độ xem trước"
               : "Access verified"}
-          </div>
+          </div>}
         </header>
 
         <VaultWorkspace
           preview={preview}
           activeTab={activeTab}
           email={email}
-          accessTeamDomain={accessTeamDomain}
           version={version}
           onNavigate={navigate}
           navigationTarget={navigationTarget}
           onReturnFromTarget={returnFromTarget}
           onClearNavigation={clearNavigation}
+          onVaultMode={updateVaultMode}
           settingsPage={settingsPage}
           onSettingsPage={setSettingsPage}
         />
       </main>
 
-      <nav className="mobile-navigation">
+      {!vaultLocked && <nav className="mobile-navigation">
         {navigation.map((item) => {
           const active = item.tab === activeTab;
 
@@ -211,7 +211,7 @@ export function AppShell({
             </button>
           );
         })}
-      </nav>
+      </nav>}
     </div>
   );
 }

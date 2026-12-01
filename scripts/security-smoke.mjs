@@ -923,8 +923,8 @@ async function run() {
     await browserInput(page, "#confirm-password", "Synthetic-Smoke-Password-2026!");
     await browserClick(page, "Tạo Vault");
     await browserClick(page, "Cài đặt");
-    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index after Vault setup");
-    await browserClick(page, "Sao lưu & khôi phục", ".settings-menu-row");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-index'))`), "Settings index after Vault setup");
+    await browserClick(page, "Sao lưu & khôi phục", ".unified-settings-row");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "encrypted vault creation through the local test database", 60000);
     assert.equal(db.getRevision(), 1, "Vault setup must persist only in the synthetic in-memory database");
@@ -1315,8 +1315,8 @@ async function run() {
     await browserClick(page, "Đóng chi tiết");
 
     await browserClick(page, "Cài đặt");
-    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index before Dashboard");
-    await browserClick(page, "Dashboard", ".settings-menu-row");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-index'))`), "Settings index before Dashboard");
+    await browserClick(page, "Dashboard", ".unified-settings-row");
     await waitFor(() => page.evaluate(`document.querySelectorAll('.dashboard-category').length === 8`), "unlocked local dashboard");
     assert.equal(await page.evaluate(`document.querySelector('.dashboard-total strong')?.textContent`), "8", "Dashboard must count each mixed-type item exactly once");
     assert.equal(db.getRevision(), 12, "Dashboard uses the current open Vault");
@@ -1349,8 +1349,8 @@ async function run() {
     assert.equal(db.getRevision(), 12, "Dashboard and search must be read-only");
 
     await browserClick(page, "Cài đặt");
-    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index after dashboard search");
-    await browserClick(page, "Sao lưu & khôi phục", ".settings-menu-row");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-index'))`), "Settings index after dashboard search");
+    await browserClick(page, "Sao lưu & khôi phục", ".unified-settings-row");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xuất bản sao mã hóa")`),
       "settings tab before backup export");
     await browserClick(page, "Xuất bản sao mã hóa", "details > summary");
@@ -1370,7 +1370,11 @@ async function run() {
     await setFile(page, 'input[accept=".vault,.json"]', backupPath);
     await waitFor(() => page.evaluate(`Boolean(document.querySelector("#backup-password"))`), "backup file selection");
     await browserInput(page, "#backup-password", "Synthetic-Smoke-Password-2026!");
-    await browserClick(page, "Khôi phục tài khoản", "form button[type=submit]");
+    const revisionBeforePreview = db.getRevision();
+    await browserClick(page, "Xem trước khôi phục", "form button[type=submit]");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Bản xem trước:")`), "authenticated backup merge preview", 60000);
+    assert.equal(db.getRevision(), revisionBeforePreview, "Restore preview must not commit the encrypted envelope");
+    await browserClick(page, "Xác nhận khôi phục", "form button[type=submit]");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("mục trùng")`), "backup restore and duplicate handling", 60000);
 
     await browserClick(page, "Vault");
@@ -1390,8 +1394,8 @@ async function run() {
     assert.equal(db.getRevision(), 13, "Password deletion must update the encrypted vault revision after Custom Item persistence");
 
     await browserClick(page, "Cài đặt");
-    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index after password deletion");
-    await browserClick(page, "Chế độ ngoại tuyến", ".settings-menu-row");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-index'))`), "Settings index after password deletion");
+    await browserClick(page, "Truy cập ngoại tuyến", ".unified-settings-row");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Tải bản sao")`),
       "settings tab before offline snapshot");
     await browserClick(page, "Tải bản sao");
@@ -1429,8 +1433,8 @@ async function run() {
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('.auth-workspace'))`),
       "unlock before switching to the backup picker", 60000);
     await browserClick(page, "Cài đặt");
-    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index before backup picker");
-    await browserClick(page, "Sao lưu & khôi phục", ".settings-menu-row");
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-index'))`), "Settings index before backup picker");
+    await browserClick(page, "Sao lưu & khôi phục", ".unified-settings-row");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Khôi phục bản sao")`),
       "settings tab before opening the backup picker");
     await browserClick(page, "Khôi phục bản sao", "details > summary");

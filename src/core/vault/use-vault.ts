@@ -124,6 +124,8 @@ export function useVault(
   const [isOnline, setIsOnline] = useState(true);
   const [quickUnlockReady, setQuickUnlockReady] =
     useState(false);
+  const [quickUnlockCreatedAt, setQuickUnlockCreatedAt] =
+    useState<number | null>(null);
 
   const lockSeconds = useSyncExternalStore(
     subscribeAutoLock,
@@ -193,6 +195,7 @@ export function useVault(
       return;
     }
     setQuickUnlockReady(false);
+    setQuickUnlockCreatedAt(null);
   }, []);
 
   useEffect(() => {
@@ -249,8 +252,10 @@ export function useVault(
           }
 
           setQuickUnlockReady(Boolean(quick));
+          setQuickUnlockCreatedAt(quick?.createdAt ?? null);
         } catch {
           setQuickUnlockReady(false);
+          setQuickUnlockCreatedAt(null);
         }
       } catch {
         if (cancelled) return;
@@ -420,12 +425,24 @@ export function useVault(
       check();
       validateVaultData(verified.data);
 
-      await createQuickUnlock({
-        password,
-        kdfSalt: stored.envelope.kdf.salt,
-        rpId: window.location.hostname,
-      });
-      check();
+      try {
+        const record = await createQuickUnlock({
+          password,
+          kdfSalt: stored.envelope.kdf.salt,
+          rpId: window.location.hostname,
+        });
+        check();
+        setQuickUnlockCreatedAt(record.createdAt);
+      } catch (cause) {
+        // A ceremony can finish after a lock. Never leave a local wrapped-key
+        // record behind when the complete operation did not finish.
+        try {
+          await deleteQuickUnlock();
+        } catch {
+          // Preserve the original registration/session error.
+        }
+        throw cause;
+      }
 
       setQuickUnlockReady(true);
       return true;
@@ -490,7 +507,9 @@ export function useVault(
       }
 
       setError(
-        cause instanceof Error
+        cause instanceof Error && (cause.name === "NotAllowedError" || cause.name === "AbortError")
+          ? "Xác thực đã bị hủy. Hãy dùng Master Password hoặc thử lại khi sẵn sàng."
+          : cause instanceof Error
           ? cause.message
           : "Không thể mở khóa nhanh.",
       );
@@ -503,7 +522,9 @@ export function useVault(
   };
 
   const revokeQuickUnlock = async (): Promise<void> => {
-    await forgetQuickUnlock();
+    await deleteQuickUnlock();
+    setQuickUnlockReady(false);
+    setQuickUnlockCreatedAt(null);
   };
 
   const updateAutoLockSeconds = useCallback(
@@ -522,7 +543,7 @@ export function useVault(
 
   const canUse = useCallback((): boolean => {
     if (!active.current) return false;
-    if (document.hidden) {
+    if (document.hidden && lockOnAppSwitch) {
       lock();
       return false;
     }
@@ -536,7 +557,7 @@ export function useVault(
     }
 
     return true;
-  }, [lock, timeout]);
+  }, [lock, timeout, lockOnAppSwitch]);
 
   const securityOperation = useCallback(
     async <T,>(
@@ -781,6 +802,27 @@ export function useVault(
           setSchemaVersion(merged.version);
       }
       return { added: result.added, duplicates: result.duplicates, conflicts: result.conflicts };
+    });
+  };
+
+  const previewRestoreBackup = async (backup: VaultBackup, password: string) => {
+    return securityOperation(async (current, check) => {
+      validateBackup(backup);
+      const imported = await unlockVault(password, backup.envelope);
+      check();
+      validateVaultData(imported.data);
+      validateVaultData(current.session.data);
+      const result = mergeBackupData(
+        current.session.data as VaultData,
+        imported.data as VaultData,
+      );
+      check();
+      return {
+        added: result.added,
+        duplicates: result.duplicates,
+        conflicts: result.conflicts,
+        changed: Boolean(result.changed),
+      };
     });
   };
 
@@ -1050,6 +1092,7 @@ export function useVault(
     registerQuickUnlock,
     revokeQuickUnlock,
     quickUnlockReady,
+    quickUnlockCreatedAt,
     autoLockSeconds: lockSeconds,
     lockOnAppSwitch,
     updateAutoLockSeconds,
@@ -1059,6 +1102,7 @@ export function useVault(
     exportBackupSubset,
     exportBackupProject,
     restoreBackup,
+    previewRestoreBackup,
     changeMasterPassword,
     canUse,
     getSessionGeneration,

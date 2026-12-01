@@ -2,20 +2,22 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
   Fingerprint,
   KeyRound,
-  LockKeyhole,
   LoaderCircle,
+  LockKeyhole,
+  ShieldCheck,
+  Smartphone,
+  Timer,
 } from "lucide-react";
 
 import type { useVault } from "@/core/vault/use-vault";
-
 import { validateNewPassword } from "@/core/crypto/key-derivation";
-
-import {
-  AUTO_LOCK_OPTIONS,
-  parseAutoLockSeconds,
-} from "@/core/settings/session-preferences";
+import { AUTO_LOCK_OPTIONS, parseAutoLockSeconds } from "@/core/settings/session-preferences";
+import { SettingsRow } from "./settings-row";
 
 interface Props {
   vault: ReturnType<typeof useVault>;
@@ -23,18 +25,60 @@ interface Props {
 }
 
 const autoLockLabels: Record<number, string> = {
-  0: "Ngay lập tức (khi rời ứng dụng)",
-  60: "Sau 1 phút",
-  300: "Sau 5 phút",
-  900: "Sau 15 phút",
-  1800: "Sau 30 phút",
-  3600: "Sau 1 giờ",
+  0: "Ngay khi rời ứng dụng",
+  60: "1 phút",
+  300: "5 phút",
+  900: "15 phút",
+  1800: "30 phút",
+  3600: "1 giờ",
 };
 
-export function SecuritySettings({
-  vault,
-  section,
-}: Props) {
+function PasswordInput({
+  id,
+  label,
+  value,
+  onChange,
+  disabled,
+  autoComplete = "off",
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled: boolean;
+  autoComplete?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <label className="settings-password-field" htmlFor={id}>
+      <span>{label}</span>
+      <span className="password-field">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          value={value}
+          maxLength={1024}
+          autoComplete={autoComplete}
+          spellCheck={false}
+          autoCapitalize="none"
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={visible ? `Ẩn ${label}` : `Hiện ${label}`}
+          disabled={disabled}
+          onClick={() => setVisible((current) => !current)}
+        >
+          {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+        </button>
+      </span>
+    </label>
+  );
+}
+
+export function SecuritySettings({ vault, section }: Props) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -56,66 +100,40 @@ export function SecuritySettings({
     return mounted.current && vault.canUse();
   }
 
-  function clearMessages() {
+  function clearMessages(): void {
     setError("");
     setMessage("");
   }
 
-  function reportError(cause: unknown) {
-    if (!canContinue()) return;
-    setError(
-      cause instanceof Error
-        ? cause.message
-        : "Không thể thực hiện thao tác.",
-    );
+  function reportError(cause: unknown): void {
+    if (!mounted.current) return;
+    setError(cause instanceof Error ? cause.message : "Không thể thực hiện thao tác.");
   }
 
-  async function changePassword(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function changePassword(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (
-      running.current ||
-      vault.busy ||
-      !canContinue()
-    ) {
-      return;
-    }
-
+    if (running.current || vault.busy || !canContinue()) return;
     clearMessages();
 
     try {
       validateNewPassword(newPassword);
-      if (newPassword !== confirmation) {
-        throw new Error("Mật khẩu xác nhận không khớp.");
-      }
-      if (oldPassword === newPassword) {
-        throw new Error(
-          "Mật khẩu mới phải khác mật khẩu cũ.",
-        );
-      }
+      if (newPassword !== confirmation) throw new Error("Mật khẩu xác nhận không khớp.");
+      if (oldPassword === newPassword) throw new Error("Mật khẩu mới phải khác mật khẩu cũ.");
     } catch (cause) {
       reportError(cause);
       return;
     }
 
-    const confirmed = window.confirm(
-      "Đổi Master Password và mã hóa lại toàn bộ Vault? " +
-      "Mở khóa nhanh sẽ bị hủy, bản sao offline trên thiết bị này sẽ bị xóa. " +
-      "Các file backup cũ vẫn dùng mật khẩu cũ.",
-    );
-    if (!confirmed) return;
-
+    if (!window.confirm("Đổi Master Password và mã hóa lại Vault? Quick Unlock sẽ bị hủy và cần thiết lập lại.")) return;
+    const current = oldPassword;
+    const next = newPassword;
     running.current = true;
     setOldPassword("");
     setNewPassword("");
     setConfirmation("");
 
     try {
-      await vault.changeMasterPassword(
-        oldPassword,
-        newPassword,
-      );
+      await vault.changeMasterPassword(current, next);
     } catch (cause) {
       reportError(cause);
     } finally {
@@ -123,31 +141,17 @@ export function SecuritySettings({
     }
   }
 
-  async function enableQuickUnlock(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function enableQuickUnlock(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (
-      quickBusy ||
-      vault.busy ||
-      !quickPassword ||
-      !canContinue()
-    ) {
-      return;
-    }
-
+    if (quickBusy || vault.busy || !quickPassword || !canContinue()) return;
     clearMessages();
+    const password = quickPassword;
+    setQuickPassword("");
     setQuickBusy(true);
-
     try {
-      await vault.registerQuickUnlock(quickPassword);
-      if (canContinue()) {
-        setQuickPassword("");
-        setMessage("Đã bật mở khóa nhanh.");
-      }
+      await vault.registerQuickUnlock(password);
+      if (mounted.current && vault.canUse()) setMessage("Quick Unlock đã được thiết lập trên trình duyệt này.");
     } catch (cause) {
-      // Never leave the Master Password in component state after a failed
-      // WebAuthn ceremony (cancel, unsupported PRF, session ended).
       setQuickPassword("");
       reportError(cause);
     } finally {
@@ -155,15 +159,13 @@ export function SecuritySettings({
     }
   }
 
-  async function disableQuickUnlock() {
+  async function disableQuickUnlock(): Promise<void> {
     if (quickBusy || !vault.quickUnlockReady) return;
-
     clearMessages();
     setQuickBusy(true);
-
     try {
       await vault.revokeQuickUnlock();
-      setMessage("Đã hủy đăng ký mở khóa nhanh.");
+      setMessage("Đã xóa cấu hình Quick Unlock trên trình duyệt này.");
     } catch (cause) {
       reportError(cause);
     } finally {
@@ -171,244 +173,78 @@ export function SecuritySettings({
     }
   }
 
+  const busy = vault.busy || quickBusy;
+  const showAutoLock = !section || section === "auto-lock";
+  const showAppSwitch = !section || section === "app-switch";
+  const showQuickUnlock = !section || section === "quick-unlock";
+  const showMasterPassword = !section || section === "master-password";
+
   return (
-    <>
-      {(!section || section === "auto-lock") && <div className="settings-row">
-        <div>
-          <strong>Tự động khóa</strong>
-          <p className="form-help">
-            Chọn thời gian Vault tự khóa khi không hoạt động.
-          </p>
-        </div>
-        <select
-          className="filter-select"
-          aria-label="Tự động khóa"
-          value={vault.autoLockSeconds}
-          onChange={(event) =>
-            vault.updateAutoLockSeconds(
-              parseAutoLockSeconds(event.target.value),
-            )
-          }
-        >
-          {AUTO_LOCK_OPTIONS.map((seconds) => (
-            <option key={seconds} value={seconds}>
-              {autoLockLabels[seconds]}
-            </option>
-          ))}
-        </select>
-      </div>}
-
-      {(!section || section === "app-switch") && <label className="settings-toggle">
-        <input
-          type="checkbox"
-          checked={vault.lockOnAppSwitch}
-          onChange={(event) =>
-            vault.updateLockOnAppSwitch(
-              event.target.checked,
-            )
-          }
-        />
-        <span>
-          <strong>Khóa khi chuyển ứng dụng</strong>
-          <span className="form-help">
-            Khóa ngay khi rời Safari hoặc PWA. reload trang luôn yêu cầu mở khóa lại.
-          </span>
-        </span>
-      </label>}
-
-      {!section && <div className="settings-row">
-        <div>
-          <strong>Khóa Vault</strong>
-          <p className="form-help">
-            Khóa ngay phiên hiện tại trên thiết bị này.
-          </p>
-        </div>
-        <button
-          type="button"
-          className="secondary-button"
-          aria-label="Khóa Vault"
-          onClick={vault.lock}
-        >
-          <LockKeyhole size={17} aria-hidden="true" />
-          Khóa ngay
-        </button>
-      </div>}
-
-      {(!section || section === "quick-unlock") && <details className="security-section" open={section ? true : undefined}>
-        <summary>
-          <Fingerprint size={19} aria-hidden="true" />
-          Mở khóa nhanh
-        </summary>
-
-        <div className="security-body">
-          <p className="form-help">
-            Face ID, Touch ID hoặc Passkey qua WebAuthn PRF. Passkey có thể được đồng bộ qua iCloud,
-            nên không coi đây là thiết bị vật lý cố định. Tính năng tùy thuộc trình duyệt hỗ trợ PRF.
-          </p>
-
+    <div className="settings-detail-stack">
+      {showQuickUnlock && (
+        <section className="settings-detail-card" aria-labelledby="quick-unlock-title">
+          <div className="detail-card-heading"><span className="settings-feature-icon"><Fingerprint size={21} aria-hidden="true" /></span><div><h2 id="quick-unlock-title">Quick Unlock</h2><p>WebAuthn với user verification. Không lưu Master Password hoặc khóa AES dạng plaintext.</p></div></div>
           {vault.quickUnlockReady ? (
             <>
-              <p className="form-help">
-                Đã đăng ký thông tin mở khóa nhanh. Mã giải mã được bảo vệ bằng khóa PRF.
-              </p>
-              <button
-                type="button"
-                className="secondary-button"
-                disabled={quickBusy}
-                onClick={() => {
-                  void disableQuickUnlock();
-                }}
-              >
-                <Fingerprint size={17} aria-hidden="true" />
-                Hủy đăng ký
-              </button>
+              <div className="quick-status"><CheckCircle2 size={17} aria-hidden="true" /><strong>Đã thiết lập trên thiết bị này</strong></div>
+              <div className="settings-group-surface">
+                <SettingsRow icon={Fingerprint} label="Phương thức" description="WebAuthn yêu cầu xác thực người dùng trên thiết bị" value="WebAuthn" />
+                <SettingsRow icon={Smartphone} label="Trusted Device" description="Cấu hình cục bộ theo trình duyệt; không phải thu hồi thiết bị từ xa" value="Thiết bị này" />
+                {vault.quickUnlockCreatedAt && <SettingsRow icon={Timer} label="Ngày thiết lập" value={new Date(vault.quickUnlockCreatedAt).toLocaleDateString("vi-VN")} />}
+              </div>
+              <p className="settings-detail-intro">Tắt ở đây chỉ xóa wrapped key và credential reference trong browser context này. Passkey trên thiết bị khác không bị xóa.</p>
+              <button type="button" className="secondary-button" disabled={busy} onClick={() => void disableQuickUnlock()}><Fingerprint size={17} aria-hidden="true" /> Tắt Quick Unlock</button>
             </>
           ) : (
-            <form
-              className="vault-form"
-              autoComplete="off"
-              onSubmit={enableQuickUnlock}
-            >
-              <label htmlFor="quick-unlock-password">
-                Master Password hiện tại
-              </label>
-              <input
-                id="quick-unlock-password"
-                type="password"
-                value={quickPassword}
-                maxLength={1024}
-                autoComplete="off"
-                spellCheck={false}
-                required
-                disabled={quickBusy || vault.busy}
-                onChange={(event) =>
-                  setQuickPassword(event.target.value)
-                }
-              />
-              <button
-                type="submit"
-                className="primary-button"
-                disabled={
-                  quickBusy ||
-                  vault.busy ||
-                  !quickPassword
-                }
-              >
-                <Fingerprint size={17} aria-hidden="true" />
-                Bật mở khóa nhanh
-              </button>
-            </form>
+            <>
+              <p className="settings-detail-intro">Dùng phương thức xác thực của thiết bị để mở Vault mà không cần nhập Master Password mỗi lần.</p>
+              <form className="vault-form settings-form" autoComplete="off" onSubmit={(event) => void enableQuickUnlock(event)}>
+                <PasswordInput id="quick-unlock-password" label="Xác nhận bằng Master Password" value={quickPassword} onChange={setQuickPassword} disabled={busy} />
+                <button type="submit" className="primary-button" disabled={busy || !quickPassword}><Fingerprint size={17} aria-hidden="true" /> Thiết lập Quick Unlock</button>
+              </form>
+              <p className="form-help">Thiết bị hoặc trình duyệt phải cung cấp PRF output. Nếu không tương thích, Vault vẫn dùng Master Password.</p>
+            </>
           )}
-        </div>
-      </details>}
+        </section>
+      )}
 
-      {(!section || section === "master-password") && <details className="security-section" open={section ? true : undefined}>
-        <summary>
-          <KeyRound size={19} aria-hidden="true" />
-          Đổi Master Password
-        </summary>
+      {showAutoLock && (
+        <section className="settings-detail-card" aria-labelledby="auto-lock-title">
+          <div className="detail-card-heading"><span className="settings-feature-icon"><Timer size={21} aria-hidden="true" /></span><div><h2 id="auto-lock-title">Tự động khóa</h2><p>Vault sẽ xóa trạng thái giải mã sau khoảng thời gian không hoạt động.</p></div></div>
+          <div className="settings-choice-list" role="radiogroup" aria-label="Thời gian tự động khóa">
+            {AUTO_LOCK_OPTIONS.map((seconds) => {
+              const checked = vault.autoLockSeconds === seconds;
+              return <label key={seconds} className={`settings-choice${checked ? " active" : ""}`}><input type="radio" name="auto-lock" value={seconds} checked={checked} onChange={(event) => vault.updateAutoLockSeconds(parseAutoLockSeconds(event.target.value))} /><span><strong>{autoLockLabels[seconds]}</strong>{seconds === 0 && <small>Trình duyệt có thể không gửi sự kiện nền đáng tin cậy</small>}</span><span className="choice-mark" aria-hidden="true" /></label>;
+            })}
+          </div>
+        </section>
+      )}
 
-        <div className="security-body">
-          <p className="form-help">
-            Nên tạo backup trước khi đổi mật khẩu.
-          </p>
+      {showAppSwitch && (
+        <section className="settings-detail-card" aria-labelledby="app-switch-title">
+          <div className="detail-card-heading"><span className="settings-feature-icon"><Smartphone size={21} aria-hidden="true" /></span><div><h2 id="app-switch-title">Khóa khi chuyển ứng dụng</h2><p>Yêu cầu mở khóa lại khi quay về app. Auto-lock vẫn áp dụng khi tùy chọn này tắt.</p></div></div>
+          <label className="settings-switch-row"><span><strong>Khóa khi chuyển ứng dụng</strong><small>Áp dụng cho visibilitychange, pagehide và PWA foreground khi trình duyệt cung cấp sự kiện.</small></span><input type="checkbox" checked={vault.lockOnAppSwitch} onChange={(event) => vault.updateLockOnAppSwitch(event.target.checked)} /><span className="switch-visual" aria-hidden="true" /></label>
+        </section>
+      )}
 
-          <form
-            className="vault-form"
-            autoComplete="off"
-            onSubmit={changePassword}
-          >
-            <label htmlFor="old-master">
-              Mật khẩu hiện tại
-            </label>
-            <input
-              id="old-master"
-              type="password"
-              value={oldPassword}
-              maxLength={1024}
-              autoComplete="off"
-              spellCheck={false}
-              required
-              disabled={vault.busy}
-              onChange={(event) =>
-                setOldPassword(event.target.value)
-              }
-            />
-
-            <label htmlFor="new-master">
-              Mật khẩu mới
-            </label>
-            <input
-              id="new-master"
-              type="password"
-              value={newPassword}
-              minLength={12}
-              maxLength={1024}
-              autoComplete="off"
-              spellCheck={false}
-              required
-              disabled={vault.busy}
-              onChange={(event) =>
-                setNewPassword(event.target.value)
-              }
-            />
-
-            <label htmlFor="confirm-master">
-              Xác nhận mật khẩu mới
-            </label>
-            <input
-              id="confirm-master"
-              type="password"
-              value={confirmation}
-              maxLength={1024}
-              autoComplete="off"
-              spellCheck={false}
-              required
-              disabled={vault.busy}
-              onChange={(event) =>
-                setConfirmation(event.target.value)
-              }
-            />
-
-            <button
-              type="submit"
-              className="primary-button"
-              disabled={
-                vault.busy ||
-                !oldPassword ||
-                !newPassword ||
-                !confirmation
-              }
-            >
-              <KeyRound size={17} aria-hidden="true" />
-              Đổi mật khẩu
-            </button>
+      {showMasterPassword && (
+        <section className="settings-detail-card" aria-labelledby="master-password-title">
+          <div className="detail-card-heading"><span className="settings-feature-icon"><KeyRound size={21} aria-hidden="true" /></span><div><h2 id="master-password-title">Đổi Master Password</h2><p>Toàn bộ Vault được mã hóa lại bằng KDF và khóa mới. Quick Unlock sẽ bị vô hiệu hóa sau khi commit thành công.</p></div></div>
+          <form className="vault-form settings-form" autoComplete="off" onSubmit={(event) => void changePassword(event)}>
+            <PasswordInput id="old-master" label="Master Password hiện tại" value={oldPassword} onChange={setOldPassword} disabled={busy} />
+            <PasswordInput id="new-master" label="Master Password mới" value={newPassword} onChange={setNewPassword} disabled={busy} autoComplete="new-password" />
+            <p className="form-help">Ít nhất 12 ký tự, tối đa 1.024 byte UTF-8. Không dùng lại mật khẩu cũ.</p>
+            <PasswordInput id="confirm-master" label="Xác nhận Master Password mới" value={confirmation} onChange={setConfirmation} disabled={busy} autoComplete="new-password" />
+            <button type="submit" className="primary-button" disabled={busy || !oldPassword || !newPassword || !confirmation}><KeyRound size={17} aria-hidden="true" /> Đổi Master Password</button>
           </form>
-        </div>
-      </details>}
-
-      {(vault.busy || quickBusy) && (
-        <div className="import-status" role="status">
-          <LoaderCircle
-            size={17}
-            className="spin"
-            aria-hidden="true"
-          />
-          Đang xử lý...
-        </div>
+        </section>
       )}
 
-      {message && (
-        <p className="form-help" role="status">
-          {message}
-        </p>
-      )}
-
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-    </>
+      {busy && <div className="import-status" role="status"><LoaderCircle size={17} className="spin" aria-hidden="true" /> Đang xử lý...</div>}
+      {message && <p className="form-help" role="status">{message}</p>}
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {section === "quick-unlock" && <p className="settings-note-block"><ShieldCheck size={16} aria-hidden="true" /> Quick Unlock không thay thế Cloudflare Access và không coi WebAuthn authentication thông thường là quyền giải mã Vault.</p>}
+      {section === "app-switch" && <p className="settings-note-block"><LockKeyhole size={16} aria-hidden="true" /> Không có lifecycle API nào đảm bảo tuyệt đối hành vi nền của iOS. Khi phiên đã khóa, dữ liệu giải mã không được dùng để tự động mở lại.</p>}
+    </div>
   );
 }

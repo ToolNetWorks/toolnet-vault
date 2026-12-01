@@ -23,7 +23,6 @@ interface WorkspaceProps {
   preview: boolean;
   activeTab: VaultTab;
   email?: string;
-  accessTeamDomain: string;
   version: string;
   onNavigate?: (tab: VaultTab, module?: VaultItemType, itemId?: string, action?: DashboardAction) => void;
   navigationTarget?: NavigationTarget | null;
@@ -31,6 +30,7 @@ interface WorkspaceProps {
   onClearNavigation?: () => void;
   settingsPage?: string | null;
   onSettingsPage?: (page: string | null) => void;
+  onVaultMode?: (mode: string) => void;
 }
 
 function PreviewWorkspace() {
@@ -41,7 +41,6 @@ export function VaultWorkspace({
   preview,
   activeTab,
   email,
-  accessTeamDomain,
   version,
   onNavigate,
   navigationTarget,
@@ -49,8 +48,13 @@ export function VaultWorkspace({
   onClearNavigation,
   settingsPage,
   onSettingsPage,
+  onVaultMode,
 }: WorkspaceProps) {
   const vault = useVault(preview);
+
+  useEffect(() => {
+    onVaultMode?.(vault.mode);
+  }, [vault.mode, onVaultMode]);
 
   useEffect(() => {
     if (vault.mode !== "open") onClearNavigation?.();
@@ -132,10 +136,10 @@ export function VaultWorkspace({
       </section>
     );
   }
-  return <OpenVaultWorkspace vault={vault} preview={preview} activeTab={activeTab} email={email} accessTeamDomain={accessTeamDomain} version={version} onNavigate={onNavigate} navigationTarget={navigationTarget} onReturnFromTarget={onReturnFromTarget} settingsPage={settingsPage} onSettingsPage={onSettingsPage} />;
+  return <OpenVaultWorkspace vault={vault} preview={preview} activeTab={activeTab} email={email} version={version} onNavigate={onNavigate} navigationTarget={navigationTarget} onReturnFromTarget={onReturnFromTarget} settingsPage={settingsPage} onSettingsPage={onSettingsPage} />;
 }
 
-function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain, version, onNavigate, navigationTarget, onReturnFromTarget, settingsPage, onSettingsPage }: WorkspaceProps & { vault: VaultController }) {
+function OpenVaultWorkspace({ vault, preview, activeTab, email, version, onNavigate, navigationTarget, onReturnFromTarget, settingsPage, onSettingsPage }: WorkspaceProps & { vault: VaultController }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [projectLocation, setProjectLocation] = useState<ProjectLocation | null>(null);
   const [projectNavigation, setProjectNavigation] = useState(0);
@@ -209,7 +213,6 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
         <SettingsWorkspace
           vault={vault}
           email={email}
-          accessTeamDomain={accessTeamDomain}
           preview={preview}
           version={version}
           selected={settingsPage ?? null}

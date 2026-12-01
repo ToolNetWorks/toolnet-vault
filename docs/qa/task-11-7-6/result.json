@@ -1,0 +1,16 @@
+{
+  "screenshots": 233,
+  "errors": [],
+  "viewports": [
+    375,
+    390,
+    430,
+    768,
+    1440
+  ],
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "synthetic": true
+}

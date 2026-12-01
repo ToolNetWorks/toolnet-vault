@@ -18,6 +18,8 @@ function sessionHarness() {
   let cursor = 0;
   let effectCursor = 0;
   let pendingEffects: (() => void)[] = [];
+  let hidden = false;
+  let failQuickUnlockRemoval = false;
   function memo(factory: () => unknown, dependencies: unknown[]) {
     const index = cursor++;
     const previous = slots[index] as { dependencies: unknown[]; value: unknown } | undefined;
@@ -39,7 +41,7 @@ function sessionHarness() {
     },
     useMemo: memo,
     useCallback: (callback: unknown, dependencies: unknown[]) => memo(() => callback, dependencies),
-    useSyncExternalStore: (_subscribe: unknown, _snapshot: unknown, serverSnapshot: () => unknown) => serverSnapshot(),
+    useSyncExternalStore: (_subscribe: unknown, snapshot: () => unknown) => snapshot(),
     useEffect(action: () => (() => void) | void, dependencies: unknown[]) {
       const index = effectCursor++;
       const previous = effects[index];
@@ -73,7 +75,12 @@ function sessionHarness() {
     },
     "@/core/storage/vault-storage": { getVaultStorage: () => storage },
     "@/core/security/vault-lock-bus": { broadcastVaultLock() {}, subscribeVaultLock: () => () => {} },
-    "@/core/webauthn/quick-unlock": { readQuickUnlock: async () => null },
+    "@/core/webauthn/quick-unlock": {
+      readQuickUnlock: async () => null,
+      deleteQuickUnlock: async () => {
+        if (failQuickUnlockRemoval) throw new Error("Synthetic local removal failure");
+      },
+    },
   };
   const compiled = transformSync(readFileSync("src/core/vault/use-vault.ts", "utf8"), { loader: "ts", format: "cjs" }).code;
   const loadedHook = { exports: {} as { useVault: (preview: boolean) => Hook } };
@@ -82,7 +89,7 @@ function sessionHarness() {
     module: loadedHook, exports: loadedHook.exports,
     require: (name: string) => mocks[name] ?? require(name.startsWith("@/") ? resolve("src", name.slice(2)) : name),
     window: { isSecureContext: true, location: { hostname: "localhost" }, addEventListener: listener, removeEventListener: listener, setInterval: () => 1, clearInterval: listener },
-    document: { hidden: false, addEventListener: listener, removeEventListener: listener },
+    document: { get hidden() { return hidden; }, addEventListener: listener, removeEventListener: listener },
     navigator: { onLine: true }, crypto: webcrypto,
   });
   return {
@@ -96,6 +103,8 @@ function sessionHarness() {
       return hook;
     },
     unmount() { effects.forEach((effect) => effect.cleanup?.()); },
+    setHidden(value: boolean) { hidden = value; },
+    setQuickUnlockRemovalFailure(value: boolean) { failQuickUnlockRemoval = value; },
   };
 }
 
@@ -126,4 +135,39 @@ test("Vault session identity survives commits and changes on lock, reactivation 
   harness.unmount();
   assert.notEqual(vault.getSessionGeneration(), reopened, "teardown invalidates pending UI work");
   assert.equal(vault.canUse(), false);
+});
+
+test("background lock follows the app-switch preference without extending auto-lock", async () => {
+  const harness = sessionHarness();
+  harness.render();
+  await new Promise<void>((done) => setImmediate(done));
+  let vault = harness.render();
+  await vault.authenticate("Synthetic-session-test-only!");
+  vault = harness.render();
+
+  vault.updateAutoLockSeconds(300);
+  vault.updateLockOnAppSwitch(false);
+  vault = harness.render();
+  harness.setHidden(true);
+  assert.equal(vault.canUse(), true, "a short background transition does not lock when the toggle is off");
+  assert.equal(vault.mode, "open");
+
+  vault.updateLockOnAppSwitch(true);
+  vault = harness.render();
+  assert.equal(vault.canUse(), false, "the enabled toggle locks on a hidden document");
+  assert.equal(harness.render().mode, "locked");
+  harness.setHidden(false);
+  vault.updateLockOnAppSwitch(true);
+  vault.updateAutoLockSeconds(300);
+  harness.unmount();
+});
+
+test("disabling Quick Unlock reports local storage removal failures", async () => {
+  const harness = sessionHarness();
+  harness.render();
+  await new Promise<void>((done) => setImmediate(done));
+  const vault = harness.render();
+  harness.setQuickUnlockRemovalFailure(true);
+  await assert.rejects(vault.revokeQuickUnlock(), /Synthetic local removal failure/);
+  harness.unmount();
 });

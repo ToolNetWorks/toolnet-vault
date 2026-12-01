@@ -5,4 +5,4 @@ import { setActiveVaultTab } from "../src/components/layout/default-tab-preferen
 import "../src/app/globals.css";
 
 setActiveVaultTab("authenticator");
-createRoot(document.getElementById("root")!).render(<AppShell preview={false} accessTeamDomain="" version="1.1.0" email="fixture@example.test" />);
+createRoot(document.getElementById("root")!).render(<AppShell preview={false} version="1.1.0" email="fixture@example.test" />);

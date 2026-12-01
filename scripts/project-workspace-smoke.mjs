@@ -182,9 +182,10 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   assert.equal(await page.evaluate(`document.querySelector('[role="dialog"]').getBoundingClientRect().width <= innerWidth`), true);
   await close();
   await click("Cài đặt", ".mobile-navigation button");
-  await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "mobile Settings index");
-  await click("Tự động khóa", ".settings-menu-row");
-  await select('select[aria-label="Tự động khóa"]', "300");
+  await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-index'))`), "mobile Settings index");
+  await click("Tự động khóa", ".unified-settings-row");
+  await click("5 phút", ".settings-choice");
+  assert.equal(await page.evaluate(`document.querySelector('input[name="auto-lock"][value="300"]')?.checked`), true, "Settings preserves the supported five-minute auto-lock value");
   await click("Projects", ".mobile-navigation button");
   assert.equal(await page.evaluate(`document.querySelector('.project-workspace h1')?.innerText`), "Workspace B");
   assert.equal(await page.evaluate(`Boolean(document.querySelector('#master-password'))`), false);

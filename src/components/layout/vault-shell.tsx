@@ -15,9 +15,6 @@ export function VaultShell({
     <AppShell
       email={email}
       preview={preview}
-      accessTeamDomain={
-        process.env.CLOUDFLARE_ACCESS_TEAM_DOMAIN ?? ""
-      }
       version={packageInfo.version}
     />
   );

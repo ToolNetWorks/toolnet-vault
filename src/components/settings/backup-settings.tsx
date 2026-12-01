@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Download, LoaderCircle, Upload } from "lucide-react";
+import { ArchiveRestore, Download, LoaderCircle, Upload } from "lucide-react";
 
 import type { useVault } from "@/core/vault/use-vault";
 
@@ -21,6 +21,7 @@ export function BackupSettings({ vault }: Props) {
     useState<VaultBackup | null>(null);
   const [backup, setBackup] =
     useState<VaultBackup | null>(null);
+  const [restorePreview, setRestorePreview] = useState<{ added: number; duplicates: number; conflicts: number; changed: boolean } | null>(null);
   const [filename, setFilename] = useState("");
   const [backupPassword, setBackupPassword] = useState("");
   const [reading, setReading] = useState(false);
@@ -80,6 +81,8 @@ export function BackupSettings({ vault }: Props) {
         "Backup đã sẵn sàng. Nhấn Tải file để lưu.",
       );
     } catch (cause) {
+      setBackupPassword("");
+      setRestorePreview(null);
       reportError(cause);
     } finally {
       running.current = false;
@@ -113,6 +116,7 @@ export function BackupSettings({ vault }: Props) {
 
     setReading(true);
     setBackup(null);
+    setRestorePreview(null);
     setFilename("");
     setBackupPassword("");
 
@@ -145,29 +149,39 @@ export function BackupSettings({ vault }: Props) {
       return;
     }
 
-    const confirmed = window.confirm(
-      "Khôi phục tài khoản từ backup? " +
-      "Các tài khoản đang có sẽ không bị ghi đè.",
-    );
-    if (!confirmed || !start()) return;
+    if (!start()) return;
 
     const password = backupPassword;
-    setBackupPassword("");
 
     try {
-      const result = await vault.restoreBackup(
-        backup,
-        password,
-      );
+      if (!restorePreview) {
+        const preview = await vault.previewRestoreBackup(backup, password);
+        if (!canContinue()) return;
+        setRestorePreview(preview);
+        setMessage(`Bản xem trước: thêm ${preview.added}, mục trùng ${preview.duplicates}, xung đột ${preview.conflicts}. Chưa có dữ liệu nào được ghi.`);
+        return;
+      }
+      const confirmed = window.confirm(`Khôi phục có xác nhận? Thêm ${restorePreview.added}, bỏ qua ${restorePreview.duplicates} mục trùng và ${restorePreview.conflicts} xung đột. Dữ liệu hiện có sẽ không bị ghi đè.`);
+      if (!confirmed) {
+        setBackupPassword("");
+        setRestorePreview(null);
+        setMessage("Đã hủy khôi phục. Chưa có dữ liệu nào được ghi.");
+        return;
+      }
+      const result = await vault.restoreBackup(backup, password);
       if (!canContinue()) return;
       setMessage(
         `Đã thêm ${result.added} tài khoản; bỏ qua ${result.duplicates} mục trùng; ` +
         `${result.conflicts} mục xung đột không được ghi đè.`,
       );
       setBackup(null);
+      setRestorePreview(null);
       setFilename("");
       setPrepared(null);
+      setBackupPassword("");
     } catch (cause) {
+      setBackupPassword("");
+      setRestorePreview(null);
       reportError(cause);
     } finally {
       running.current = false;
@@ -175,8 +189,9 @@ export function BackupSettings({ vault }: Props) {
   }
 
   return (
-    <>
-      <details className="security-section">
+    <div className="settings-detail-stack">
+      <p className="settings-detail-intro">Tạo hoặc khôi phục bản sao mã hóa của Vault. File không phải plaintext export và không được gửi lên backend.</p>
+      <details className="security-section settings-detail-card" open>
         <summary>
           <Download size={19} aria-hidden="true" />
           Xuất bản sao mã hóa
@@ -213,7 +228,7 @@ export function BackupSettings({ vault }: Props) {
         </div>
       </details>
 
-      <details className="security-section">
+      <details className="security-section settings-detail-card">
         <summary>
           <Upload size={19} aria-hidden="true" />
           Khôi phục bản sao
@@ -262,9 +277,13 @@ export function BackupSettings({ vault }: Props) {
                 value={backupPassword}
                 required
                 disabled={busy}
-                onChange={(event) =>
-                  setBackupPassword(event.target.value)
-                }
+                onChange={(event) => {
+                  setBackupPassword(event.target.value);
+                  if (restorePreview) {
+                    setRestorePreview(null);
+                    setMessage("Đã cập nhật mật khẩu. Hãy tạo bản xem trước mới trước khi xác nhận.");
+                  }
+                }}
               />
 
               <button
@@ -273,7 +292,7 @@ export function BackupSettings({ vault }: Props) {
                 disabled={busy || !backupPassword}
               >
                 <Upload size={17} aria-hidden="true" />
-                Khôi phục tài khoản
+                {restorePreview ? "Xác nhận khôi phục" : "Xem trước khôi phục"}
               </button>
             </form>
           )}
@@ -302,6 +321,7 @@ export function BackupSettings({ vault }: Props) {
           {error}
         </p>
       )}
-    </>
+      <p className="settings-note-block"><ArchiveRestore size={16} aria-hidden="true" /> Restore kiểm tra format, giải mã bằng mật khẩu file và merge theo duplicate/conflict + revision CAS. Chọn file không tự động ghi dữ liệu.</p>
+    </div>
   );
 }

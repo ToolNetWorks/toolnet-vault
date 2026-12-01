@@ -35,9 +35,7 @@ export function UnlockScreen({
   const [confirmation, setConfirmation] = useState("");
   const [visible, setVisible] = useState(false);
   const [localError, setLocalError] = useState("");
-  const [usePassword, setUsePassword] = useState(
-    !quickUnlockReady,
-  );
+  const [passwordFallbackSelected, setPasswordFallbackSelected] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,8 +71,7 @@ export function UnlockScreen({
     await pending;
   }
 
-  const quickFirst =
-    !setup && quickUnlockReady && !usePassword;
+  const quickFirst = !setup && quickUnlockReady && !passwordFallbackSelected;
 
   return (
     <div className="unlock-screen">
@@ -82,6 +79,7 @@ export function UnlockScreen({
         <div className="unlock-icon">
           <Vault size={32} strokeWidth={1.5} />
         </div>
+        <p className="unlock-brand">ToolNet Vault</p>
 
         <h1>
           {setup
@@ -93,9 +91,13 @@ export function UnlockScreen({
           {setup
             ? "Tạo Master Password để bảo vệ kho dữ liệu cá nhân."
             : quickFirst
-              ? "Mở khóa nhanh bằng Face ID, Touch ID hoặc Passkey đã đăng ký."
+              ? "Mở khóa bằng phương thức xác thực thiết bị đã đăng ký."
               : "Nhập Master Password để tiếp tục."}
         </p>
+
+        {error && (
+          <p className="form-error unlock-error" role="alert">{error}</p>
+        )}
 
         {quickFirst && (
           <div className="quick-unlock-actions">
@@ -119,7 +121,7 @@ export function UnlockScreen({
               type="button"
               className="secondary-button full-width"
               disabled={busy}
-              onClick={() => setUsePassword(true)}
+              onClick={() => setPasswordFallbackSelected(true)}
             >
               Dùng Master Password
             </button>
@@ -194,9 +196,9 @@ export function UnlockScreen({
               </>
             )}
 
-            {(localError || error) && (
+            {localError && (
               <p className="form-error" role="alert">
-                {localError || error}
+                {localError}
               </p>
             )}
 
@@ -218,14 +220,14 @@ export function UnlockScreen({
           </form>
         )}
 
-        {quickUnlockReady && usePassword && !setup && (
+        {quickUnlockReady && passwordFallbackSelected && !setup && (
           <button
             type="button"
             className="secondary-button full-width"
             disabled={busy}
             onClick={() => {
               setLocalError("");
-              setUsePassword(false);
+              setPasswordFallbackSelected(false);
             }}
           >
             <Fingerprint size={17} />
@@ -233,10 +235,7 @@ export function UnlockScreen({
           </button>
         )}
 
-        <div className="unlock-footer">
-          <LockKeyhole size={13} />
-          AES-256-GCM · Argon2id
-        </div>
+        <p className="unlock-note"><LockKeyhole size={13} aria-hidden="true" /> Dữ liệu Vault chỉ hiển thị sau khi mở khóa thành công.</p>
       </div>
     </div>
   );

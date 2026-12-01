@@ -13,6 +13,7 @@ import { readRemoteVault } from "@/core/sync/remote-storage";
 interface Props {
   canUse: () => boolean;
   vaultBusy: boolean;
+  currentRevision: number | null;
 }
 
 interface SnapshotInfo {
@@ -51,7 +52,7 @@ async function prepareWorker(): Promise<void> {
   }
 }
 
-export function OfflineControls({ canUse, vaultBusy }: Props) {
+export function OfflineControls({ canUse, vaultBusy, currentRevision }: Props) {
   const [snapshot, setSnapshot] = useState<SnapshotInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -147,7 +148,7 @@ export function OfflineControls({ canUse, vaultBusy }: Props) {
       </div>
       {snapshot ? (
         <div className="offline-details">
-          <strong>Đã có bản sao trên thiết bị</strong>
+          <strong>{currentRevision !== null && snapshot.revision < currentRevision ? "Có thể đã lỗi thời" : "Đã tải xuống"}</strong>
           <small>{new Date(snapshot.savedAt).toLocaleString("vi-VN")}</small>
           <small>Revision {snapshot.revision}</small>
         </div>

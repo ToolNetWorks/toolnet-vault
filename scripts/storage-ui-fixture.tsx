@@ -6,4 +6,4 @@ import "../src/app/globals.css";
 import "../src/components/vault/forms/credential-experience.css";
 
 setActiveVaultTab("storage");
-createRoot(document.getElementById("root")!).render(<AppShell preview={false} accessTeamDomain="" version="1.1.0" email="fixture@example.test" />);
+createRoot(document.getElementById("root")!).render(<AppShell preview={false} version="1.1.0" email="fixture@example.test" />);
