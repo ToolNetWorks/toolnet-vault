@@ -63,6 +63,13 @@ vùng xám bổ sung chỉ để giữ cùng kích thước ô contact sheet, kh
 Bundle fixture tạm nằm tại `/tmp/opencode/task-11-7-5/{before,after,states}` trong
 môi trường QA; toàn bộ ảnh và kết quả JSON đã lưu bền vững trong repository.
 
+Để chạy lại ma trận sau/trạng thái, dùng `node scripts/credential-visual.mjs after`
+và `node scripts/credential-visual.mjs states`. Runner cần Chromium tại
+`/usr/bin/google-chrome` và Playwright: đặt `PLAYWRIGHT_MODULE` tới entry module đã
+cài (mặc định của máy QA là `/tmp/opencode/pw/node_modules/playwright/index.mjs`).
+Không ghi đè baseline bằng source mới. Bộ before hiện tại được chụp từ bundle cũ
+với `REUSE_BASELINE=1 FULL_MATRIX=1 node scripts/credential-visual.mjs before`.
+
 ## Thay đổi chính
 
 - Header Hủy/Tiêu đề/Lưu, nhóm trường, phần nâng cao thu gọn; picker tìm kiếm
@@ -118,10 +125,22 @@ môi trường QA; toàn bộ ảnh và kết quả JSON đã lưu bền vững 
 
 ## Commit và deployment
 
-Các gate local đã PASS; chuẩn bị commit/push `main` với thông điệp
-`refactor(ui): unify credential forms and premium item detail experience`.
-Chưa tạo release. SHA và trạng thái GitHub Actions/Vercel sẽ được bổ sung bằng
-commit báo cáo sau khi hệ thống trả kết quả cho commit triển khai.
+- Commit triển khai: `6d09a77e15ba461ddaff3944a61844441f0e3cef`.
+- Thông điệp: `refactor(ui): unify credential forms and premium item detail experience`.
+- Đã push `main` không force; remote xác nhận nhận commit.
+- GitHub Actions: [ToolNet Vault CI #46595780439](https://github.com/ToolNetWorks/toolnet-vault/actions/runs/46595780439)
+  **SUCCESS** trên đúng SHA; hoàn tất ngày 01/12/2026 lúc 07:09:24 UTC.
+  Cả ba job đều success: Test/lint/typecheck/build, Dependency security audit,
+  Production HTTPS security smoke.
+- Vercel: [deployment CcqQKoDwDbGJajLj7KhuhQRewTMa](https://vercel.com/toolnet/toolnet-vault/CcqQKoDwDbGJajLj7KhuhQRewTMa)
+  **SUCCESS**, GitHub status `Vercel` xác nhận “Deployment has completed” trên
+  đúng SHA lúc 07:08:09 UTC ngày 01/12/2026.
+- Xác minh deployment dựa trên status tích hợp Vercel của commit; không đăng nhập
+  hay thực hiện CRUD với dữ liệu Vault production. HTTPS smoke dùng môi trường
+  production build cô lập, không phải kiểm thử dữ liệu thật trên deployment.
+- Kết quả CI/deployment ở trên áp dụng cho commit triển khai. Commit tiếp theo
+  chỉ cập nhật báo cáo này, không đổi source, test hay cấu hình triển khai.
+- Không tạo tag/release; không đổi backend, hạ tầng hoặc production ENV.
 
 ## Giới hạn
 
