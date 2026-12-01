@@ -928,6 +928,9 @@ export function useVault(
     [],
   );
 
+  // Read-only guard for async UI work; never exposes session keys or plaintext.
+  const getSessionGeneration = useCallback(() => generation.current, []);
+
   const controller = useMemo(
     () =>
       createVaultController(() => ({
@@ -1054,6 +1057,7 @@ export function useVault(
     restoreBackup,
     changeMasterPassword,
     canUse,
+    getSessionGeneration,
     lock,
   };
 }

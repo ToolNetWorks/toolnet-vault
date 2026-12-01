@@ -14,14 +14,22 @@ export async function runUnifiedItemSmoke({ page, db, browserClick, browserInput
   const initial = inspect();
   const exactCode = "  Synthetic·recovery!$'\\\"  ";
   const editors = {
-    password: ["#pw-category", "Lưu mật khẩu"], totp: ["#category", "Lưu tài khoản"],
+    password: ["#pw-category", "Lưu mật khẩu"], totp: ["#category", "Lưu"],
     api_key: ["#ak-category", "Lưu API Key"], ssh: ["#ssh-category", "Lưu VPS"],
     environment: ["#env-category", "Lưu ENV"], secure_note: ["#note-category", "Lưu ghi chú"],
     recovery_codes: ["#recovery-category", "Lưu Recovery Codes"], custom: ["#custom-category", "Lưu mục"],
   };
+  async function edit(item) {
+    await click(item.title, ".project-item-open");
+    if (item.type === "totp") {
+      await click("Tùy chọn", ".auth-detail-identity button");
+      await click("Chỉnh sửa", ".auth-action-group button");
+      await click("Thông tin nâng cao", ".auth-form summary");
+    } else await click("Chỉnh sửa", ".item-action-options button");
+  }
   for (const item of initial.items.filter(item => item.title.startsWith("Workspace added"))) {
     const [selector, label] = editors[item.type];
-    await click(item.title, ".project-item-open"); await click("Chỉnh sửa", ".item-action-options button");
+    await edit(item);
     await input(selector, "Synthetic unified edit");
     if (item.type === "ssh") await input("#ssh-price", "12.50");
     if (item.type === "recovery_codes") {
@@ -34,14 +42,14 @@ export async function runUnifiedItemSmoke({ page, db, browserClick, browserInput
     }
     await page.command("Emulation.setDeviceMetricsOverride", { width: 390, height: 560, deviceScaleFactor: 1, mobile: true });
     assert.equal(await page.evaluate(`document.documentElement.scrollWidth <= innerWidth && document.querySelector('.pw-sheet').scrollWidth <= innerWidth`), true, `${item.type} editor fits the mobile viewport`);
-    assert.equal(await page.evaluate(`document.querySelector('.private-save-actions button[type="submit"]').getBoundingClientRect().bottom <= innerHeight + 1`), true, `${item.type} save stays visible above the keyboard`);
+    assert.equal(await page.evaluate(`document.querySelector('.private-save-actions button[type="submit"], .auth-form-header button[type="submit"]').getBoundingClientRect().bottom <= innerHeight + 1`), true, `${item.type} save stays visible above the keyboard`);
     await page.command("Emulation.clearDeviceMetricsOverride");
     const before = db.getRevision(); await click(label, 'button[type="submit"]'); await closed(); await revision(before);
-    await click(item.title, ".project-item-open"); await click("Chỉnh sửa", ".item-action-options button");
+    await edit(item);
     assert.equal(await page.evaluate(`document.querySelector(${JSON.stringify(selector)}).value`), "Synthetic unified edit");
     if (item.type === "ssh") assert.equal(Number(await page.evaluate(`document.querySelector('#ssh-price').value`)), 12.5);
     if (item.type === "recovery_codes") assert.equal(await page.evaluate(`document.querySelector('[id^="recovery-entry-"]').value`), exactCode);
-    await close(); await closed();
+    if (item.type === "totp") await click("Hủy", ".auth-form-header button"); else await close(); await closed();
   }
   const beforeTemplates = db.getRevision();
   const templates = [

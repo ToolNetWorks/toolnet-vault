@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runAuthenticatorSmoke } from "./authenticator-smoke.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { runSmartLinkingSmoke } from "./smart-linking-smoke.mjs";
 import { runUnifiedItemSmoke } from "./unified-item-smoke.mjs";
@@ -132,7 +133,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
 
   await click("Thêm mới"); await click("Authenticator", ".project-type-picker > button");
   await input("#issuer", "Workspace added TOTP"); await input("#account", "synthetic@example.test"); await input("#secret", "JBSWY3DPEHPK3PXP");
-  before = db.getRevision(); await click("Lưu tài khoản", 'button[type="submit"]'); await dialogClosed(); await revision(before, "create TOTP plus membership");
+  before = db.getRevision(); await click("Lưu", '.auth-form-header button[type="submit"]'); await dialogClosed(); await revision(before, "create TOTP plus membership");
   await click("Workspace added TOTP", ".project-item-open");
   assert.equal(await body("JBSWY3DPEHPK3PXP"), false, "TOTP secret defaults to masked");
   await close();
@@ -161,6 +162,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   assert.equal(new Set(allCreated.items.filter((item) => item.title.startsWith("Workspace added")).map((item) => item.type)).size, 8, "Every module form creates its item in the workspace");
   await runUnifiedItemSmoke({ page, db, browserClick, browserInput, browserSelect, waitFor, inspect, dialogs });
   await runSmartLinkingSmoke({ page, db, browserClick, browserInput, browserSelect, waitFor, inspect, networkPayloads });
+  await runAuthenticatorSmoke({ page, db, browserClick, browserInput, browserSelect, waitFor, inspect, networkPayloads });
   await click("Theo loại dữ liệu", ".project-view-segment button");
   await click("Workspace added note", ".project-item-open");
   before = db.getRevision(); await click("Xóa", '.danger-button'); await dialogClosed(); await revision(before, "delete original item returns to project");

@@ -924,24 +924,24 @@ async function run() {
     const qrUri = "otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP&issuer=Example";
     await writeFile(qrPath, qrImage(qrUri), { mode: 0o600 });
     await browserClick(page, "2FA");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Quét QR")`),
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.auth-workspace'))`),
       "authenticator tab");
-    await browserClick(page, "Quét QR");
+    await browserClick(page, "Quét mã QR");
     await setFile(page, 'input[accept="image/*"]', qrPath);
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Xem trước")`), "QR image import preview");
     await browserClick(page, "Lưu 1 tài khoản");
     await waitFor(() => page.evaluate(`Boolean(!document.querySelector('[role="dialog"]') && document.querySelector('.otp-row'))`), "imported synthetic authenticator");
     assert.equal(db.getRevision(), 2, "Imported account must update the local in-memory revision");
-    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Sao chép mã OTP"]:not(:disabled)'))`),
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label^="Sao chép mã OTP"]:not(:disabled)'))`),
       "generated TOTP code");
     let clipboardStatus = "not attempted";
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      await browserClick(page, "Sao chép mã OTP", "button[aria-label='Sao chép mã OTP']");
+      await browserClick(page, "Sao chép mã OTP", 'button[aria-label^="Sao chép mã OTP"]');
       clipboardStatus = await waitFor(() => page.evaluate(`[
-        "Đã sao chép", "Không thể sao chép mã", "Đang đổi mã OTP"
+        "Đã sao chép", "Không thể truy cập bảng nhớ tạm.", "Mã vừa đổi. Vui lòng thử lại."
       ].find((message) => document.body.innerText.includes(message))`), "clipboard write result");
-      if (clipboardStatus === "Đã sao chép" || clipboardStatus === "Không thể sao chép mã") break;
-      await waitFor(() => page.evaluate(`!document.body.innerText.includes("Đang đổi mã OTP")`),
+      if (clipboardStatus === "Đã sao chép" || clipboardStatus === "Không thể truy cập bảng nhớ tạm.") break;
+      await waitFor(() => page.evaluate(`!document.body.innerText.includes("Mã vừa đổi. Vui lòng thử lại.")`),
         "refreshed OTP after a step boundary");
     }
     assert.ok(await page.evaluate(`document.body.innerText.includes("Đã sao chép")`),
@@ -1008,8 +1008,9 @@ async function run() {
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã sao chép Mật khẩu")`),
       "explicit password copy");
     await browserClick(page, "Mở Authenticator");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Quét QR")`),
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.auth-workspace'))`),
       "linked authenticator opened from the password detail");
+    await browserClick(page, "Đóng chi tiết", 'button[aria-label="Đóng chi tiết"]');
     await browserClick(page, "Vault");
     await browserClick(page, "Mở mật khẩu", "button[aria-label='Mở Mật khẩu']");
     assert.equal(await page.evaluate(`document.body.innerText.includes(${JSON.stringify(syntheticPasswordVisible)})`),
@@ -1397,12 +1398,12 @@ async function run() {
       "unlock after switching back to the settings tab", 60000);
 
     await browserClick(page, "2FA");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Quét QR")`),
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.auth-workspace'))`),
       "authenticator tab after unlock");
     await page.command("Page.setInterceptFileChooserDialog", { enabled: true });
-    await browserClick(page, "Quét QR");
+    await browserClick(page, "Quét mã QR");
     const qrPicker = page.waitEvent("Page.fileChooserOpened");
-    await browserClick(page, "Chọn ảnh QR", "label.import-method");
+    await browserClick(page, "Chọn ảnh QR", "label.auth-file-choice");
     await qrPicker;
     await hideInBackground(page, browserTools, pageTarget.id);
     assert.equal(await page.evaluate(`Boolean(document.querySelector("#master-password"))`), true,
@@ -1410,7 +1411,7 @@ async function run() {
 
     await browserInput(page, "#master-password", "Synthetic-Smoke-Password-2026!");
     await browserClick(page, "Mở khóa");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("Quét QR")`),
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector('.auth-workspace'))`),
       "unlock before switching to the backup picker", 60000);
     await browserClick(page, "Cài đặt");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('.settings-menu-row'))`), "Settings index before backup picker");

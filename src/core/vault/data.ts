@@ -5,6 +5,7 @@ import type {
 import type {
   TotpItem,
   VaultData,
+  VaultDataV3,
 } from "./schema/types";
 
 import {
@@ -22,6 +23,8 @@ import {
   upsertTotpAccount,
   removeTotpAccount,
 } from "./operations/operations";
+
+import { cleanServiceMemberships } from "./services/cleanup";
 
 export {
   MAX_ITEMS,
@@ -113,13 +116,13 @@ export function removeAccount<T extends VaultData>(
   validateVaultData(data);
 
   if (data.version === 3) {
-    const next = {
+    const next = cleanServiceMemberships({
       ...data,
       items: data.items.filter((item) => item.id !== id),
       memberships: data.memberships.filter((membership) => membership.itemId !== id),
       relationships: data.relationships.filter((relationship) =>
         relationship.sourceId !== id && relationship.targetId !== id),
-    };
+    } as VaultDataV3);
     validateV3Data(next);
     return next as T;
   }

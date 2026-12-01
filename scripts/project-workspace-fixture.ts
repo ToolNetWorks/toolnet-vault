@@ -1,5 +1,6 @@
 // Synthetic data for the isolated security smoke only; never imported by the app.
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { unlockVault, sealVault } from "../src/core/crypto/master-key";
 import { migrateVaultDataToV3 } from "../src/core/vault/migrations/projects";
 import { createProject } from "../src/core/vault/projects/operations";
@@ -52,6 +53,7 @@ async function main() {
     serviceMemberships: data.serviceMemberships ?? [],
     relationships: data.relationships,
     items: data.items.map((item) => ({ id: item.id, type: item.type, title: item.type === "totp" ? item.issuer : item.title })),
+    authenticators: data.items.flatMap((item) => item.type === "totp" ? [{ id: item.id, issuer: item.issuer, account: item.account, algorithm: item.algorithm, digits: item.digits, period: item.period, favorite: item.favorite, category: item.category, tags: item.tags, createdAt: item.createdAt, updatedAt: item.updatedAt, secretDigest: createHash("sha256").update(item.secret).digest("hex") }] : []),
     sharedCredentialUpdated: data.items.some((item) => item.type === "password" && item.title === "Workspace shared account" && item.password === "Updated-synthetic-shared-credential!"),
   }));
 }

@@ -1,42 +1,31 @@
 "use client";
-
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
+import { MoreHorizontal } from "lucide-react";
 import type { TotpItem } from "@/core/vault/schema/types";
-import { ItemDetail, DetailField, type ItemDetailActions } from "@/components/vault/item-detail";
+import type { ItemDetailActions } from "@/components/vault/item-detail";
+import { PrivateSheet, useCloseOnBackground } from "@/components/vault/private-item-ui";
+import { ProviderIcon } from "@/components/vault/provider-icon";
 import { SecretField } from "@/components/vault/secret-field";
-import { CopyButton } from "@/components/vault/copy-button";
-import { generateTotp } from "../totp";
+import { authenticatorProvider } from "../utils/presentation";
+import { OtpDisplay, type OtpDisplayHandle } from "./otp-display";
+import { AccountActions } from "./account-actions";
+import { AuthenticatorLinks } from "./authenticator-links";
 
+// Also used by Password Detail, with the same clock/session/copy guards.
 export function TotpCredential({ item, canUse }: { item: TotpItem; canUse: () => boolean }) {
-  const [sample, setSample] = useState<{ code: string; step: number } | null>(null);
-  const [remaining, setRemaining] = useState(0);
-  useEffect(() => {
-    let disposed = false;
-    let lastStep = -1;
-    const update = async () => {
-      if (disposed || document.hidden) return;
-      const now = Date.now(); const step = Math.floor(now / 1000 / item.period);
-      setRemaining(item.period - Math.floor(now / 1000) % item.period);
-      if (step === lastStep) return;
-      lastStep = step; setSample(null);
-      try {
-        const result = await generateTotp(item, now);
-        if (!disposed && Math.floor(Date.now() / 1000 / item.period) === step) setSample({ code: result.code, step });
-      } catch { if (!disposed) setSample(null); }
-    };
-    const initial = window.setTimeout(update, 0); const timer = window.setInterval(update, 250);
-    return () => { disposed = true; window.clearTimeout(initial); window.clearInterval(timer); };
-  }, [item]);
-  return <div className="detail-field"><span>Mã OTP</span><div><code>{sample?.code ?? "—"}</code><small>{remaining}s</small><CopyButton label="mã OTP" onCopy={async () => {
-    if (!sample || !canUse() || sample.step !== Math.floor(Date.now() / 1000 / item.period)) return false;
-    try { await navigator.clipboard.writeText(sample.code); return canUse(); } catch { return false; }
-  }} /></div></div>;
+  return <OtpDisplay account={item} canUse={canUse} copyLabel />;
 }
-
 export function AccountDetail({ item, ...actions }: ItemDetailActions & { item: TotpItem }) {
-  return <ItemDetail item={item} {...actions} metadata={<p>{item.algorithm} · {item.digits} chữ số · {item.period}s</p>}>
-    <DetailField label="Tài khoản" value={item.account} canUse={actions.canUse} />
-    <TotpCredential item={item} canUse={actions.canUse} />
-    <SecretField label="Secret Key" value={item.secret} canUse={actions.canUse} />
-  </ItemDetail>;
+  const [menu, setMenu] = useState(false);
+  const otp = useRef<OtpDisplayHandle>(null);
+  const provider = authenticatorProvider(item.issuer);
+  useCloseOnBackground(actions.onClose);
+  const remove = () => { if (actions.canUse() && window.confirm("Xóa vĩnh viễn tài khoản 2FA khỏi Vault và tất cả dự án? Không thể hoàn tác.") && actions.canUse()) actions.onDelete(); };
+  return <PrivateSheet title="Chi tiết mã xác thực" className="auth-sheet auth-detail-sheet" onClose={actions.onClose}>
+    <div className="auth-detail-identity"><ProviderIcon label={provider.label} mark={provider.mark} /><div><h2>{item.issuer}</h2><p>{item.account}</p></div><button type="button" className="icon-button" aria-label={`Tùy chọn ${item.issuer}`} onClick={() => { if (actions.canUse()) setMenu(true); }}><MoreHorizontal size={21} /></button></div>
+    <OtpDisplay ref={otp} account={item} canUse={actions.canUse} large copyLabel />
+    <AuthenticatorLinks itemId={item.id} />
+    <details className="auth-advanced"><summary>Thông tin nâng cao</summary><dl className="auth-metadata"><dt>Thuật toán</dt><dd>{item.algorithm}</dd><dt>Số chữ số</dt><dd>{item.digits}</dd><dt>Chu kỳ</dt><dd>{item.period} giây</dd><dt>Danh mục</dt><dd>{item.category || "Chưa phân loại"}</dd><dt>Ngày tạo</dt><dd>{new Date(item.createdAt).toLocaleString("vi-VN")}</dd><dt>Cập nhật</dt><dd>{new Date(item.updatedAt).toLocaleString("vi-VN")}</dd>{Boolean(item.tags?.length) && <><dt>Nhãn</dt><dd>{item.tags?.join(", ")}</dd></>}</dl><SecretField label="Khóa thiết lập" value={item.secret} canUse={actions.canUse} /></details>
+    {menu && <AccountActions account={item} {...actions} onClose={() => setMenu(false)} onDetail={() => {}} onDelete={remove} onCopy={() => otp.current?.copy()} />}
+  </PrivateSheet>;
 }

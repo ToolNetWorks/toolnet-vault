@@ -30,6 +30,7 @@ export function PrivateSheet({ title, onClose, children, error, header, navigati
     const keyboard = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       if (!panel || !panel.contains(document.activeElement)) return;
+      if (document.activeElement?.closest('[role="dialog"]') !== panel) return;
       if (event.key === "Escape") { event.preventDefault(); close.current(); }
       if (event.key !== "Tab") return;
       const focusable = [...panel.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary, [tabindex="0"]')].filter((element) => element.getClientRects().length);

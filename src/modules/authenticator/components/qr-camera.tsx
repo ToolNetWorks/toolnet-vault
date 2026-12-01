@@ -6,7 +6,7 @@ import {
   useState,
 } from "react";
 
-import { X } from "lucide-react";
+import { Camera } from "lucide-react";
 
 import {
   readQrFrame,
@@ -62,7 +62,7 @@ export function QrCamera({
         !video
       ) {
         if (!disposed) {
-          setError("Camera yêu cầu HTTPS.");
+          setError(!window.isSecureContext ? "Camera yêu cầu kết nối HTTPS an toàn." : "Thiết bị hoặc trình duyệt này không có camera khả dụng.");
         }
 
         return;
@@ -127,14 +127,12 @@ export function QrCamera({
             );
           }
         }, 350);
-      } catch {
+      } catch (cause) {
         if (disposed) return;
 
         stop();
 
-        setError(
-          "Không thể mở camera. Kiểm tra quyền camera hoặc sử dụng ảnh QR.",
-        );
+        setError(cause instanceof DOMException && (cause.name === "NotAllowedError" || cause.name === "SecurityError") ? "Chưa được cấp quyền camera. Cho phép camera trong cài đặt trình duyệt hoặc chọn ảnh QR." : cause instanceof DOMException && (cause.name === "NotFoundError" || cause.name === "NotReadableError") ? "Camera không khả dụng hoặc đang được ứng dụng khác sử dụng. Bạn có thể chọn ảnh QR." : "Không thể mở camera. Hãy chọn ảnh QR hoặc nhập khóa thủ công.");
       }
     }
 
@@ -149,6 +147,7 @@ export function QrCamera({
       "visibilitychange",
       onVisibility,
     );
+    window.addEventListener("pagehide", stop);
 
     void start();
 
@@ -157,26 +156,15 @@ export function QrCamera({
         "visibilitychange",
         onVisibility,
       );
+      window.removeEventListener("pagehide", stop);
 
       stop();
     };
   }, [onRead, onClose]);
 
   return (
-    <div className="qr-camera">
-      <div className="editor-heading">
-        <strong>Quét mã QR</strong>
-
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Đóng camera"
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-      </div>
-
+    <div className="auth-qr-camera">
+      <div className="auth-camera-preview">
       <video
         ref={videoRef}
         autoPlay
@@ -184,12 +172,9 @@ export function QrCamera({
         playsInline
         className="qr-video"
       />
-
-      {!ready && !error && (
-        <p className="muted">
-          Đang mở camera...
-        </p>
-      )}
+      <div className="auth-scan-frame" aria-hidden="true"><span /><span /><span /><span /></div>
+      {!ready && <div className="auth-camera-placeholder"><Camera size={30} strokeWidth={1.3} /><span>{error ? "Camera chưa sẵn sàng" : "Đang mở camera…"}</span></div>}
+      </div>
 
       {error ? (
         <p role="alert" className="form-error">
@@ -197,7 +182,7 @@ export function QrCamera({
         </p>
       ) : (
         <p className="form-help">
-          Đưa mã QR vào giữa khung hình.
+          Đưa mã QR vào khung. Bạn sẽ xem trước và xác nhận trước khi lưu.
         </p>
       )}
     </div>

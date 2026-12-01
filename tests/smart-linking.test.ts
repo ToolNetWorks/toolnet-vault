@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createVaultController } from "../src/core/vault/controller";
+import { removeAccount } from "../src/core/vault/data";
 import { createProject, deleteProject, updateProject, removeItemFromProject } from "../src/core/vault/projects/operations";
 import { createItemInProject } from "../src/core/vault/projects/workspace";
 import { createItemV3, deleteItemV3, updateItemV3 } from "../src/core/vault/operations/v3";
@@ -36,6 +37,19 @@ function grouped() {
   data = changeServiceItems(data, data.serviceGroups![1].id, [data.items[1].id]);
   return data;
 }
+
+test("removing an item leaves no dangling service membership", () => {
+  let data = grouped();
+  const itemId = data.items[0].id;
+  const groupId = data.serviceGroups![0].id;
+  assert.ok(data.serviceMemberships!.some((link) => link.groupId === groupId && link.itemId === itemId));
+  data = removeAccount(data, itemId);
+  validateV3Data(data);
+  assert.equal(data.items.some((item) => item.id === itemId), false);
+  assert.equal(data.serviceMemberships!.some((link) => link.itemId === itemId), false);
+  assert.ok(data.serviceMemberships!.some((link) => link.itemId === data.items[0].id), "Other service memberships remain");
+  assert.ok(data.serviceGroups!.some((group) => group.id === groupId), "The service group itself is preserved");
+});
 
 test("stable service groups keep same-provider accounts separate and share originals across projects", () => {
   let data = grouped();
