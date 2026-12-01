@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LoaderCircle, LockKeyhole, RefreshCw, Search } from "lucide-react";
+import { LoaderCircle, LockKeyhole, RefreshCw } from "lucide-react";
 import { SettingsWorkspace } from "@/components/settings/settings-workspace";
 import { StorageWorkspace } from "@/components/storage/storage-workspace";
 import { DashboardWorkspace, type DashboardAction } from "@/modules/dashboard/components/dashboard-workspace";
@@ -179,8 +179,7 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
         </p>
       )}
 
-      {activeTab === "storage" && <div className="import-toolbar"><button type="button" className="secondary-button" onClick={openSearch}><Search size={17} />Tìm trong toàn Vault <kbd>⌘K / Ctrl+K</kbd></button></div>}
-      {navigationTarget?.module && <div className="import-toolbar"><button type="button" className="secondary-button" onClick={onReturnFromTarget}>← Quay lại {navigationTarget.returnTab === "overview" ? "Tổng quan" : "vị trí trước"}</button></div>}
+      {navigationTarget?.module && (activeTab !== "storage" || vault.data.version !== 3 || preview) && <div className="import-toolbar"><button type="button" className="secondary-button" onClick={onReturnFromTarget}>← Quay lại {navigationTarget.returnTab === "overview" ? "Tổng quan" : "vị trí trước"}</button></div>}
 
       {activeTab === "overview" && <DashboardWorkspace data={vault.data} vault={vault} preview={preview} onNavigate={navigate} onSearch={openSearch} />}
 
@@ -198,6 +197,11 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, accessTeamDomain
           }}
           navigationTarget={navigationTarget}
           onReturnFromTarget={onReturnFromTarget}
+          onOpenProject={(id) => {
+            setProjectLocation({ projectId: id, unassigned: false });
+            setProjectNavigation((previous) => previous + 1);
+            navigate("projects");
+          }}
         />
       )}
 

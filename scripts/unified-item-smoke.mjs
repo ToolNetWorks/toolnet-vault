@@ -131,10 +131,14 @@ export async function runUnifiedItemSmoke({ page, db, browserClick, browserInput
 
   // The Storage entry point uses the same empty templates and navigation guard.
   await click("Vault", ".nav-item");
-  await waitFor(() => page.evaluate(`Boolean(document.querySelector('.vault-browser'))`), "Storage browser");
-  await click("Thêm", ".vault-browser .page-heading button"); await select("#quick-provider", "Cloudflare"); await click("API Token", ".project-type-picker button");
-  assert.equal(await page.evaluate(`document.querySelector('#ak-provider').value`), "Cloudflare");
+  await waitFor(() => page.evaluate(`Boolean(document.querySelector('.storage-workspace') || document.querySelector('#master-password'))`), "Storage navigation settled");
+  const storageNavigation = await page.evaluate(`({ workspaces: [...document.querySelectorAll('.storage-workspace, .project-workspace, .auth-workspace, .dashboard-workspace')].map((element) => element.className), activeNav: [...document.querySelectorAll('.nav-item')].filter((element) => element.getAttribute('aria-current') === 'page' || element.classList.contains('active')).map((element) => element.innerText), locked: Boolean(document.querySelector('#master-password')) })`);
+  assert.equal(await page.evaluate(`Boolean(document.querySelector('.storage-workspace'))`), true, `Storage tab rendered: ${JSON.stringify(storageNavigation)}`);
+  await click("Thêm mục mới", '.storage-workspace button[aria-label="Thêm mục mới"]'); await click("API Keys & Tokens", ".storage-add-row");
+  assert.equal(await page.evaluate(`document.querySelector('#ak-provider').value`), "");
   assert.equal(await page.evaluate(`document.querySelector('#ak-api-key').value`), "");
+  await click("Thông tin nâng cao", "summary");
+  await input("#ak-provider", "Cloudflare");
   await input("#ak-key-name", "Synthetic discarded Storage draft");
   // Exercise the app navigation handler directly while the modal backdrop covers the sidebar.
   const navigateProjects = () => page.evaluate(`[...document.querySelectorAll('.nav-item')].find(el => el.textContent.trim() === 'Projects').click()`);
