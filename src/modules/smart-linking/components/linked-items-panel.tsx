@@ -5,6 +5,9 @@ import { itemTitle } from "@/core/vault/selectors/selectors";
 import { ITEM_RELATIONSHIP_TYPES, type ItemRelationshipType, type VaultItemType } from "@/core/vault/schema/types";
 import { PROJECT_ITEM_TYPES } from "@/modules/projects/utils/workspace";
 import { itemProviders, linkProviderMap, RELATIONSHIP_LABELS, relationshipEndpoints, suggestLinkItems } from "../utils/linking";
+import { ChevronRight, Folder, Link2Off, Plus } from "lucide-react";
+import { ProviderIcon } from "@/components/vault/provider-icon";
+import { providerMark } from "@/modules/api-keys/utils/providers";
 
 export function LinkedItemsPanel({ itemId }: { itemId: string }) {
   const context = useItemLinks();
@@ -22,6 +25,7 @@ export function LinkedItemsPanel({ itemId }: { itemId: string }) {
   const [creationProject, setCreationProject] = useState<string | null>(null);
   const [groupId, setGroupId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [membershipGroup, setMembershipGroup] = useState("");
   useEffect(() => {
     const open = (event: Event) => {
       const detail = (event as CustomEvent<{ itemId: string; mode: "links" | "projects" }>).detail;
@@ -55,16 +59,19 @@ export function LinkedItemsPanel({ itemId }: { itemId: string }) {
   const providers = [...new Set([...linkProviderMap(data).values()].flat())].sort();
   const toggle = (next: typeof mode) => { if (vault.canUse()) { setMode(mode === next ? null : next); setError(""); } };
   return <section id={`item-links-${itemId}`} className="linked-items-panel" aria-label="Liên kết dữ liệu">
-    <h3>Projects liên quan</h3>
-    <div className="detail-actions">{projects.map((entry) => <div className="item-project-link" key={entry.id}><button type="button" className="secondary-button" onClick={() => { if (vault.canUse()) context.project(entry.id); }}>{entry.name}</button><button type="button" className="secondary-button" disabled={readOnly} aria-label={`Gỡ khỏi ${entry.name}`} onClick={() => void perform(() => vault.removeItemFromProject(entry.id, itemId))}>Gỡ khỏi Project</button></div>)}{!projects.length && <p className="form-help">Chưa thuộc Project.</p>}<button type="button" className="secondary-button" disabled={readOnly} onClick={() => toggle("projects")}>Thêm vào Project</button></div>
     <h3>Dữ liệu liên kết</h3>
+    <div className="credential-linked-list">
     {records.map((link) => {
       const other = data.items.find((entry) => entry.id === (link.sourceId === itemId ? link.targetId : link.sourceId));
-      return other && <div className="linked-item-row" key={`${link.sourceId}:${link.targetId}:${link.type}`}><button type="button" className="secondary-button" onClick={() => { if (vault.canUse()) context.open(other.id); }}>{itemTitle(other)} · {PROJECT_ITEM_TYPES.find((entry) => entry.type === other.type)?.label} · {RELATIONSHIP_LABELS[link.type]}</button><button type="button" className="secondary-button" disabled={readOnly} onClick={() => void perform(() => vault.removeItemRelationship(link.sourceId, link.targetId, link.type))}>Gỡ liên kết</button></div>;
+      const provider = itemProviders(data, other?.id ?? "")[0] ?? "";
+      return other && <div className="linked-item-row" key={`${link.sourceId}:${link.targetId}:${link.type}`}><button type="button" className="credential-link-open" onClick={() => { if (vault.canUse()) context.open(other.id); }}><ProviderIcon label={provider || other.type} mark={providerMark(provider || other.type)} /><span><strong>{itemTitle(other)}</strong><small>{PROJECT_ITEM_TYPES.find((entry) => entry.type === other.type)?.label} · {RELATIONSHIP_LABELS[link.type]}</small></span><ChevronRight size={16} /></button><button type="button" className="icon-button" aria-label={`Gỡ liên kết ${itemTitle(other)}`} disabled={readOnly} onClick={() => void perform(() => vault.removeItemRelationship(link.sourceId, link.targetId, link.type))}><Link2Off size={16} /></button></div>;
     })}
     {!records.length && <p className="form-help">Chưa có dữ liệu liên kết.</p>}
-    {groups.length > 0 && <p className="form-help">Nhóm: {groups.map((group) => `${group.provider} · ${group.name}`).join(", ")}</p>}
-    <div className="detail-actions"><button type="button" className="secondary-button" disabled={readOnly} onClick={() => toggle("links")}>Thêm liên kết</button><button type="button" className="secondary-button" disabled={readOnly} onClick={() => toggle("create")}>Tạo dữ liệu liên quan</button><button type="button" className="secondary-button" disabled={readOnly} onClick={() => toggle("projects")}>Chia sẻ / Di chuyển</button></div>
+    </div>
+    <div className="detail-actions"><button type="button" className="secondary-button" disabled={readOnly} onClick={() => toggle("links")}><Plus size={15} />Thêm liên kết</button><button type="button" className="secondary-button" disabled={readOnly} onClick={() => toggle("create")}>Tạo dữ liệu liên quan</button></div>
+    <h3>Projects liên quan{projects.length > 1 && <small className="credential-shared-count">Chia sẻ trong {projects.length} Projects</small>}</h3>
+    <div className="credential-project-list">{projects.map((entry) => <div className="item-project-link" key={entry.id}><button type="button" className="credential-link-open" onClick={() => { if (vault.canUse()) context.project(entry.id); }}><Folder size={18} /><span><strong>{entry.name}</strong><small>{groups.filter((group) => group.projectIds.includes(entry.id)).map((group) => group.name).join(", ") || "Mục gốc trong Vault"}</small></span><ChevronRight size={16} /></button></div>)}{!projects.length && <p className="form-help">Chưa thuộc Project.</p>}</div>
+    <div className="detail-actions"><button type="button" className="secondary-button" disabled={readOnly} onClick={() => toggle("projects")}>Thêm vào Project</button><button type="button" className="secondary-button" disabled={readOnly} onClick={() => toggle("projects")}>Chia sẻ / Di chuyển</button></div>
     {error && <p className="form-error" role="alert">{error}</p>}
     {mode === "links" && <div className="link-picker">
       <input aria-label="Tìm dữ liệu liên kết" placeholder="Tìm theo metadata…" value={query} onChange={(event) => setQuery(event.target.value)} />
@@ -89,6 +96,9 @@ export function LinkedItemsPanel({ itemId }: { itemId: string }) {
       <label>Project nguồn<select aria-label="Project nguồn" value={source} onChange={(event) => setSource(event.target.value)}><option value="">Chọn Project</option>{projects.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</select></label>
       <button type="button" className="secondary-button" disabled={readOnly || !target || !source || source === target} onClick={() => void perform(() => vault.transferProjectItem(itemId, target, source))}>Di chuyển</button>
       {projects.map((entry) => <button type="button" className="secondary-button" disabled={readOnly} key={entry.id} onClick={() => void perform(() => vault.removeItemFromProject(entry.id, itemId))}>Gỡ khỏi {entry.name}</button>)}
+      <label>Nhóm dịch vụ<select aria-label="Quản lý nhóm dịch vụ" value={membershipGroup} onChange={(event) => setMembershipGroup(event.target.value)}><option value="">Chọn nhóm dịch vụ</option>{(data.serviceGroups ?? []).map((group) => <option key={group.id} value={group.id}>{group.provider} · {group.name}{groups.some((entry) => entry.id === group.id) ? " · Đã tham gia" : ""}</option>)}</select></label>
+      <p className="form-help">Thêm vào nhóm chia sẻ mục gốc trong các Projects của nhóm. Gỡ nhóm giữ nguyên credential và Projects.</p>
+      <button type="button" className="secondary-button" disabled={readOnly || !membershipGroup} onClick={() => void perform(() => groups.some((group) => group.id === membershipGroup) ? vault.changeServiceItems(membershipGroup, [], [itemId]) : vault.changeServiceItems(membershipGroup, [itemId]))}>{groups.some((group) => group.id === membershipGroup) ? "Gỡ khỏi nhóm" : "Thêm vào nhóm"}</button>
     </div>}
   </section>;
 }

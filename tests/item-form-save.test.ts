@@ -123,3 +123,25 @@ test("the complete form candidate persists only through the existing encrypted e
   assert.equal(JSON.stringify(envelope).includes("Synthetic·credential"), false);
   assert.deepEqual((await unlockVault("Synthetic-form-master-password-2026!", envelope)).data, next);
 });
+
+test("explicit group choices add and remove memberships without replacing credential IDs or bytes", () => {
+  let data = fixture();
+  const projectIds = data.projects.map((project) => project.id);
+  data = saveServiceGroup(data, { name: "Shared infrastructure", provider: "Neon", projectIds });
+  const groupId = data.serviceGroups![0].id;
+  const before = structuredClone(data);
+  const created = itemFormCandidate(data, password, { projectIds, groupIds: [groupId], linkedIds: [] });
+  const id = created.items.at(-1)!.id;
+  validateV3Data(created);
+  assert.deepEqual(created.serviceMemberships, [{ groupId, itemId: id }]);
+  const removed = itemFormCandidate(created, password, { itemId: id, projectIds, groupIds: [], linkedIds: [] });
+  validateV3Data(removed);
+  assert.equal(removed.serviceMemberships?.length, 0);
+  assert.equal(removed.memberships.filter((link) => link.itemId === id).length, 2);
+  const item = removed.items.at(-1)!;
+  assert.equal(item.id, id);
+  assert.equal(item.type === "password" && item.password, exact);
+  assert.deepEqual(data, before);
+  assert.throws(() => itemFormCandidate(data, password, { projectIds: [], groupIds: [groupId], linkedIds: [] }));
+  assert.throws(() => itemFormCandidate(data, password, { projectIds, groupIds: ["deleted"], linkedIds: [] }));
+});

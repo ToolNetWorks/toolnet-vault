@@ -14,6 +14,6 @@ export function SecureNoteEditor({ value, format, canUse, onChange }: { value: s
       <label htmlFor="note-content">Nội dung</label>
       <textarea className="note-editor" id="note-content" rows={12} value={value} autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={(e) => { if (canUse()) onChange(e.target.value); }} />
     </>}
-    <p className="form-help">{new TextEncoder().encode(value).length} / 65536 bytes UTF-8. Nội dung được giữ nguyên, không tự lưu khi gõ.</p>
+    <p className="form-help">{value.length.toLocaleString("vi-VN")} ký tự</p>
   </section>;
 }

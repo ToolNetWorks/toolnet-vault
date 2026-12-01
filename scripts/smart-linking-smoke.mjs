@@ -6,6 +6,8 @@ export async function runSmartLinkingSmoke({ page, db, browserClick, browserInpu
   const select = (selector, value) => browserSelect(page, selector, value);
   const revision = (before, label) => waitFor(() => db.getRevision() === before + 1, label);
   async function topClick(text, selector = "button") {
+    if (selector.includes("item-action-options") || selector.includes("danger-button")) await page.evaluate(`(() => { if (!document.querySelector('.credential-action-sheet')) [...document.querySelectorAll('.credential-detail-navigation button[aria-label="Thao tác mục"]')].at(-1)?.click(); })()`);
+    if (text === "Đóng chi tiết") return browserClick(page, text, selector);
     await waitFor(() => page.evaluate(`(() => { const panel = [...document.querySelectorAll('[role="dialog"]')].at(-1); return panel && [...panel.querySelectorAll(${JSON.stringify(selector)})].some(el => !el.disabled && (el.textContent.trim().includes(${JSON.stringify(text)}) || el.getAttribute('aria-label')?.includes(${JSON.stringify(text)}))); })()`), `top detail control ${text}`);
     await page.evaluate(`document.querySelectorAll('[data-smart-top]').forEach(el => el.removeAttribute('data-smart-top')); [...document.querySelectorAll('[role="dialog"]')].at(-1)?.setAttribute('data-smart-top', '')`);
     await browserClick(page, text, `[data-smart-top] ${selector}`);
@@ -94,16 +96,16 @@ export async function runSmartLinkingSmoke({ page, db, browserClick, browserInpu
   assert.equal(await page.evaluate(`document.querySelectorAll('.link-picker .linked-item-row').length`), 0);
   await input('input[aria-label="Tìm dữ liệu liên kết"]', "Workspace added API");
   before = db.getRevision(); await topClick("Liên kết", ".link-picker .linked-item-row button"); await revision(before, "confirm cross-module relationship");
-  await topClick("Workspace added API", ".linked-items-panel > .linked-item-row button");
+   await topClick("Workspace added API", ".credential-linked-list .credential-link-open");
   await waitFor(() => topBody(source.title), "API detail links back to source");
   assert.equal(await page.evaluate(`Boolean(document.querySelector('[inert] .project-workspace'))`), true, "Source workspace cannot receive focus behind linked details");
   await page.command("Input.dispatchKeyEvent", { type: "keyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   await page.command("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   assert.equal(await page.evaluate(`[...document.querySelectorAll('[role="dialog"]')].at(-1).contains(document.activeElement)`), true, "Keyboard stays in the active linked detail");
-  await topClick(source.title, ".linked-items-panel > .linked-item-row button");
+   await topClick(source.title, ".credential-linked-list .credential-link-open");
   await waitFor(() => topBody("Workspace added API"), "two-way navigation returns to password");
   await close(); await close();
-  before = db.getRevision(); await topClick("Gỡ liên kết", ".linked-items-panel > .linked-item-row button"); await revision(before, "unlink without deletion");
+   before = db.getRevision(); await topClick("Gỡ liên kết", ".credential-linked-list button[aria-label^='Gỡ liên kết']"); await revision(before, "unlink without deletion");
   assert.equal(inspect().itemCount, initial.itemCount);
 
   await topClick("Tạo dữ liệu liên quan");
@@ -119,7 +121,7 @@ export async function runSmartLinkingSmoke({ page, db, browserClick, browserInpu
   assert.equal(relatedData.memberships.filter((link) => link.itemId === related.id).length, 2);
   assert.ok(relatedData.relationships.some((link) => link.sourceId === related.id && link.targetId === source.id));
   assert.ok(relatedData.serviceMemberships.some((link) => link.itemId === related.id));
-  await topClick("Synthetic related API", ".linked-items-panel > .linked-item-row button");
+   await topClick("Synthetic related API", ".credential-linked-list .credential-link-open");
   before = db.getRevision(); await topClick("Xóa", ".danger-button"); await revision(before, "explicit permanent deletion cleans related edges");
   await waitFor(() => topBody("Chia sẻ / Di chuyển"), "delete returns to source");
   assert.equal(inspect().relationships.some((link) => link.sourceId === related.id || link.targetId === related.id), false);
@@ -145,7 +147,7 @@ export async function runSmartLinkingSmoke({ page, db, browserClick, browserInpu
   assert.equal(inspect().itemCount, initial.itemCount); assert.equal(inspect().serviceGroups.length, 1);
   await close();
   await browserClick(page, source.title, ".project-item-open");
-  await topClick("Workspace A", ".linked-items-panel .detail-actions button");
+   await topClick("Workspace A", ".credential-project-list button");
   await waitFor(() => page.evaluate(`document.querySelector('.project-workspace h1')?.innerText === 'Workspace A' && !document.querySelector('[role="dialog"]')`), "related Project navigation closes source details");
   assert.equal(await page.evaluate(`Boolean(document.querySelector('#master-password'))`), false);
   await browserClick(page, "Quay lại", '.project-workspace button[aria-label="Quay lại"]');

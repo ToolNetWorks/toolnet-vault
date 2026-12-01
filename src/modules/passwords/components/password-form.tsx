@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRelatedProvider } from "@/components/vault/link-context";
 import { FormField, ItemForm, useItemForm } from "@/components/vault/item-form";
 import { ProjectField } from "@/components/vault/project-form-context";
+import { ProviderPicker } from "@/components/vault/forms/provider-picker";
 import { validateVaultItem } from "@/core/vault/data";
 import type { TotpItem } from "@/core/vault/schema/types";
 import { PasswordGeneratorPanel } from "@/modules/password-generator/components/password-generator-panel";
@@ -32,7 +33,7 @@ export function PasswordForm({ initial, totpAccounts, projects, busy, onClose: d
   }
   return <ItemForm title={initial ? "Chỉnh sửa mật khẩu" : "Thêm mật khẩu"} busy={busy} onClose={onClose} onSubmit={submit} error={error} saveLabel="Lưu mật khẩu"
     main={<>
-      <FormField id="pw-service" label="Dịch vụ" value={form.serviceName} onChange={(value) => set("serviceName", value)} required={!form.title} maxLength={200} />
+      <ProviderPicker id="pw-service" value={form.serviceName} onChange={(value) => set("serviceName", value)} required={!form.title} />
       <FormField id="pw-url" label="Website (tùy chọn)" type="url" value={form.websiteUrl} onChange={(value) => set("websiteUrl", value)} maxLength={2048} />
     </>}
     credential={<>

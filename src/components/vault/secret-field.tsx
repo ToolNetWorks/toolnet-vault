@@ -14,6 +14,8 @@ import {
   CopyButton,
 } from "./copy-button";
 import { useCloseOnBackground } from "./private-item-ui";
+import { useItemLinks } from "./link-context";
+import { copyCredential } from "./copy-credential";
 
 export const SECRET_MASK = "••••••••••••";
 
@@ -35,19 +37,13 @@ export function SecretField({
   renderValue,
 }: Props) {
   const [visible, setVisible] = useState(false);
+  const context = useItemLinks();
   useCloseOnBackground(() => setVisible(false));
 
   async function copy(): Promise<boolean> {
     if (!value || !canUse() || (confirmCopy && !confirmCopy()) || !canUse()) return false;
 
-    try {
-      await navigator.clipboard.writeText(value);
-      // A lock may have happened during the async clipboard write.
-      if (!canUse()) return false;
-      return true;
-    } catch {
-      return false;
-    }
+    return copyCredential(value, canUse, context?.vault.getSessionGeneration);
   }
 
   if (!value) return null;

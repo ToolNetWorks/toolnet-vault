@@ -319,8 +319,8 @@ export function useVault() {
   const canUse = useCallback(() => live.current !== null && !document.hidden, []);
   const commit = useCallback(async (next: VaultDataWithItems) => {
     if (!live.current) return false;
+    if (new URLSearchParams(location.search).has("failSave")) return false;
     live.current = next;
-    generation.current++;
     setData(next);
     setRevision((value) => value + 1);
     return true;

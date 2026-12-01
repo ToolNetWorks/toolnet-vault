@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { useVault } from "@/core/vault/use-vault";
 import type { NewVaultItem, VaultItem, VaultItemType } from "@/core/vault/schema/types";
 import { PrivateSheet, useCloseOnBackground } from "@/components/vault/private-item-ui";
@@ -54,22 +54,29 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
     ...(vault.data?.version === 3 && related?.groupId ? vault.data.serviceGroups?.find((group) => group.id === related.groupId)?.projectIds ?? [] : []),
   ])]);
   const [linkedIds, setLinkedIds] = useState<string[]>([]);
+  const [groupIds, setGroupIds] = useState<string[]>(() => itemId && vault.data?.version === 3 ? vault.data.serviceMemberships?.filter((link) => link.itemId === itemId).map((link) => link.groupId) ?? [] : [groupId ?? related?.groupId].filter((id): id is string => Boolean(id)));
+  const pending = useRef(false);
   useCloseOnBackground(onClose);
 
   async function perform(action: () => Promise<unknown>): Promise<boolean> {
-    if (vault.busy || !vault.v3WriteEnabled || !vault.canUse()) return false;
+    if (pending.current || vault.busy || !vault.v3WriteEnabled || !vault.canUse()) return false;
+    pending.current = true;
+    const generation = vault.getSessionGeneration();
     setError("");
     try {
-      if (await action()) return true;
+      const result = await action();
+      if (!vault.canUse() || vault.getSessionGeneration() !== generation) return false;
+      if (result) return true;
       setError("Không thể lưu. Hãy mở khóa lại để tải dữ liệu mới nhất.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Không thể lưu mục."); }
+    } catch (cause) { if (vault.canUse() && vault.getSessionGeneration() === generation) setError(cause instanceof Error ? cause.message : "Không thể lưu mục."); }
+    finally { pending.current = false; }
     return false;
   }
 
   async function save(input: NewVaultItem) {
     const ok = await perform(() => {
       if (vault.data?.version !== 3) return Promise.resolve(false);
-      return vault.commit(itemFormCandidate(vault.data, input, { itemId: item?.id, projectIds, linkedIds, related, groupId }));
+      return vault.commit(itemFormCandidate(vault.data, input, { itemId: item?.id, projectIds, linkedIds, related, groupId, groupIds }));
     });
     if (!ok) throw new Error("Không thể lưu mục. Hãy thử lại sau khi mở khóa Vault.");
     onClose();
@@ -77,15 +84,14 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
 
   async function remove() {
     if (!item || !vault.canUse()) return;
-    if (!["secure_note", "recovery_codes", "custom", "totp"].includes(item.type) &&
-      !window.confirm("Xóa mục gốc khỏi Vault và tất cả Project?")) return;
+    if (item.type === "totp" && (!window.confirm("Xóa mục gốc khỏi Vault và tất cả Project?") || !vault.canUse())) return;
     if (await perform(() => vault.deleteItem(item.id))) onClose();
   }
 
   const formProps = { busy: vault.busy || !vault.v3WriteEnabled, canUse: vault.canUse, onClose, onSave: save };
   const detailProps = {
     busy: vault.busy || !vault.v3WriteEnabled, canUse: vault.canUse, onClose,
-    onEdit: () => { if (vault.canUse()) { setProjectIds(item ? vault.getItemProjects(item.id).map((project) => project.id) : []); setLinkedIds([]); setEditing(true); } },
+    onEdit: () => { if (vault.canUse()) { setProjectIds(item ? vault.getItemProjects(item.id).map((project) => project.id) : []); setGroupIds(vault.data?.version === 3 ? vault.data.serviceMemberships?.filter((link) => link.itemId === itemId).map((link) => link.groupId) ?? [] : []); setLinkedIds([]); setEditing(true); } },
     onDelete: () => { void remove(); },
     onFavorite: () => { if (item) void perform(() => vault.toggleFavorite(item.id)); },
     onDuplicate: () => { if (item) void perform(() => vault.createItem({ ...inputOf(item), ...(item.type === "totp" ? {} : { title: `${item.title} (bản sao)` }) } as NewVaultItem, projectId)); },
@@ -118,5 +124,5 @@ export function ProjectItem({ vault, projectId, projectName, type, itemId, onClo
     }
   }
   const shared = Boolean(item && vault.getItemProjects(item.id).length > 1);
-  return <RelatedProviderContext.Provider value={groupProvider ?? template?.provider ?? relatedProvider}><QuickTemplateContext.Provider value={template}><CurrentProjectContext.Provider value={projectId}><ProjectFormContext.Provider value={projectName ?? ""}><ItemDraftContext.Provider value={{ projects: vault.getProjects(), projectIds, setProjectIds, items: (vault.data?.items ?? []).filter((entry) => entry.id !== itemId), links: vault.data?.version === 3 ? vault.data.relationships.filter((link) => link.sourceId === itemId || link.targetId === itemId) : [], linkedIds, setLinkedIds, shared }}>{error && <p className="form-error" role="alert">{error}</p>}{content}</ItemDraftContext.Provider></ProjectFormContext.Provider></CurrentProjectContext.Provider></QuickTemplateContext.Provider></RelatedProviderContext.Provider>;
+  return <RelatedProviderContext.Provider value={groupProvider ?? template?.provider ?? relatedProvider}><QuickTemplateContext.Provider value={template}><CurrentProjectContext.Provider value={projectId}><ProjectFormContext.Provider value={projectName ?? ""}><ItemDraftContext.Provider value={{ projects: vault.getProjects(), projectIds, setProjectIds, groups: vault.data?.version === 3 ? vault.data.serviceGroups : [], groupIds, setGroupIds, items: (vault.data?.items ?? []).filter((entry) => entry.id !== itemId), links: vault.data?.version === 3 ? vault.data.relationships.filter((link) => link.sourceId === itemId || link.targetId === itemId) : [], linkedIds, setLinkedIds, shared }}>{!editing && error && <p className="form-error" role="alert">{error}</p>}{content}</ItemDraftContext.Provider></ProjectFormContext.Provider></CurrentProjectContext.Provider></QuickTemplateContext.Provider></RelatedProviderContext.Provider>;
 }

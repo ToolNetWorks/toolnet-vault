@@ -54,7 +54,10 @@ export function CustomItemForm({ initial, busy, canUse, onClose: dismiss, onSave
 
   const update = (patch: Partial<CustomItemInput>) => { if (canUse()) setForm((current) => ({ ...current, ...patch })); };
   const updateField = (id: string | undefined, patch: Partial<CustomField>) => update({ fields: form.fields.map((field) => field.id === id ? { ...field, ...patch } : field) });
-  const removeField = (id: string | undefined) => update({ fields: form.fields.filter((field) => field.id !== id) });
+  const removeField = (id: string | undefined) => {
+    if (!canUse() || !window.confirm("Xóa trường và giá trị khỏi bản nháp? Thay đổi chỉ áp dụng khi lưu.") || !canUse()) return;
+    update({ fields: form.fields.filter((field) => field.id !== id) });
+  };
   const moveField = (index: number, direction: -1 | 1) => {
     const next = index + direction;
     if (next < 0 || next >= form.fields.length) return;
@@ -65,7 +68,9 @@ export function CustomItemForm({ initial, busy, canUse, onClose: dismiss, onSave
 
   function applyTemplate(): void {
     const selected = CUSTOM_TEMPLATES.find((entry) => entry.id === template);
-    if (selected) update({ fields: templateFields(selected), templateId: selected.id });
+    if (!selected || !canUse()) return;
+    if (form.fields.some((field) => field.value) && !window.confirm("Áp dụng mẫu sẽ thay các trường đang nhập. Tiếp tục?")) return;
+    update({ fields: templateFields(selected), templateId: selected.id });
   }
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -81,7 +86,7 @@ export function CustomItemForm({ initial, busy, canUse, onClose: dismiss, onSave
     }
   }
 
-  return <ItemForm title={initial ? "Chỉnh sửa mục tùy chỉnh" : "Thêm mục tùy chỉnh"} busy={busy} onClose={onClose} onSubmit={(event) => void submit(event)} error={error} saveLabel="Lưu mục"
+  return <ItemForm title={initial ? "Chỉnh sửa mục tùy chỉnh" : "Thêm mục tùy chỉnh"} busy={busy} onClose={onClose} onSubmit={submit} error={error} saveLabel="Lưu mục"
     main={<>
       <FormField id="custom-title" label="Tiêu đề" value={form.title} onChange={(title) => update({ title })} required maxLength={200} />
       {!initial && <div className="custom-template-row"><label htmlFor="custom-template">Mẫu dựng sẵn</label><div><select id="custom-template" value={template} disabled={busy} onChange={(event) => setTemplate(event.target.value)}><option value="">Chọn mẫu…</option>{CUSTOM_TEMPLATES.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}</select><button type="button" className="secondary-button" disabled={busy || !template} onClick={applyTemplate}>Áp dụng</button></div></div>}
@@ -95,13 +100,13 @@ export function CustomItemForm({ initial, busy, canUse, onClose: dismiss, onSave
     credential={<>
       <div className="custom-fields-heading"><h3>Trường dữ liệu</h3><button type="button" className="secondary-button" disabled={busy} onClick={() => update({ fields: [...form.fields, newCustomField({ order: form.fields.length })] })}><Plus size={15} />Thêm trường</button></div>
       <div className="custom-field-list">
-        {form.fields.map((field, index) => <fieldset className="custom-field-editor" key={field.id ?? `${field.key}-${index}`}>
-          <legend>Trường {index + 1}</legend>
-          <div className="custom-field-grid"><label>Nhãn<input value={displayFieldLabel(field)} disabled={busy} required maxLength={200} onChange={(event) => updateField(field.id, { label: event.target.value })} /></label><label>Key<input value={field.key} disabled={busy} required maxLength={200} onChange={(event) => updateField(field.id, { key: event.target.value })} /></label><label>Kiểu<select value={field.type} disabled={busy} onChange={(event) => { const type = event.target.value as CustomFieldType; updateField(field.id, { type, value: type === "boolean" && field.type !== "boolean" ? "false" : field.value, sensitive: type === "secret" || type === "password" ? true : field.sensitive }); }} >{CUSTOM_FIELD_TYPES.map((entry) => <option key={entry.value} value={entry.value}>{entry.label}</option>)}</select></label></div>
+        {form.fields.map((field, index) => <details className="custom-field-editor" key={field.id ?? `${field.key}-${index}`} open={!initial && index === 0 ? true : undefined}>
+          <summary><strong>{displayFieldLabel(field) || `Trường ${index + 1}`}</strong><small>{field.type}{fieldIsSensitive(field) ? " · Được che" : ""}</small></summary>
+          <div className="custom-field-grid"><label>Nhãn<input value={displayFieldLabel(field)} disabled={busy} required maxLength={200} onChange={(event) => updateField(field.id, { label: event.target.value })} /></label><label>Key<input value={field.key} disabled={busy} required maxLength={200} onChange={(event) => updateField(field.id, { key: event.target.value })} /></label><label>Kiểu<select value={field.type} disabled={busy} onChange={(event) => { const type = event.target.value as CustomFieldType; if (field.value && type !== field.type) { setError("Để giữ nguyên giá trị, hãy thêm trường mới cho kiểu dữ liệu khác hoặc xóa giá trị trước khi đổi kiểu."); return; } updateField(field.id, { type, sensitive: type === "secret" || type === "password" ? true : field.sensitive }); }} >{CUSTOM_FIELD_TYPES.map((entry) => <option key={entry.value} value={entry.value}>{entry.label}</option>)}</select></label></div>
           <label htmlFor={`custom-value-${field.id ?? field.key}`}>Giá trị</label><div className="custom-value-row">{fieldValueInput(field, busy, (value) => updateField(field.id, { value }))}{fieldIsSensitive(field) && <button type="button" className="icon-button" disabled={busy} aria-label={field.revealed ? "Ẩn giá trị" : "Hiện giá trị"} onClick={() => updateField(field.id, { revealed: !field.revealed })}>{field.revealed ? <EyeOff size={16} /> : <Eye size={16} />}</button>}</div>
           <div className="custom-field-actions">{(field.type === "secret" || field.type === "password") && <button type="button" className="secondary-button" disabled={busy} onClick={() => updateField(field.id, { value: field.type === "password" ? generatePassword({ length: 20 }) : generateToken({ bytes: 24, encoding: "base64url" }), revealed: false })}><Sparkles size={14} />Sinh giá trị</button>}<label className="password-check"><input type="checkbox" checked={field.type === "secret" || field.type === "password" || Boolean(field.sensitive)} disabled={busy || field.type === "secret" || field.type === "password"} onChange={(event) => updateField(field.id, { sensitive: event.target.checked })} />Che giá trị</label></div>
           <div className="custom-field-actions"><button type="button" className="icon-button" disabled={busy || index === 0} aria-label="Đưa trường lên" onClick={() => moveField(index, -1)}><ArrowUp size={16} /></button><button type="button" className="icon-button" disabled={busy || index === form.fields.length - 1} aria-label="Đưa trường xuống" onClick={() => moveField(index, 1)}><ArrowDown size={16} /></button><button type="button" className="icon-button" disabled={busy || form.fields.length <= 1} aria-label="Xóa trường" onClick={() => removeField(field.id)}><Trash2 size={16} /></button></div>
-        </fieldset>)}
+        </details>)}
       </div>
     </>} />;
 }

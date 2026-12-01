@@ -2,15 +2,19 @@
 
 import { useState } from "react";
 import { copyPlaintext, downloadPlaintext } from "@/modules/secure-notes/utils/secure-note-export";
+import { useItemLinks } from "./link-context";
 
 export function PlaintextExport({ content, canUse, markdown = false, busy = false }: { content: string; canUse: () => boolean; markdown?: boolean; busy?: boolean }) {
   const [filename, setFilename] = useState("vault-export");
   const [message, setMessage] = useState("");
+  const context = useItemLinks();
   const confirmCopy = () => window.confirm("Sao chép nội dung plaintext vào clipboard? Nội dung không được mã hóa và clipboard có thể được ứng dụng khác đọc.");
   const confirmDownload = () => window.confirm("File tải xuống KHÔNG được mã hóa. Chỉ lưu tại nơi an toàn. Tiếp tục?");
   async function copy() {
-    try { if (await copyPlaintext(content, canUse, confirmCopy)) setMessage("Đã sao chép nội dung."); }
-    catch { setMessage("Không thể sao chép."); }
+    const generation = context?.vault.getSessionGeneration();
+    const current = () => canUse() && (!context || context.vault.getSessionGeneration() === generation);
+    try { if (await copyPlaintext(content, current, confirmCopy) && current()) setMessage("Đã sao chép nội dung."); }
+    catch { if (current()) setMessage("Không thể sao chép."); }
   }
   function download(extension: "txt" | "md") {
     try {

@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -24,14 +26,22 @@ export function CopyButton({
 }: Props) {
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
+  const running = useRef(false);
+  const mounted = useRef(true);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; clearTimeout(timer.current); }; }, []);
 
   async function copy(): Promise<void> {
-    if (disabled) return;
+    if (disabled || running.current) return;
+    running.current = true;
     let ok = false;
     try { ok = await onCopy(); } catch { ok = false; }
+    running.current = false;
+    if (!mounted.current) return;
     setDone(ok);
     setFailed(!ok);
-    window.setTimeout(() => setDone(false), 1600);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => { setDone(false); setFailed(false); }, 2000);
   }
 
   return (

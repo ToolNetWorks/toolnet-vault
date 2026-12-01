@@ -5,7 +5,7 @@ import { ProjectField } from "./project-form-context";
 
 type Metadata = Pick<VaultItemMetadata, "title" | "category" | "project" | "tags" | "favorite">;
 
-export function MetadataFields({ prefix, value, categories, canUse = () => true, onChange, advancedOnly = false }: { prefix: string; value: Metadata; categories: readonly string[]; canUse?: () => boolean; onChange: (patch: Partial<Metadata>) => void; advancedOnly?: boolean }) {
+export function MetadataFields({ prefix, value, categories, canUse = () => true, onChange, advancedOnly = false, hideFavorite = false }: { prefix: string; value: Metadata; categories: readonly string[]; canUse?: () => boolean; onChange: (patch: Partial<Metadata>) => void; advancedOnly?: boolean; hideFavorite?: boolean }) {
   const change = (patch: Partial<Metadata>) => { if (canUse()) onChange(patch); };
   return <>
     {!advancedOnly && <><label htmlFor={`${prefix}-title`}>Tiêu đề</label>
@@ -16,7 +16,7 @@ export function MetadataFields({ prefix, value, categories, canUse = () => true,
     {!advancedOnly && <ProjectField id={`${prefix}-project`} value={value.project} onChange={(project) => change({ project })} />}
     <label htmlFor={`${prefix}-tags`}>Tags (phân cách bằng dấu phẩy)</label>
     <input id={`${prefix}-tags`} value={value.tags.join(",")} onChange={(e) => change({ tags: e.target.value.split(",") })} />
-    <label className="password-check"><input type="checkbox" checked={value.favorite} onChange={(e) => change({ favorite: e.target.checked })} />Yêu thích</label>
+    {!hideFavorite && <label className="password-check"><input type="checkbox" checked={value.favorite} onChange={(e) => change({ favorite: e.target.checked })} />Yêu thích</label>}
   </>;
 }
 

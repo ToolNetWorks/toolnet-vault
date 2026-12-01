@@ -30,6 +30,8 @@ export function PrivateSheet({ title, onClose, children, error, header, navigati
     const keyboard = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
       if (!panel || !panel.contains(document.activeElement)) return;
+      const dialogs = [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].filter((element) => element.getClientRects().length);
+      if (dialogs.at(-1) !== panel) return;
       if (document.activeElement?.closest('[role="dialog"]') !== panel) return;
       if (event.key === "Escape") { event.preventDefault(); close.current(); }
       if (event.key !== "Tab") return;
@@ -46,6 +48,19 @@ export function PrivateSheet({ title, onClose, children, error, header, navigati
       if (!document.hidden && previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };
   }, []);
+  useEffect(() => {
+    if (!className.includes("credential-")) return;
+    const overlay = sheet.current?.parentElement;
+    const resize = () => {
+      const viewport = window.visualViewport;
+      overlay?.style.setProperty("--credential-viewport", `${viewport?.height ?? window.innerHeight}px`);
+      overlay?.style.setProperty("--credential-top", `${viewport?.offsetTop ?? 0}px`);
+    };
+    resize();
+    window.visualViewport?.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("scroll", resize);
+    return () => { window.visualViewport?.removeEventListener("resize", resize); window.visualViewport?.removeEventListener("scroll", resize); };
+  }, [className]);
   return <div className="pw-overlay" role="presentation" onMouseDown={(event) => {
     if (event.currentTarget === event.target) onClose();
   }}>

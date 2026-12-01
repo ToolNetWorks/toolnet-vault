@@ -8,6 +8,7 @@ import {
 import {
   Upload,
 } from "lucide-react";
+import { useItemLinks } from "@/components/vault/link-context";
 
 import {
   inspectPastedEnv,
@@ -27,6 +28,7 @@ export function EnvironmentImport({
   onApply,
 }: Props) {
   const [paste, setPaste] = useState("");
+  const context = useItemLinks();
   const [result, setResult] = useState<
     EnvImportResult | null
   >(null);
@@ -51,8 +53,9 @@ export function EnvironmentImport({
     event.target.value = "";
     if (!file || busy || !canUse()) return;
 
+    const generation = context?.vault.getSessionGeneration();
     const outcome = await readEnvFile(file);
-    if (!canUse()) {
+    if (!canUse() || context && context.vault.getSessionGeneration() !== generation) {
       setResult(null);
       return;
     }

@@ -25,11 +25,13 @@ export function SecureNoteForm({ initial, busy, canUse, onClose: dismiss, onSave
   }
   return <ItemForm title={initial ? "Chỉnh sửa ghi chú" : "Thêm ghi chú"} busy={busy} onClose={onClose} onSubmit={submit} error={error} saveLabel="Lưu ghi chú"
       main={<FormField id="note-title" label="Tiêu đề" value={form.title} onChange={(title) => { if (canUse()) setForm({ ...form, title }); }} required maxLength={200} />}
-      credential={<SecureNoteEditor value={form.content} format={form.format ?? "plaintext"} canUse={canUse} onChange={(content) => setForm({ ...form, content })} />}
+      credential={<>
+        <div className="credential-segment" aria-label="Định dạng ghi chú">{(["plaintext", "markdown"] as const).map((format) => <button type="button" key={format} aria-pressed={(form.format ?? "plaintext") === format} onClick={() => { if (canUse()) setForm({ ...form, format }); }}>{format === "plaintext" ? "Plain Text" : "Markdown"}</button>)}</div>
+        <SecureNoteEditor value={form.content} format={form.format ?? "plaintext"} canUse={canUse} onChange={(content) => setForm({ ...form, content })} />
+        <div className="credential-note-toggles"><label className="password-check"><input type="checkbox" checked={Boolean(form.pinned)} onChange={(e) => { if (canUse()) setForm({ ...form, pinned: e.target.checked }); }} />Ghim ghi chú</label><label className="password-check"><input type="checkbox" checked={form.favorite} onChange={(e) => { if (canUse()) setForm({ ...form, favorite: e.target.checked }); }} />Yêu thích</label></div>
+      </>}
       projects={<ProjectField id="note-project" value={form.project} onChange={(project) => setForm({ ...form, project })} />}
       advanced={<>
-        <MetadataFields prefix="note" value={form} advancedOnly categories={NOTE_CATEGORIES} canUse={canUse} onChange={(patch) => setForm({ ...form, ...patch })} />
-        <label className="password-check"><input type="checkbox" checked={Boolean(form.pinned)} onChange={(e) => { if (canUse()) setForm({ ...form, pinned: e.target.checked }); }} />Ghim ghi chú</label>
-        <label htmlFor="note-format">Định dạng</label><select id="note-format" value={form.format ?? "plaintext"} onChange={(e) => { if (canUse()) setForm({ ...form, format: e.target.value as "plaintext" | "markdown" }); }}><option value="plaintext">Plain Text</option><option value="markdown">Markdown</option></select>
+        <MetadataFields prefix="note" value={form} advancedOnly hideFavorite categories={NOTE_CATEGORIES} canUse={canUse} onChange={(patch) => setForm({ ...form, ...patch })} />
       </>} />;
 }

@@ -63,9 +63,9 @@ export function SshDetail({ item, status, ...actions }: ItemDetailActions & { it
     </section>
   </>}>
     {field("Host / IP", item.host)}{field("SSH Port", String(item.port))}{field("Username", item.username)}
-    <SecretField label="Password" value={item.password} canUse={actions.canUse} multiline />
+     <SecretField label="Password" value={item.password} canUse={actions.canUse} multiline />
     <SecretField label="SSH Private Key" value={item.privateKey} canUse={actions.canUse} multiline />
     <SecretField label="Passphrase" value={item.passphrase} canUse={actions.canUse} multiline />
-    {field("Public Key", item.publicKey)}{field("SSH Command", command ?? "")}
+     {field("Public Key", item.publicKey)}{field("SSH Command", command ?? "")}
   </ItemDetail>;
 }

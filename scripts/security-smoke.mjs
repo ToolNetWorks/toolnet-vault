@@ -477,8 +477,14 @@ async function expandControlSections(page, selector) {
 }
 
 async function browserClick(page, text, selector = "button, label, summary") {
+  // The seven credential modules now expose actions in an explicit bottom sheet.
+  if (selector.includes("item-action-options") || selector.includes("danger-button")) {
+    await page.evaluate(`(() => { if (!document.querySelector('.credential-action-sheet') && document.querySelector('.credential-detail-sheet')) document.querySelector('.credential-detail-navigation button[aria-label="Thao tác mục"]')?.click(); })()`);
+  }
   const expression = `(() => {
-    const element = [...document.querySelectorAll(${JSON.stringify(selector)})]
+    const top = [...document.querySelectorAll('[role="dialog"]')].at(-1);
+    const credentialClose = ${JSON.stringify(text)} === 'Đóng chi tiết' && top?.matches('.credential-form-sheet, .credential-detail-sheet');
+    const element = credentialClose ? top.querySelector('.credential-form-header > button[type="button"], .credential-back') : [...document.querySelectorAll(${JSON.stringify(selector)})]
       .find((candidate) => candidate.textContent.trim().includes(${JSON.stringify(text)}) ||
         candidate.getAttribute("aria-label")?.includes(${JSON.stringify(text)}));
     if (!element || element.matches(':disabled')) return false;
@@ -892,6 +898,9 @@ async function run() {
     });
     const downloadPath = join(tempDir, "downloads");
     await mkdir(downloadPath, { recursive: true, mode: 0o700 });
+    const downloadEvents = [];
+    browserTools.on("Browser.downloadWillBegin", ({ guid, suggestedFilename }) => downloadEvents.push({ guid, filename: suggestedFilename }));
+    browserTools.on("Browser.downloadProgress", ({ guid, state }) => downloadEvents.push({ guid, state }));
     await browserTools.command("Browser.setDownloadBehavior", {
       behavior: "allow",
       downloadPath,
@@ -1036,6 +1045,7 @@ async function run() {
     assert.equal(await page.evaluate(`document.querySelector("#ak-api-key")?.value`), syntheticApiKey,
       "Generated API secret must be passed directly to the API Key editor");
     await browserInput(page, "#ak-api-key", syntheticApiKey);
+    await browserClick(page, "Thông tin OAuth bổ sung", "label");
     await browserInput(page, "#ak-access-token", "synthetic-access-token");
     await browserInput(page, "#ak-base-url", "https://api.example.invalid/v1");
     await browserInput(page, "#ak-endpoint", "https://api.example.invalid/v1/models");
@@ -1159,14 +1169,16 @@ async function run() {
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Thêm ENV")`),
       "Environment variables manager");
     await browserClick(page, "Thêm ENV");
-    await waitFor(() => page.evaluate(`Boolean(document.querySelector("#env-raw-content"))`),
+    await waitFor(() => page.evaluate(`Boolean(document.querySelector(".env-variables"))`),
       "ENV editor");
     await browserInput(page, "#env-title", "ToolNet Smoke ENV");
     await browserInput(page, "#env-project-name", "ToolNet Smoke Project");
     await browserInput(page, "#env-service-name", "backend");
     await browserInput(page, "#env-filename", ".env.production");
     await browserSelect(page, "#env-environment", "production");
-    await browserInput(page, "#env-raw-content", syntheticEnvContent);
+    await browserClick(page, "Raw", ".credential-segment button");
+    await browserInput(page, "#env-raw-editor", syntheticEnvContent);
+    await browserClick(page, "Áp dụng vào bản nháp");
     await browserClick(page, "Lưu ENV");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết ToolNet Smoke ENV"]'))`),
       "saved synthetic ENV item");
@@ -1204,7 +1216,7 @@ async function run() {
     await browserInput(page, "#note-category", "Development");
     await browserInput(page, "#note-project", "Synthetic ToolNet");
     await browserInput(page, "#note-tags", "smoke, synthetic");
-    await browserSelect(page, "#note-format", "markdown");
+    await browserClick(page, "Markdown", ".credential-segment button");
     await browserInput(page, "#note-content", syntheticNoteContent);
     await browserClick(page, "Lưu ghi chú");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết Synthetic Smoke Deployment Note"]'))`), "saved synthetic secure note");
@@ -1247,7 +1259,7 @@ async function run() {
     await browserClick(page, "Xem trước mã");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("4 mã đã chọn")`), "local recovery import preview");
     await browserClick(page, "Xác nhận nhập mã");
-    await waitFor(() => page.evaluate(`document.body.innerText.includes("4 / 100 mã")`), "recovery codes selected for save");
+    await waitFor(() => page.evaluate(`document.querySelectorAll('.recovery-draft-entry').length === 4 && document.body.innerText.includes("4 chưa sử dụng")`), "recovery codes selected for save");
     await browserClick(page, "Lưu Recovery Codes");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('button[aria-label="Xem chi tiết Synthetic Smoke Recovery Set"]'))`), "saved synthetic Recovery Codes");
     assert.equal(db.getRevision(), 9, "Recovery Codes creation must update the encrypted vault revision");
@@ -1345,12 +1357,15 @@ async function run() {
     await browserClick(page, "Chuẩn bị backup mới");
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Backup đã sẵn sàng")`), "backup export preparation");
     await browserClick(page, "Tải file .vault");
+    await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã yêu cầu tải file.")`), "backup download request acknowledgment");
     const backupPath = await waitFor(async () => {
       const files = await readdir(downloadPath);
       const backup = files.find((file) => file.endsWith(".vault"));
       if (!backup || files.some((file) => file.endsWith(".crdownload"))) return false;
       return join(downloadPath, backup);
-    }, "synthetic encrypted backup download");
+    }, "synthetic encrypted backup download").catch(async (cause) => {
+      throw new Error(JSON.stringify({ files: await readdir(downloadPath), downloadEvents }), { cause });
+    });
     await browserClick(page, "Khôi phục bản sao", "details > summary");
     await setFile(page, 'input[accept=".vault,.json"]', backupPath);
     await waitFor(() => page.evaluate(`Boolean(document.querySelector("#backup-password"))`), "backup file selection");
@@ -1369,7 +1384,7 @@ async function run() {
     await browserClick(page, "Xem chi tiết GitHub", "button[aria-label='Xem chi tiết GitHub']");
     await waitFor(() => page.evaluate(`Boolean(document.querySelector('.item-action-menu'))`),
       "password detail after restore");
-    await browserClick(page, "Xóa", "button");
+    await browserClick(page, "Xóa vĩnh viễn", ".item-action-options button");
     await waitFor(() => page.evaluate(`!document.querySelector('button[aria-label="Xem chi tiết GitHub"]')`),
       "confirmed password deletion");
     assert.equal(db.getRevision(), 13, "Password deletion must update the encrypted vault revision after Custom Item persistence");
@@ -1589,7 +1604,7 @@ try {
     await new Promise((resolve) => server.close(() => resolve()));
   }
   if (isolatedRoot) {
-    await rm(isolatedRoot, { recursive: true, force: true });
+    await rm(isolatedRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
-  await rm(tempDir, { recursive: true, force: true });
+  await rm(tempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

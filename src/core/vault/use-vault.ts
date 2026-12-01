@@ -149,6 +149,7 @@ export function useVault(
   const running = useRef(false);
   const exists = useRef(false);
   const generation = useRef(0);
+  const sessionGeneration = useRef(0);
   const lastActivity = useRef(0);
 
   useEffect(() => {
@@ -164,6 +165,7 @@ export function useVault(
 
   const lock = useCallback(() => {
     generation.current += 1;
+    sessionGeneration.current += 1;
 
     active.current = null;
     running.current = false;
@@ -264,6 +266,7 @@ export function useVault(
     return () => {
       cancelled = true;
       generation.current += 1;
+      sessionGeneration.current += 1;
       active.current = null;
       running.current = false;
     };
@@ -297,6 +300,7 @@ export function useVault(
       revision,
       schemaVersion: storedVersion,
     };
+    sessionGeneration.current += 1;
 
     lastActivity.current = Date.now();
 
@@ -929,7 +933,7 @@ export function useVault(
   );
 
   // Read-only guard for async UI work; never exposes session keys or plaintext.
-  const getSessionGeneration = useCallback(() => generation.current, []);
+  const getSessionGeneration = useCallback(() => sessionGeneration.current, []);
 
   const controller = useMemo(
     () =>

@@ -22,6 +22,8 @@ import type {
 import {
   buildSafeTemplate,
 } from "../utils/env-template";
+import { copyCredential } from "@/components/vault/copy-credential";
+import { useItemLinks } from "@/components/vault/link-context";
 
 interface Props {
   parsed: ParsedEnv;
@@ -37,18 +39,13 @@ export function EnvironmentExport({
   canUse,
 }: Props) {
   const [message, setMessage] = useState("");
+  const context = useItemLinks();
 
   async function copyAll(): Promise<void> {
     if (busy || !canUse()) return;
-    try {
-      await navigator.clipboard.writeText(
-        fullEnvText(parsed),
-      );
-      if (!canUse()) return;
-      setMessage("Đã sao chép toàn bộ ENV");
-    } catch {
-      setMessage("Không thể sao chép");
-    }
+    const generation = context?.vault.getSessionGeneration();
+    const ok = await copyCredential(fullEnvText(parsed), canUse, context?.vault.getSessionGeneration);
+    if (canUse() && (!context || context.vault.getSessionGeneration() === generation)) setMessage(ok ? "Đã sao chép toàn bộ ENV" : "Không thể sao chép");
   }
 
   function downloadRaw(): void {

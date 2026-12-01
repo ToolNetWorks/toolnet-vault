@@ -9,6 +9,7 @@ import {
 import {
   Upload,
 } from "lucide-react";
+import { useItemLinks } from "@/components/vault/link-context";
 
 import {
   MAX_SSH_KEY_BYTES,
@@ -40,6 +41,7 @@ export function SshKeyImport({
   onValueChange,
 }: Props) {
   const [message, setMessage] = useState("");
+  const context = useItemLinks();
   const [fingerprint, setFingerprint] = useState(
     "",
   );
@@ -73,10 +75,12 @@ export function SshKeyImport({
   ): Promise<void> {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || busy) return;
+    if (!file || busy || context && !context.vault.canUse()) return;
 
     setMessage("");
+    const generation = context?.vault.getSessionGeneration();
     const result = await readKeyFile(file);
+    if (context && (!context.vault.canUse() || context.vault.getSessionGeneration() !== generation)) return;
 
     if (!result.ok) {
       setMessage(result.reason);

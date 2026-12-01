@@ -11,9 +11,11 @@ import { recoveryEntries, markRecoveryCode, newRecoveryEntries, type IdentifiedR
 import { recoveryStatus, nextUnusedCode } from "../utils/recovery-status";
 import { RecoveryCodeRow } from "./recovery-code-row";
 import { RecoveryImport } from "./recovery-import";
+import { useItemLinks } from "@/components/vault/link-context";
 
 export function RecoveryDetail({ item, password, totp, busy, canUse, onClose, onEdit, onDelete, onDuplicate, onFavorite, onSaveCodes, onOpenPassword, onOpenAuthenticator, error }: { item: RecoveryCodesItem; password?: PasswordItem; totp?: TotpItem; busy: boolean; canUse: () => boolean; onClose: () => void; onEdit: () => void; onDelete: () => void; onDuplicate: () => void; onFavorite: () => void; onSaveCodes: (codes: IdentifiedRecoveryCode[]) => Promise<boolean>; onOpenPassword: (id: string) => void; onOpenAuthenticator: (id?: string) => void; error?: string }) {
   const [filter, setFilter] = useState("all");
+  const context = useItemLinks();
   const [replace, setReplace] = useState(false);
   const [message, setMessage] = useState("");
   const [replaceGeneration, setReplaceGeneration] = useState(0);
@@ -22,9 +24,11 @@ export function RecoveryDetail({ item, password, totp, busy, canUse, onClose, on
   const status = recoveryStatus(entries);
   const next = nextUnusedCode(entries);
   async function copy(content: string) {
+    const generation = context?.vault.getSessionGeneration();
+    const current = () => canUse() && (!context || context.vault.getSessionGeneration() === generation);
     try {
-      if (await copyPlaintext(content, canUse, () => window.confirm("Sao chép mã plaintext vào clipboard? Sao chép KHÔNG đồng nghĩa mã đã được sử dụng."))) setMessage("Đã sao chép mã. Trạng thái Used không thay đổi.");
-    } catch { setMessage("Không thể sao chép."); }
+      if (await copyPlaintext(content, current, () => window.confirm("Sao chép mã plaintext vào clipboard? Sao chép KHÔNG đồng nghĩa mã đã được sử dụng.")) && current()) setMessage("Đã sao chép mã. Trạng thái Used không thay đổi.");
+    } catch { if (current()) setMessage("Không thể sao chép."); }
   }
   return <ItemDetail item={item} busy={busy} canUse={canUse} onClose={onClose} onEdit={onEdit} onDelete={onDelete} onDuplicate={onDuplicate} onFavorite={onFavorite} error={error} metadata={<>{item.generatedAt && <p>Ngày tạo bộ mã (tự khai báo): {item.generatedAt}</p>}<PlaintextExport content={recoveryExportText(entries)} canUse={canUse} busy={busy} /></>}>
     <DetailField label="Provider" value={item.provider ?? ""} canUse={canUse} />

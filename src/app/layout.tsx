@@ -4,6 +4,7 @@ import type {
 } from "next";
 
 import "./globals.css";
+import "@/components/vault/forms/credential-experience.css";
 
 export const metadata: Metadata = {
   title: {

@@ -5,14 +5,22 @@ import { changeServiceItems, createRelatedItem, type RelatedCreation } from "@/c
 import { createItemRelationship } from "@/core/vault/relationships/operations";
 
 /** Compose existing operations into the single encrypted revision used by the editor. */
-export function itemFormCandidate(data: VaultDataV3, input: NewVaultItem, selection: { itemId?: string; projectIds: string[]; linkedIds: string[]; related?: RelatedCreation; groupId?: string }) {
+export function itemFormCandidate(data: VaultDataV3, input: NewVaultItem, selection: { itemId?: string; projectIds: string[]; linkedIds: string[]; related?: RelatedCreation; groupId?: string; groupIds?: string[] }) {
   if (selection.itemId && !data.items.some((item) => item.id === selection.itemId)) throw new Error("Mục không còn tồn tại trong Vault.");
   for (const projectId of selection.projectIds) if (!data.projects.some((project) => project.id === projectId)) throw new Error("Project không còn tồn tại.");
+  for (const groupId of selection.groupIds ?? []) if (!data.serviceGroups?.some((group) => group.id === groupId && group.projectIds.some((projectId) => selection.projectIds.includes(projectId)))) throw new Error("Nhóm dịch vụ không còn thuộc Project đã chọn.");
   const clean = { ...input, project: "" };
   let next = selection.itemId ? updateItemV3(data, selection.itemId, clean)
-    : selection.related ? createRelatedItem(data, clean, { ...selection.related, projectIds: selection.projectIds }) : createItemV3(data, clean);
+    : selection.related ? createRelatedItem(data, clean, { ...selection.related, groupId: selection.groupIds ? undefined : selection.related.groupId, projectIds: selection.projectIds }) : createItemV3(data, clean);
   const id = selection.itemId ?? next.items.at(-1)!.id;
-  if (!selection.itemId && selection.groupId && !selection.related?.groupId) next = changeServiceItems(next, selection.groupId, [id]);
+  if (!selection.groupIds && !selection.itemId && selection.groupId && !selection.related?.groupId) next = changeServiceItems(next, selection.groupId, [id]);
+  for (const groupId of selection.groupIds ?? []) if (!next.serviceMemberships?.some((link) => link.itemId === id && link.groupId === groupId)) next = changeServiceItems(next, groupId, [id]);
+  if (selection.groupIds) {
+    for (const link of [...(next.serviceMemberships ?? [])]) {
+      if (link.itemId !== id || selection.groupIds.includes(link.groupId)) continue;
+      next = changeServiceItems(next, link.groupId, [], [id]);
+    }
+  }
   // Add before removing so cleanup never drops a service link during a move
   // between two projects of the same group.
   for (const projectId of new Set(selection.projectIds)) if (!next.memberships.some((link) => link.itemId === id && link.projectId === projectId)) next = changeProjectItems(next, projectId, [id]);

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useState,
 } from "react";
 
@@ -15,6 +16,7 @@ import {
   Plus,
   Trash2,
   X,
+  MoreHorizontal,
 } from "lucide-react";
 
 import {
@@ -43,12 +45,15 @@ import {
 import {
   validateEnv,
 } from "../utils/env-validation";
+import { useItemLinks } from "@/components/vault/link-context";
+import { copyCredential } from "@/components/vault/copy-credential";
 
 interface Props {
   parsed: ParsedEnv;
   busy: boolean;
   canUse: () => boolean;
   onChange: (parsed: ParsedEnv) => void;
+  onDraftChange?: (pending: boolean) => void;
 }
 
 export function VariablesEditor({
@@ -56,6 +61,7 @@ export function VariablesEditor({
   busy,
   canUse,
   onChange,
+  onDraftChange,
 }: Props) {
   const [revealed, setRevealed] = useState<
     Set<number>
@@ -69,6 +75,9 @@ export function VariablesEditor({
   const [newValue, setNewValue] = useState("");
   const [comment, setComment] = useState("");
   const [message, setMessage] = useState("");
+  const context = useItemLinks();
+  const pending = Boolean(newKey || newValue || comment || editing !== null);
+  useEffect(() => { onDraftChange?.(pending); }, [pending, onDraftChange]);
 
   const validation = validateEnv(parsed);
   const unsupported = parsed.lines.filter(
@@ -80,18 +89,13 @@ export function VariablesEditor({
     label: string,
   ): Promise<boolean> {
     if (!canUse()) return false;
-    try {
-      await navigator.clipboard.writeText(value);
-      if (!canUse()) return false;
-      setMessage(`Đã sao chép ${label}`);
-      return true;
-    } catch {
-      setMessage("Không thể sao chép");
-      return false;
-    }
+    const ok = await copyCredential(value, canUse, context?.vault.getSessionGeneration);
+    if (canUse()) setMessage(ok ? `Đã sao chép ${label}` : "Không thể sao chép");
+    return ok;
   }
 
   function toggleReveal(occurrence: number): void {
+    if (!canUse()) return;
     setRevealed((current) => {
       const next = new Set(current);
       if (next.has(occurrence)) {
@@ -104,6 +108,7 @@ export function VariablesEditor({
   }
 
   function beginEdit(occurrence: number): void {
+    if (!canUse()) return;
     const variable = parsed.variables.find(
       (entry) => entry.occurrence === occurrence,
     );
@@ -114,6 +119,7 @@ export function VariablesEditor({
   }
 
   function commitEdit(occurrence: number): void {
+    if (!canUse()) return;
     let next = setVariableKey(
       parsed,
       occurrence,
@@ -135,7 +141,7 @@ export function VariablesEditor({
   }
 
   function add(): void {
-    if (!newKey.trim()) return;
+    if (!canUse() || !newKey.trim()) return;
     const next = addVariable(
       parsed,
       newKey.trim(),
@@ -153,7 +159,7 @@ export function VariablesEditor({
   }
 
   function addNote(): void {
-    if (!comment.trim()) return;
+    if (!canUse() || !comment.trim()) return;
     onChange(addComment(parsed, comment.trim()));
     setComment("");
   }
@@ -228,6 +234,7 @@ export function VariablesEditor({
             {editing === variable.occurrence ? (
               <input
                 aria-label="Sửa VALUE"
+                type={revealed.has(variable.occurrence) ? "text" : "password"}
                 value={editValue}
                 disabled={busy}
                 autoComplete="off"
@@ -308,7 +315,7 @@ export function VariablesEditor({
                 </button>
               </>
             ) : (
-              <>
+              <details className="env-variable-tools"><summary aria-label={`Thao tác ${variable.key}`}><MoreHorizontal size={18} /></summary><div>
                 <button
                   type="button"
                   className="icon-button"
@@ -386,7 +393,7 @@ export function VariablesEditor({
                 >
                   <Trash2 size={15} />
                 </button>
-              </>
+              </div></details>
             )}
           </div>
         </div>
@@ -405,6 +412,7 @@ export function VariablesEditor({
         />
         <input
           id="env-new-value"
+          type="password"
           aria-label="VALUE mới"
           placeholder="value"
           value={newValue}

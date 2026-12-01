@@ -10,7 +10,13 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   const input = (selector, value) => browserInput(page, selector, value);
   const select = (selector, value) => browserSelect(page, selector, value);
   const body = (text) => page.evaluate(`document.body.innerText.includes(${JSON.stringify(text)})`);
-  const dialogClosed = () => waitFor(() => page.evaluate(`!document.querySelector('[role="dialog"]')`), "project sheet closed");
+  const dialogClosed = async () => {
+    try { await waitFor(() => page.evaluate(`!document.querySelector('[role="dialog"]')`), "project sheet closed"); }
+    catch (cause) {
+      const state = await page.evaluate(`({ dialogs: [...document.querySelectorAll('[role="dialog"]')].map(node => ({ label: node.getAttribute('aria-label'), classes: node.className })), invalid: [...document.querySelectorAll(':invalid')].filter(node => node.matches('input, textarea, select')).map(node => ({ id: node.id, message: node.validationMessage })), errors: [...document.querySelectorAll('[role="alert"]')].map(node => node.textContent) })`);
+      throw new Error(JSON.stringify(state), { cause });
+    }
+  };
   const openA = async () => { await click("Workspace A", ".project-card-open"); await waitFor(() => body("Liên kết dữ liệu"), "project A opened"); };
   const back = async () => { await click("Quay lại", '.project-workspace button[aria-label="Quay lại"]'); await waitFor(() => page.evaluate(`Boolean(document.querySelector('.project-index'))`), "project list returned"); };
   const filter = async (label) => { await click("Bộ lọc dự án", 'button[aria-label="Bộ lọc dự án"]'); await click(label, '[role="radio"]'); await click("Xong", '.project-filter-sheet button'); };
@@ -121,7 +127,7 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   await click("Thêm mới");
   assert.equal(await page.evaluate(`document.querySelectorAll('.project-type-picker > button').length`), 8);
   await click("Tài khoản & mật khẩu", ".project-type-picker > button");
-  assert.equal(await page.evaluate(`document.querySelector('.project-form-notice').innerText.includes('Workspace B')`), true);
+  assert.equal(await page.evaluate(`document.querySelector('.credential-project-disclosure summary').innerText.includes('Workspace B')`), true);
   await input("#pw-title", "Workspace added credential");
   await input("#pw-password", "Synthetic-created-in-project!");
   before = db.getRevision(); await click("Lưu mật khẩu", 'button[type="submit"]'); await dialogClosed(); await revision(before, "create credential plus membership");
@@ -141,16 +147,17 @@ export async function runProjectWorkspaceSmoke({ page, browserTools, pageTargetI
   const remainingTypes = [
     { label: "API Keys & Tokens", title: "Workspace added API", save: "Lưu API Key", fields: [["#ak-title", "Workspace added API"], ["#ak-provider", "GitHub"], ["#ak-key-name", "Synthetic key"], ["#ak-api-key", "Synthetic-project-api-key!"]] },
     { label: "VPS & SSH", title: "Workspace added SSH", save: "Lưu VPS", fields: [["#ssh-title", "Workspace added SSH"], ["#ssh-server-name", "Synthetic project server"], ["#ssh-host", "192.0.2.20"], ["#ssh-username", "root"], ["#ssh-password", "Synthetic-project-ssh!"]] },
-    { label: "Environment Variables", title: "Workspace added ENV", save: "Lưu ENV", fields: [["#env-title", "Workspace added ENV"], ["#env-raw-content", "TOKEN=synthetic-project-env"]] },
+    { label: "Environment Variables", title: "Workspace added ENV", save: "Lưu ENV", fields: [["#env-title", "Workspace added ENV"]] },
     { label: "Recovery Codes", title: "Workspace added recovery", save: "Lưu Recovery Codes", fields: [["#recovery-title", "Workspace added recovery"], ["#recovery-service", "GitHub"], ["#recovery-manual", "synthetic-project-recovery"]] },
     { label: "Mục tùy chỉnh", title: "Workspace added custom", save: "Lưu mục", fields: [["#custom-title", "Workspace added custom"], [".custom-field-grid label:first-child input", "Synthetic field"], [".custom-field-grid label:nth-child(2) input", "synthetic_key"], ['[id^="custom-value-"]', "synthetic-project-custom"]] },
     { label: "Ghi chú bảo mật", title: "Workspace added note", save: "Lưu ghi chú", fields: [["#note-title", "Workspace added note"], ["#note-content", "synthetic-project-note"]] },
   ];
   for (const entry of remainingTypes) {
     await click("Thêm mới"); await click(entry.label, ".project-type-picker > button");
-    assert.equal(await page.evaluate(`document.querySelector('.project-form-notice').innerText.includes('Workspace B')`), true);
+    assert.equal(await page.evaluate(`document.querySelector('.credential-project-disclosure summary').innerText.includes('Workspace B')`), true);
     if (entry.label === "Environment Variables") assert.equal(await page.evaluate(`document.querySelector('#env-project-name').value`), "Workspace B");
     for (const [selector, value] of entry.fields) await input(selector, value);
+    if (entry.label === "Environment Variables") { await click("Raw", ".credential-segment button"); await input("#env-raw-editor", "TOKEN=synthetic-project-env"); await click("Áp dụng vào bản nháp"); }
     if (entry.label === "Recovery Codes") await click("Thêm mã");
     before = db.getRevision(); await click(entry.save, 'button[type="submit"]'); await dialogClosed(); await revision(before, `create ${entry.label} plus membership`);
     assert.equal(await body(entry.title), true);
