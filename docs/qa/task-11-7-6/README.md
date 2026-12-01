@@ -90,5 +90,13 @@ trên thiết bị thật. Không tuyên bố real-device QA.
 
 ## Commit và deployment
 
-Sẽ bổ sung SHA commit, GitHub Actions và Vercel status sau khi push `main`.
-Không tạo tag/release.
+- Commit: `7c8728e653709458bc059259186b62ca4d3eaec3`.
+- Thông điệp: `refactor(ui): redesign settings and quick unlock experience`.
+- Đã push `main` không force; remote nhận đúng SHA.
+- GitHub Actions: [ToolNet Vault CI #46629378864](https://github.com/ToolNetWorks/toolnet-vault/actions/runs/46629378864)
+  **SUCCESS** trên đúng SHA; cả ba job đều success: Test/lint/typecheck/build,
+  Dependency security audit và Production HTTPS security smoke.
+- Vercel: [deployment ERdsiMJ5frec9siCm9uNcPiAJZG4](https://vercel.com/toolnet/toolnet-vault/ERdsiMJ5frec9siCm9uNcPiAJZG4)
+  **SUCCESS**; GitHub commit status `Vercel` xác nhận deployment completed
+  trên đúng SHA.
+- Không tạo tag/release và không kiểm thử CRUD với dữ liệu Vault production.
