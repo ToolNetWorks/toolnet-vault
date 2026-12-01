@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import {
   ArrowUpDown,
   Box,
@@ -73,7 +73,7 @@ export function StorageSearchBar({ query, onQuery, filterCount, onFilters, onCle
   </div>;
 }
 
-export function StorageRows({ rows, onOpen, onAction }: {
+export const StorageRows = memo(function StorageRows({ rows, onOpen, onAction }: {
   rows: readonly StorageRow[];
   onOpen: (row: StorageRow) => void;
   onAction: (row: StorageRow) => void;
@@ -81,7 +81,7 @@ export function StorageRows({ rows, onOpen, onAction }: {
   return <div className="storage-rows">
     {rows.map((row) => <StorageRowView key={row.id} row={row} onOpen={() => onOpen(row)} onAction={() => onAction(row)} />)}
   </div>;
-}
+});
 
 function StorageRowView({ row, onOpen, onAction }: { row: StorageRow; onOpen: () => void; onAction: () => void }) {
   return <article className="storage-row">

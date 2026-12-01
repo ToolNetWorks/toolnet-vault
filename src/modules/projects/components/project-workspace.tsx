@@ -19,6 +19,7 @@ import { LinkItems } from "./link-items";
 import { ServiceGroups } from "@/modules/smart-linking/components/service-groups";
 import { serviceWorkspaceGroups } from "@/modules/smart-linking/utils/linking";
 import { QuickCreate, type QuickTemplate } from "@/components/vault/quick-create";
+import { GlobalSearchButton } from "@/components/vault/global-search-button";
 
 export interface ProjectLocation { projectId: string | null; unassigned: boolean }
 
@@ -124,7 +125,7 @@ export function ProjectWorkspace({ vault, location, onLocation, onBack }: {
   const create = () => { if (vault.canUse()) setEditor("new"); };
 
   return <div className={`project-workspace${!isDetail ? " project-index" : ""}`}>
-    {isDetail ? <header className="project-detail-heading"><button type="button" className="project-back-button" aria-label="Quay lại" onClick={() => openProject(null)}><ArrowLeft size={19} /><span>Projects</span></button><div className="project-heading-title">{project && <ProjectIcon icon={project.icon} color={project.color} />}<div><h1>{location.unassigned ? "Mục chưa thuộc Project" : project?.name ?? "Project không còn tồn tại"}</h1></div></div>{project ? <button type="button" className="icon-button" aria-label="Tùy chọn Project" onClick={() => setActionsOpen(true)}><MoreHorizontal size={20} /></button> : <span />}</header> : <div className="page-heading"><div className="project-heading-title"><div><h1>Projects</h1></div></div><div className="heading-actions"><button type="button" className="project-add-button" aria-label="Tạo Project" disabled={readOnly} onClick={create}><Plus size={21} /></button></div></div>}
+    {isDetail ? <header className="project-detail-heading"><button type="button" className="project-back-button" aria-label="Quay lại" onClick={() => openProject(null)}><ArrowLeft size={19} /><span>Projects</span></button><div className="project-heading-title">{project && <ProjectIcon icon={project.icon} color={project.color} />}<div><h1>{location.unassigned ? "Mục chưa thuộc Project" : project?.name ?? "Project không còn tồn tại"}</h1></div></div>{project ? <button type="button" className="icon-button" aria-label="Tùy chọn Project" onClick={() => setActionsOpen(true)}><MoreHorizontal size={20} /></button> : <span />}</header> : <div className="page-heading"><div className="project-heading-title"><div><h1>Projects</h1></div></div><div className="heading-actions"><GlobalSearchButton /><button type="button" className="project-add-button" aria-label="Tạo Project" disabled={readOnly} onClick={create}><Plus size={21} /></button></div></div>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {isDetail ? <>
       {project && <>

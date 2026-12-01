@@ -96,9 +96,9 @@
 .auth-form-fields { display: grid; gap: 20px; }
 .auth-form label, .auth-import-text > label { display: block; margin: 0 0 8px; color: var(--muted); font-size: 13px; }
 .auth-form .private-input-group { min-width: 0; }
-.auth-sheet .auth-form input:not([type="checkbox"]), .auth-sheet .auth-form select, .auth-import-text input, .auth-link-picker > input { width: 100%; min-width: 0; min-height: 48px; padding: 12px; border: 1px solid transparent; border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; line-height: 1.4; }
+.auth-sheet .auth-form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), .auth-sheet .auth-form select, .auth-import-text input, .auth-link-picker > input { width: 100%; min-width: 0; min-height: 48px; padding: 12px; border: 1px solid transparent; border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; line-height: 1.4; }
 .auth-form .password-field { position: relative; }
-.auth-sheet .auth-form .password-field input { padding-right: 52px; }
+.auth-sheet .auth-form .password-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) { padding-right: 52px; }
 .auth-form .password-field .icon-button { position: absolute; top: 2px; right: 4px; }
 .auth-form .private-input-group label { margin-bottom: 8px; }
 .auth-field-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }

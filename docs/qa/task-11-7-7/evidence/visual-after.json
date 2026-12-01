@@ -1,0 +1,6219 @@
+{
+  "phase": "after",
+  "environment": {
+    "browser": "158.0.8127.88",
+    "node": "v24.22.3",
+    "cpu": "Intel Core Processor (Broadwell, no TSX, IBRS)",
+    "logicalCpus": 2,
+    "memoryBytes": 2063380480,
+    "headless": true,
+    "throttle": "none",
+    "fixture": "production React profiling build; synthetic controller, not crypto/unlock"
+  },
+  "layout": [
+    {
+      "name": "projects-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-320-dark",
+      "retained": true
+    },
+    {
+      "name": "projects-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-320-light",
+      "retained": true
+    },
+    {
+      "name": "projects-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-375-dark",
+      "retained": true
+    },
+    {
+      "name": "projects-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-375-light",
+      "retained": true
+    },
+    {
+      "name": "projects-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-390-dark",
+      "retained": true
+    },
+    {
+      "name": "projects-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-390-light",
+      "retained": true
+    },
+    {
+      "name": "projects-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-393-dark",
+      "retained": true
+    },
+    {
+      "name": "projects-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-393-light",
+      "retained": true
+    },
+    {
+      "name": "projects-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-430-dark",
+      "retained": true
+    },
+    {
+      "name": "projects-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-430-light",
+      "retained": true
+    },
+    {
+      "name": "projects-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-768-dark",
+      "retained": true
+    },
+    {
+      "name": "projects-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-context-768-light",
+      "retained": true
+    },
+    {
+      "name": "projects-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [
+        {
+          "id": "",
+          "label": "Tìm kiếm trong Vault",
+          "font": "15px"
+        },
+        {
+          "id": "",
+          "label": "Loại dữ liệu",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo project",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo category",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo tag",
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "project-context-1024-dark",
+      "retained": true
+    },
+    {
+      "name": "projects-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [
+        {
+          "id": "",
+          "label": "Tìm kiếm trong Vault",
+          "font": "15px"
+        },
+        {
+          "id": "",
+          "label": "Loại dữ liệu",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo project",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo category",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo tag",
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "project-context-1024-light",
+      "retained": true
+    },
+    {
+      "name": "projects-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [
+        {
+          "id": "",
+          "label": "Tìm kiếm trong Vault",
+          "font": "15px"
+        },
+        {
+          "id": "",
+          "label": "Loại dữ liệu",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo project",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo category",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo tag",
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "project-context-1440-dark",
+      "retained": true
+    },
+    {
+      "name": "projects-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "project-detail-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "groups-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "ToolNet Service Bot"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "authenticator-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "storage-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "settings-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Settings"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [
+        {
+          "id": "",
+          "label": "Tìm kiếm trong Vault",
+          "font": "15px"
+        },
+        {
+          "id": "",
+          "label": "Loại dữ liệu",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo project",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo category",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo tag",
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "project-context-1440-light",
+      "retained": true
+    },
+    {
+      "name": "password-create-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-320-dark",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-320-light",
+      "width": 320,
+      "height": 844,
+      "scrollWidth": 320,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-375-dark",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-375-light",
+      "width": 375,
+      "height": 844,
+      "scrollWidth": 375,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-390-light",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-393-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-430-dark",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-430-light",
+      "width": 430,
+      "height": 844,
+      "scrollWidth": 430,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-768-dark",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-768-light",
+      "width": 768,
+      "height": 844,
+      "scrollWidth": 768,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "ssh-private-key-import-file",
+          "label": null,
+          "font": "11px"
+        },
+        {
+          "id": "ssh-public-key-import-file",
+          "label": null,
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "env-import-file",
+          "label": null,
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "",
+          "label": "Nhập file Recovery Codes",
+          "font": "14px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-1024-dark",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "ssh-private-key-import-file",
+          "label": null,
+          "font": "11px"
+        },
+        {
+          "id": "ssh-public-key-import-file",
+          "label": null,
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "env-import-file",
+          "label": null,
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "",
+          "label": "Nhập file Recovery Codes",
+          "font": "14px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-1024-light",
+      "width": 1024,
+      "height": 844,
+      "scrollWidth": 1024,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "ssh-private-key-import-file",
+          "label": null,
+          "font": "11px"
+        },
+        {
+          "id": "ssh-public-key-import-file",
+          "label": null,
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "env-import-file",
+          "label": null,
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "",
+          "label": "Nhập file Recovery Codes",
+          "font": "14px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-1440-dark",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-create-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "password-detail-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-create-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "api-key-detail-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "ssh-create-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "ssh-private-key-import-file",
+          "label": null,
+          "font": "11px"
+        },
+        {
+          "id": "ssh-public-key-import-file",
+          "label": null,
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "ssh-detail-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "environment-create-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "env-import-file",
+          "label": null,
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "environment-detail-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-create-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "note-detail-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "recovery-create-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [
+        {
+          "id": "",
+          "label": "Nhập file Recovery Codes",
+          "font": "14px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "recovery-detail-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-create-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "custom-detail-1440-light",
+      "width": 1440,
+      "height": 844,
+      "scrollWidth": 1440,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "totp-create-393-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-short-393x420",
+      "width": 393,
+      "height": 420,
+      "scrollWidth": 393,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "search-short-844x390",
+      "width": 844,
+      "height": 390,
+      "scrollWidth": 844,
+      "headings": [
+        "Mã xác thực"
+      ],
+      "activeNav": [
+        "2FA",
+        "2FA"
+      ],
+      "smallInputs": [
+        {
+          "id": "",
+          "label": "Tìm kiếm trong Vault",
+          "font": "15px"
+        },
+        {
+          "id": "",
+          "label": "Loại dữ liệu",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo project",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo category",
+          "font": "11px"
+        },
+        {
+          "id": "",
+          "label": "Lọc theo tag",
+          "font": "11px"
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "name": "theme-system-light",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Giao diện"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "theme-system-dark",
+      "width": 393,
+      "height": 844,
+      "scrollWidth": 393,
+      "headings": [
+        "Giao diện"
+      ],
+      "activeNav": [
+        "Cài đặt",
+        "Cài đặt"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "webkit-projects-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Projects"
+      ],
+      "activeNav": [
+        "Projects",
+        "Projects"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "webkit-storage-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    },
+    {
+      "name": "webkit-search-390-dark",
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "headings": [
+        "Vault Storage"
+      ],
+      "activeNav": [
+        "Vault",
+        "Vault"
+      ],
+      "smallInputs": [],
+      "overflow": []
+    }
+  ],
+  "performance": [
+    {
+      "count": 10,
+      "samples": [
+        {
+          "initialMs": 532,
+          "storage": {
+            "ms": 114.7,
+            "commits": 1,
+            "reactMs": 5
+          },
+          "search": {
+            "ms": 50.9,
+            "commits": 1,
+            "reactMs": 3.1
+          },
+          "filter": {
+            "ms": 60.9,
+            "commits": 1,
+            "reactMs": 1.2
+          },
+          "detail": {
+            "ms": 84.1,
+            "commits": 1,
+            "reactMs": 12.1
+          },
+          "projects": {
+            "ms": 134.7,
+            "commits": 1,
+            "reactMs": 13
+          },
+          "projectDetail": {
+            "ms": 110.1,
+            "commits": 1,
+            "reactMs": 9.1
+          },
+          "groups": {
+            "ms": 61,
+            "commits": 1,
+            "reactMs": 5.4
+          },
+          "form": {
+            "ms": 64.8,
+            "commits": 1,
+            "reactMs": 3.9
+          },
+          "globalSearch": {
+            "ms": 72.2,
+            "commits": 1,
+            "reactMs": 6.1
+          },
+          "longTaskCount": 1,
+          "blockingMs": 169,
+          "jsHeapUsedBytes": 8719424
+        },
+        {
+          "initialMs": 895,
+          "storage": {
+            "ms": 130.4,
+            "commits": 1,
+            "reactMs": 6
+          },
+          "search": {
+            "ms": 75.2,
+            "commits": 1,
+            "reactMs": 3.6
+          },
+          "filter": {
+            "ms": 106.6,
+            "commits": 1,
+            "reactMs": 1.6
+          },
+          "detail": {
+            "ms": 398.8,
+            "commits": 1,
+            "reactMs": 34.4
+          },
+          "projects": {
+            "ms": 123.1,
+            "commits": 1,
+            "reactMs": 15.4
+          },
+          "projectDetail": {
+            "ms": 97.1,
+            "commits": 1,
+            "reactMs": 7.4
+          },
+          "groups": {
+            "ms": 142.6,
+            "commits": 1,
+            "reactMs": 31.9
+          },
+          "form": {
+            "ms": 55.9,
+            "commits": 1,
+            "reactMs": 4.5
+          },
+          "globalSearch": {
+            "ms": 93.7,
+            "commits": 1,
+            "reactMs": 8.6
+          },
+          "longTaskCount": 4,
+          "blockingMs": 418,
+          "jsHeapUsedBytes": 8560256
+        },
+        {
+          "initialMs": 1016,
+          "storage": {
+            "ms": 208.2,
+            "commits": 1,
+            "reactMs": 11.1
+          },
+          "search": {
+            "ms": 35,
+            "commits": 1,
+            "reactMs": 1.1
+          },
+          "filter": {
+            "ms": 89.5,
+            "commits": 1,
+            "reactMs": 1.5
+          },
+          "detail": {
+            "ms": 130.1,
+            "commits": 1,
+            "reactMs": 10.8
+          },
+          "projects": {
+            "ms": 89.6,
+            "commits": 1,
+            "reactMs": 11.5
+          },
+          "projectDetail": {
+            "ms": 81.9,
+            "commits": 1,
+            "reactMs": 4.1
+          },
+          "groups": {
+            "ms": 71.6,
+            "commits": 1,
+            "reactMs": 5.5
+          },
+          "form": {
+            "ms": 60.4,
+            "commits": 1,
+            "reactMs": 2.3
+          },
+          "globalSearch": {
+            "ms": 81.4,
+            "commits": 1,
+            "reactMs": 9.8
+          },
+          "longTaskCount": 2,
+          "blockingMs": 286,
+          "jsHeapUsedBytes": 8549580
+        }
+      ]
+    },
+    {
+      "count": 100,
+      "samples": [
+        {
+          "initialMs": 935,
+          "storage": {
+            "ms": 384,
+            "commits": 1,
+            "reactMs": 50.3
+          },
+          "search": {
+            "ms": 105.1,
+            "commits": 1,
+            "reactMs": 6.7
+          },
+          "filter": {
+            "ms": 132.3,
+            "commits": 1,
+            "reactMs": 7.9
+          },
+          "detail": {
+            "ms": 221,
+            "commits": 1,
+            "reactMs": 25.5
+          },
+          "projects": {
+            "ms": 147.8,
+            "commits": 1,
+            "reactMs": 6.2
+          },
+          "projectDetail": {
+            "ms": 236.3,
+            "commits": 1,
+            "reactMs": 17
+          },
+          "groups": {
+            "ms": 321.5,
+            "commits": 1,
+            "reactMs": 19.8
+          },
+          "form": {
+            "ms": 141.3,
+            "commits": 1,
+            "reactMs": 5
+          },
+          "globalSearch": {
+            "ms": 357.3,
+            "commits": 1,
+            "reactMs": 55.4
+          },
+          "longTaskCount": 9,
+          "blockingMs": 699,
+          "jsHeapUsedBytes": 11035360
+        },
+        {
+          "initialMs": 1359,
+          "storage": {
+            "ms": 339.1,
+            "commits": 1,
+            "reactMs": 22.3
+          },
+          "search": {
+            "ms": 79.3,
+            "commits": 1,
+            "reactMs": 5.6
+          },
+          "filter": {
+            "ms": 101.8,
+            "commits": 1,
+            "reactMs": 3
+          },
+          "detail": {
+            "ms": 112,
+            "commits": 1,
+            "reactMs": 16.1
+          },
+          "projects": {
+            "ms": 169,
+            "commits": 1,
+            "reactMs": 13.4
+          },
+          "projectDetail": {
+            "ms": 123.4,
+            "commits": 1,
+            "reactMs": 14.6
+          },
+          "groups": {
+            "ms": 163.6,
+            "commits": 1,
+            "reactMs": 20.2
+          },
+          "form": {
+            "ms": 99.1,
+            "commits": 1,
+            "reactMs": 5.7
+          },
+          "globalSearch": {
+            "ms": 119.8,
+            "commits": 1,
+            "reactMs": 21.2
+          },
+          "longTaskCount": 9,
+          "blockingMs": 789,
+          "jsHeapUsedBytes": 11742840
+        },
+        {
+          "initialMs": 740,
+          "storage": {
+            "ms": 307.5,
+            "commits": 1,
+            "reactMs": 37.6
+          },
+          "search": {
+            "ms": 85,
+            "commits": 1,
+            "reactMs": 5
+          },
+          "filter": {
+            "ms": 140,
+            "commits": 1,
+            "reactMs": 1.9
+          },
+          "detail": {
+            "ms": 114.2,
+            "commits": 1,
+            "reactMs": 6.9
+          },
+          "projects": {
+            "ms": 79.4,
+            "commits": 1,
+            "reactMs": 7.2
+          },
+          "projectDetail": {
+            "ms": 145.5,
+            "commits": 1,
+            "reactMs": 13.9
+          },
+          "groups": {
+            "ms": 112.7,
+            "commits": 1,
+            "reactMs": 7.4
+          },
+          "form": {
+            "ms": 92.5,
+            "commits": 1,
+            "reactMs": 10
+          },
+          "globalSearch": {
+            "ms": 133,
+            "commits": 1,
+            "reactMs": 44.5
+          },
+          "longTaskCount": 7,
+          "blockingMs": 506,
+          "jsHeapUsedBytes": 11115036
+        }
+      ]
+    },
+    {
+      "count": 500,
+      "samples": [
+        {
+          "initialMs": 1049,
+          "storage": {
+            "ms": 717.1,
+            "commits": 1,
+            "reactMs": 128
+          },
+          "search": {
+            "ms": 126.8,
+            "commits": 1,
+            "reactMs": 14.2
+          },
+          "filter": {
+            "ms": 142.2,
+            "commits": 1,
+            "reactMs": 9.2
+          },
+          "detail": {
+            "ms": 128.9,
+            "commits": 1,
+            "reactMs": 14
+          },
+          "projects": {
+            "ms": 154.7,
+            "commits": 1,
+            "reactMs": 28.5
+          },
+          "projectDetail": {
+            "ms": 414.6,
+            "commits": 1,
+            "reactMs": 78.7
+          },
+          "groups": {
+            "ms": 320.4,
+            "commits": 1,
+            "reactMs": 61.1
+          },
+          "form": {
+            "ms": 144.5,
+            "commits": 1,
+            "reactMs": 12.9
+          },
+          "globalSearch": {
+            "ms": 206.6,
+            "commits": 1,
+            "reactMs": 81.8
+          },
+          "longTaskCount": 14,
+          "blockingMs": 1664,
+          "jsHeapUsedBytes": 10529980
+        },
+        {
+          "initialMs": 619,
+          "storage": {
+            "ms": 394.8,
+            "commits": 1,
+            "reactMs": 72.4
+          },
+          "search": {
+            "ms": 73.6,
+            "commits": 1,
+            "reactMs": 4.3
+          },
+          "filter": {
+            "ms": 135.2,
+            "commits": 1,
+            "reactMs": 11.2
+          },
+          "detail": {
+            "ms": 82.5,
+            "commits": 1,
+            "reactMs": 10
+          },
+          "projects": {
+            "ms": 119.4,
+            "commits": 1,
+            "reactMs": 9.1
+          },
+          "projectDetail": {
+            "ms": 241.1,
+            "commits": 1,
+            "reactMs": 43
+          },
+          "groups": {
+            "ms": 157.7,
+            "commits": 1,
+            "reactMs": 17.8
+          },
+          "form": {
+            "ms": 125.3,
+            "commits": 1,
+            "reactMs": 15.1
+          },
+          "globalSearch": {
+            "ms": 183.2,
+            "commits": 1,
+            "reactMs": 86.1
+          },
+          "longTaskCount": 7,
+          "blockingMs": 879,
+          "jsHeapUsedBytes": 10693972
+        },
+        {
+          "initialMs": 572,
+          "storage": {
+            "ms": 481.4,
+            "commits": 1,
+            "reactMs": 85.1
+          },
+          "search": {
+            "ms": 67.1,
+            "commits": 1,
+            "reactMs": 7.3
+          },
+          "filter": {
+            "ms": 182.2,
+            "commits": 1,
+            "reactMs": 15.8
+          },
+          "detail": {
+            "ms": 83.1,
+            "commits": 1,
+            "reactMs": 10.5
+          },
+          "projects": {
+            "ms": 81.9,
+            "commits": 1,
+            "reactMs": 9.6
+          },
+          "projectDetail": {
+            "ms": 204.1,
+            "commits": 1,
+            "reactMs": 31.1
+          },
+          "groups": {
+            "ms": 142.6,
+            "commits": 1,
+            "reactMs": 19.7
+          },
+          "form": {
+            "ms": 145.7,
+            "commits": 1,
+            "reactMs": 15.4
+          },
+          "globalSearch": {
+            "ms": 227.4,
+            "commits": 1,
+            "reactMs": 95.6
+          },
+          "longTaskCount": 8,
+          "blockingMs": 979,
+          "jsHeapUsedBytes": 10699084
+        }
+      ]
+    },
+    {
+      "count": 1000,
+      "samples": [
+        {
+          "initialMs": 584,
+          "storage": {
+            "ms": 652.9,
+            "commits": 1,
+            "reactMs": 113.3
+          },
+          "search": {
+            "ms": 95.6,
+            "commits": 1,
+            "reactMs": 10.1
+          },
+          "filter": {
+            "ms": 242.9,
+            "commits": 1,
+            "reactMs": 12.6
+          },
+          "detail": {
+            "ms": 83.7,
+            "commits": 1,
+            "reactMs": 11.2
+          },
+          "projects": {
+            "ms": 135.7,
+            "commits": 1,
+            "reactMs": 13.7
+          },
+          "projectDetail": {
+            "ms": 345.1,
+            "commits": 1,
+            "reactMs": 99.6
+          },
+          "groups": {
+            "ms": 217.4,
+            "commits": 1,
+            "reactMs": 28.9
+          },
+          "form": {
+            "ms": 180.2,
+            "commits": 1,
+            "reactMs": 22.5
+          },
+          "globalSearch": {
+            "ms": 240.3,
+            "commits": 1,
+            "reactMs": 103.5
+          },
+          "longTaskCount": 15,
+          "blockingMs": 1891,
+          "jsHeapUsedBytes": 11891680
+        },
+        {
+          "initialMs": 569,
+          "storage": {
+            "ms": 628.2,
+            "commits": 1,
+            "reactMs": 108.6
+          },
+          "search": {
+            "ms": 91.6,
+            "commits": 1,
+            "reactMs": 4.5
+          },
+          "filter": {
+            "ms": 233.5,
+            "commits": 1,
+            "reactMs": 14.5
+          },
+          "detail": {
+            "ms": 84.4,
+            "commits": 1,
+            "reactMs": 11.2
+          },
+          "projects": {
+            "ms": 147.1,
+            "commits": 1,
+            "reactMs": 17.1
+          },
+          "projectDetail": {
+            "ms": 303.6,
+            "commits": 1,
+            "reactMs": 57
+          },
+          "groups": {
+            "ms": 320.9,
+            "commits": 1,
+            "reactMs": 59.4
+          },
+          "form": {
+            "ms": 221.5,
+            "commits": 1,
+            "reactMs": 33.2
+          },
+          "globalSearch": {
+            "ms": 269.9,
+            "commits": 1,
+            "reactMs": 96.8
+          },
+          "longTaskCount": 16,
+          "blockingMs": 1899,
+          "jsHeapUsedBytes": 11957748
+        },
+        {
+          "initialMs": 594,
+          "storage": {
+            "ms": 668.2,
+            "commits": 1,
+            "reactMs": 110.4
+          },
+          "search": {
+            "ms": 105.9,
+            "commits": 1,
+            "reactMs": 10.9
+          },
+          "filter": {
+            "ms": 226.3,
+            "commits": 1,
+            "reactMs": 13.2
+          },
+          "detail": {
+            "ms": 91.8,
+            "commits": 1,
+            "reactMs": 12.8
+          },
+          "projects": {
+            "ms": 124.2,
+            "commits": 1,
+            "reactMs": 11.7
+          },
+          "projectDetail": {
+            "ms": 353.5,
+            "commits": 1,
+            "reactMs": 104.2
+          },
+          "groups": {
+            "ms": 282.5,
+            "commits": 1,
+            "reactMs": 43.4
+          },
+          "form": {
+            "ms": 286.5,
+            "commits": 1,
+            "reactMs": 29.6
+          },
+          "globalSearch": {
+            "ms": 231.9,
+            "commits": 1,
+            "reactMs": 94.3
+          },
+          "longTaskCount": 14,
+          "blockingMs": 1892,
+          "jsHeapUsedBytes": 11923060
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "projects-320-dark.png",
+    "project-detail-320-dark.png",
+    "groups-320-dark.png",
+    "authenticator-320-dark.png",
+    "storage-320-dark.png",
+    "settings-320-dark.png",
+    "search-320-dark.png",
+    "projects-320-light.png",
+    "project-detail-320-light.png",
+    "groups-320-light.png",
+    "authenticator-320-light.png",
+    "storage-320-light.png",
+    "settings-320-light.png",
+    "search-320-light.png",
+    "projects-390-dark.png",
+    "project-detail-390-dark.png",
+    "groups-390-dark.png",
+    "authenticator-390-dark.png",
+    "storage-390-dark.png",
+    "settings-390-dark.png",
+    "search-390-dark.png",
+    "projects-390-light.png",
+    "project-detail-390-light.png",
+    "groups-390-light.png",
+    "authenticator-390-light.png",
+    "storage-390-light.png",
+    "settings-390-light.png",
+    "search-390-light.png",
+    "projects-768-dark.png",
+    "project-detail-768-dark.png",
+    "authenticator-768-dark.png",
+    "storage-768-dark.png",
+    "settings-768-dark.png",
+    "search-768-dark.png",
+    "projects-768-light.png",
+    "project-detail-768-light.png",
+    "authenticator-768-light.png",
+    "storage-768-light.png",
+    "settings-768-light.png",
+    "search-768-light.png",
+    "projects-1440-dark.png",
+    "project-detail-1440-dark.png",
+    "authenticator-1440-dark.png",
+    "storage-1440-dark.png",
+    "settings-1440-dark.png",
+    "search-1440-dark.png",
+    "projects-1440-light.png",
+    "project-detail-1440-light.png",
+    "authenticator-1440-light.png",
+    "storage-1440-light.png",
+    "settings-1440-light.png",
+    "search-1440-light.png",
+    "password-create-320-dark.png",
+    "password-detail-320-dark.png",
+    "api-key-create-320-dark.png",
+    "api-key-detail-320-dark.png",
+    "ssh-create-320-dark.png",
+    "ssh-detail-320-dark.png",
+    "environment-create-320-dark.png",
+    "environment-detail-320-dark.png",
+    "note-create-320-dark.png",
+    "note-detail-320-dark.png",
+    "recovery-create-320-dark.png",
+    "recovery-detail-320-dark.png",
+    "custom-create-320-dark.png",
+    "custom-detail-320-dark.png",
+    "password-create-320-light.png",
+    "password-detail-320-light.png",
+    "api-key-create-320-light.png",
+    "api-key-detail-320-light.png",
+    "ssh-create-320-light.png",
+    "ssh-detail-320-light.png",
+    "environment-create-320-light.png",
+    "environment-detail-320-light.png",
+    "note-create-320-light.png",
+    "note-detail-320-light.png",
+    "recovery-create-320-light.png",
+    "recovery-detail-320-light.png",
+    "custom-create-320-light.png",
+    "custom-detail-320-light.png",
+    "password-create-393-dark.png",
+    "api-key-create-393-dark.png",
+    "ssh-create-393-dark.png",
+    "environment-create-393-dark.png",
+    "note-create-393-dark.png",
+    "recovery-create-393-dark.png",
+    "custom-create-393-dark.png",
+    "password-create-393-light.png",
+    "api-key-create-393-light.png",
+    "ssh-create-393-light.png",
+    "environment-create-393-light.png",
+    "note-create-393-light.png",
+    "recovery-create-393-light.png",
+    "custom-create-393-light.png",
+    "password-create-1024-dark.png",
+    "api-key-create-1024-dark.png",
+    "ssh-create-1024-dark.png",
+    "environment-create-1024-dark.png",
+    "note-create-1024-dark.png",
+    "recovery-create-1024-dark.png",
+    "custom-create-1024-dark.png",
+    "password-create-1024-light.png",
+    "api-key-create-1024-light.png",
+    "ssh-create-1024-light.png",
+    "environment-create-1024-light.png",
+    "note-create-1024-light.png",
+    "recovery-create-1024-light.png",
+    "custom-create-1024-light.png",
+    "totp-create-393-dark.png",
+    "search-short-393x420.png",
+    "search-short-844x390.png",
+    "theme-system-light.png",
+    "theme-system-dark.png",
+    "webkit-projects-390-dark.png",
+    "webkit-storage-390-dark.png",
+    "webkit-search-390-dark.png"
+  ],
+  "webkit": {
+    "status": "PASS",
+    "version": "27.2",
+    "physicalSafari": false
+  }
+}

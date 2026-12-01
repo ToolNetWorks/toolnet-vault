@@ -39,7 +39,23 @@ export function GlobalSearch({
 
   useEffect(() => {
     inputRef.current?.focus();
+    const overlay = inputRef.current?.closest<HTMLElement>(".global-search-overlay");
+    const resize = () => {
+      overlay?.style.setProperty("--search-height", `${window.visualViewport?.height ?? innerHeight}px`);
+      overlay?.style.setProperty("--search-top", `${window.visualViewport?.offsetTop ?? 0}px`);
+    };
+    resize();
+    window.visualViewport?.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("scroll", resize);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("scroll", resize);
+    };
   }, []);
+
+  useEffect(() => {
+    document.getElementById(`vault-search-option-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex, query, filters]);
 
   if (!open) return null;
 
@@ -118,6 +134,11 @@ export function GlobalSearch({
             onChange={(event) => updateQuery(event.target.value)}
             placeholder="Tìm trong Vault..."
             aria-label="Tìm kiếm trong Vault"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={true}
+            aria-controls="vault-search-results"
+            aria-activedescendant={results[activeIndex] ? `vault-search-option-${activeIndex}` : undefined}
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
@@ -133,18 +154,19 @@ export function GlobalSearch({
             <option value="">Mọi project</option>{projectsSet.map((project) => <option key={project} value={project}>{project}</option>)}
           </select>
           <select aria-label="Lọc theo category" value={filters.category ?? ""} onChange={(event) => updateFilters((current) => ({ ...current, category: event.target.value || undefined }))}>
-            <option value="">Mọi category</option>{categoriesSet.map((category) => <option key={category} value={category}>{category}</option>)}
+            <option value="">Mọi danh mục</option>{categoriesSet.map((category) => <option key={category} value={category}>{category}</option>)}
           </select>
           <select aria-label="Lọc theo tag" value={filters.tags?.[0] ?? ""} onChange={(event) => updateFilters((current) => ({ ...current, tags: event.target.value ? [event.target.value] : [] }))}>
-            <option value="">Mọi tag</option>{tagsSet.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
+            <option value="">Mọi nhãn</option>{tagsSet.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
           </select>
           <label className="global-search-favorite"><input type="checkbox" checked={Boolean(filters.favoritesOnly)} onChange={(event) => updateFilters((current) => ({ ...current, favoritesOnly: event.target.checked }))} />Yêu thích</label>
         </div>
         <div className="global-search-count" role="status">{results.length} kết quả</div>
-        <div className="global-search-results" role="listbox" aria-label="Kết quả tìm kiếm">
+        <div id="vault-search-results" className="global-search-results" role="listbox" aria-label="Kết quả tìm kiếm">
           {visible.length === 0 ? <p className="global-search-empty">{query ? "Không tìm thấy mục phù hợp." : "Nhập từ khóa để tìm trong metadata Vault."}</p> : visible.map((result, index) => <button
             type="button"
             role="option"
+            id={`vault-search-option-${index}`}
             aria-selected={index === activeIndex}
             className={index === activeIndex ? "global-search-result active" : "global-search-result"}
             key={`${result.type}:${result.id}`}

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowLeft, Plus, Search, Star, FolderClosed, Clock3, KeyRound } from "lucide-react";
 import type { useVault } from "@/core/vault/use-vault";
 import type { NewVaultItem, VaultDataV3, VaultItem, VaultItemType } from "@/core/vault/schema/types";
 import type { NavigationTarget } from "@/components/layout/vault-navigation";
 import { canQuickCreate } from "@/components/layout/vault-navigation";
 import { useCloseOnBackground } from "@/components/vault/private-item-ui";
+import { GlobalSearchButton } from "@/components/vault/global-search-button";
 import { ProjectItem } from "@/modules/projects/components/project-item";
 import {
   DEFAULT_STORAGE_FILTERS,
@@ -46,6 +47,8 @@ interface InitialState {
   sort: StorageSort;
   selected: SelectedItem | null;
 }
+
+const NO_RECENT_IDS: readonly string[] = [];
 
 function initialState(data: VaultDataV3, target?: NavigationTarget | null): InitialState {
   if (!target) return { view: "home", sort: "updated-desc", selected: null };
@@ -127,7 +130,8 @@ export function StorageWorkspaceV3({ data, vault, onOpenAuthenticator, navigatio
   });
   const rows = useMemo(() => buildStorageRows(data, now), [data, now]);
   const counts = useMemo(() => countStorageByType(rows), [rows]);
-  const baseRows = useMemo(() => storageViewRows(rows, view, recentIds), [rows, view, recentIds]);
+  const activeRecentIds = view === "recent" ? recentIds : NO_RECENT_IDS;
+  const baseRows = useMemo(() => storageViewRows(rows, view, activeRecentIds), [rows, view, activeRecentIds]);
   const filteredRows = useMemo(
     () => sortStorageRows(searchStorageRows(filterStorageRows(baseRows, filters), query), sort),
     [baseRows, filters, query, sort],
@@ -192,18 +196,20 @@ export function StorageWorkspaceV3({ data, vault, onOpenAuthenticator, navigatio
     setRecentIds((previous) => [id, ...previous.filter((entry) => entry !== id)].slice(0, 8));
   }
 
-  function openRow(row: StorageRow) {
-    if (!guard()) return;
-    recordRecent(row);
+  const canUse = vault.canUse;
+  const busy = vault.busy;
+  const openRow = useCallback((row: StorageRow) => {
+    if (!canUse() || busy) return;
+    setRecentIds((previous) => [row.id, ...previous.filter((entry) => entry !== row.id)].slice(0, 8));
     setSelected({ type: row.type, itemId: row.id });
-  }
+  }, [canUse, busy]);
 
-  function openAction(row: StorageRow) {
-    if (!guard()) return;
+  const openAction = useCallback((row: StorageRow) => {
+    if (!canUse() || busy) return;
     setCopyFeedback("");
     setError("");
     setActionId(row.id);
-  }
+  }, [canUse, busy]);
 
   function openAdd() {
     if (!vault.canUse()) return;
@@ -308,7 +314,7 @@ export function StorageWorkspaceV3({ data, vault, onOpenAuthenticator, navigatio
   return <div className="storage-workspace">
     {isHome ? <header className="storage-heading">
       <h1>Vault Storage</h1>
-      <button type="button" className="storage-add-button" aria-label="Thêm mục mới" disabled={vault.busy || !vault.canUse()} onClick={openAdd}><Plus size={21} /></button>
+      <div className="heading-actions"><GlobalSearchButton /><button type="button" className="storage-add-button" aria-label="Thêm mục mới" disabled={vault.busy || !vault.canUse()} onClick={openAdd}><Plus size={21} /></button></div>
     </header> : <header className="storage-view-heading">
       <button type="button" className="storage-back" aria-label="Quay lại Vault Storage" onClick={goBack}><ArrowLeft size={19} /><span className="storage-back-label">Vault Storage</span></button>
       <div className="storage-view-title"><h1>{displayTitle}</h1><span>{baseRows.length} mục{view === "all" ? " · 2FA ở tab riêng" : ""}</span></div>

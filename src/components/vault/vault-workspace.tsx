@@ -154,6 +154,11 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, version, onNavig
     if (!searchOpen && !document.hidden) searchReturnFocus.current?.focus();
   }, [searchOpen]);
   useEffect(() => {
+    const open = () => {
+      if (!canUse()) return;
+      searchReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setSearchOpen(true);
+    };
     const shortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -166,7 +171,11 @@ function OpenVaultWorkspace({ vault, preview, activeTab, email, version, onNavig
       }
     };
     window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
+    window.addEventListener("vault:search", open);
+    return () => {
+      window.removeEventListener("keydown", shortcut);
+      window.removeEventListener("vault:search", open);
+    };
   }, [canUse, searchOpen]);
   if (!vault.data) return null;
   function navigate(tab: VaultTab, module?: VaultItemType, id?: string, action?: DashboardAction) {

@@ -1,0 +1,651 @@
+{
+  "phase": "before",
+  "environment": {
+    "browser": "158.0.8127.88",
+    "node": "v24.22.3",
+    "cpu": "Intel Core Processor (Broadwell, no TSX, IBRS)",
+    "logicalCpus": 2,
+    "memoryBytes": 2063380480,
+    "headless": true,
+    "throttle": "none",
+    "fixture": "production React profiling build; synthetic controller, not crypto/unlock"
+  },
+  "layout": [],
+  "performance": [
+    {
+      "count": 10,
+      "samples": [
+        {
+          "initialMs": 1123,
+          "storage": {
+            "ms": 211.5,
+            "commits": 1,
+            "reactMs": 10.1
+          },
+          "search": {
+            "ms": 122.2,
+            "commits": 1,
+            "reactMs": 1
+          },
+          "filter": {
+            "ms": 135.3,
+            "commits": 1,
+            "reactMs": 5.7
+          },
+          "detail": {
+            "ms": 125.3,
+            "commits": 1,
+            "reactMs": 16.2
+          },
+          "projects": {
+            "ms": 106.4,
+            "commits": 1,
+            "reactMs": 8.5
+          },
+          "projectDetail": {
+            "ms": 197,
+            "commits": 1,
+            "reactMs": 12.4
+          },
+          "groups": {
+            "ms": 156,
+            "commits": 1,
+            "reactMs": 9.9
+          },
+          "form": {
+            "ms": 124.8,
+            "commits": 1,
+            "reactMs": 7.6
+          },
+          "globalSearch": {
+            "ms": 82.1,
+            "commits": 1,
+            "reactMs": 7.8
+          },
+          "longTaskCount": 5,
+          "blockingMs": 438,
+          "jsHeapUsedBytes": 8293332
+        },
+        {
+          "initialMs": 1129,
+          "storage": {
+            "ms": 186.6,
+            "commits": 1,
+            "reactMs": 13.1
+          },
+          "search": {
+            "ms": 53.7,
+            "commits": 1,
+            "reactMs": 3.1
+          },
+          "filter": {
+            "ms": 155.9,
+            "commits": 1,
+            "reactMs": 3.2
+          },
+          "detail": {
+            "ms": 139.6,
+            "commits": 1,
+            "reactMs": 15.2
+          },
+          "projects": {
+            "ms": 136.9,
+            "commits": 1,
+            "reactMs": 18.6
+          },
+          "projectDetail": {
+            "ms": 80.8,
+            "commits": 1,
+            "reactMs": 10.6
+          },
+          "groups": {
+            "ms": 84,
+            "commits": 1,
+            "reactMs": 6.9
+          },
+          "form": {
+            "ms": 104.2,
+            "commits": 1,
+            "reactMs": 4.2
+          },
+          "globalSearch": {
+            "ms": 72.6,
+            "commits": 1,
+            "reactMs": 10
+          },
+          "longTaskCount": 4,
+          "blockingMs": 452,
+          "jsHeapUsedBytes": 8787156
+        },
+        {
+          "initialMs": 890,
+          "storage": {
+            "ms": 149,
+            "commits": 1,
+            "reactMs": 8.3
+          },
+          "search": {
+            "ms": 52.8,
+            "commits": 1,
+            "reactMs": 1
+          },
+          "filter": {
+            "ms": 106.9,
+            "commits": 1,
+            "reactMs": 2.7
+          },
+          "detail": {
+            "ms": 117.1,
+            "commits": 1,
+            "reactMs": 12.5
+          },
+          "projects": {
+            "ms": 97,
+            "commits": 1,
+            "reactMs": 11.2
+          },
+          "projectDetail": {
+            "ms": 119,
+            "commits": 1,
+            "reactMs": 11.1
+          },
+          "groups": {
+            "ms": 112.7,
+            "commits": 1,
+            "reactMs": 4.6
+          },
+          "form": {
+            "ms": 90.4,
+            "commits": 1,
+            "reactMs": 3.4
+          },
+          "globalSearch": {
+            "ms": 115.2,
+            "commits": 1,
+            "reactMs": 20.2
+          },
+          "longTaskCount": 4,
+          "blockingMs": 339,
+          "jsHeapUsedBytes": 8580132
+        }
+      ]
+    },
+    {
+      "count": 100,
+      "samples": [
+        {
+          "initialMs": 1812,
+          "storage": {
+            "ms": 790.8,
+            "commits": 1,
+            "reactMs": 63
+          },
+          "search": {
+            "ms": 269.8,
+            "commits": 1,
+            "reactMs": 17.5
+          },
+          "filter": {
+            "ms": 164.3,
+            "commits": 1,
+            "reactMs": 4.9
+          },
+          "detail": {
+            "ms": 186.7,
+            "commits": 1,
+            "reactMs": 41.5
+          },
+          "projects": {
+            "ms": 252.3,
+            "commits": 1,
+            "reactMs": 39.3
+          },
+          "projectDetail": {
+            "ms": 168.4,
+            "commits": 1,
+            "reactMs": 18.1
+          },
+          "groups": {
+            "ms": 195.3,
+            "commits": 1,
+            "reactMs": 25.3
+          },
+          "form": {
+            "ms": 152.3,
+            "commits": 1,
+            "reactMs": 12.7
+          },
+          "globalSearch": {
+            "ms": 177,
+            "commits": 1,
+            "reactMs": 43.6
+          },
+          "longTaskCount": 20,
+          "blockingMs": 2127,
+          "jsHeapUsedBytes": 12537136
+        },
+        {
+          "initialMs": 1215,
+          "storage": {
+            "ms": 341.6,
+            "commits": 1,
+            "reactMs": 47.1
+          },
+          "search": {
+            "ms": 97.5,
+            "commits": 1,
+            "reactMs": 2
+          },
+          "filter": {
+            "ms": 143.9,
+            "commits": 1,
+            "reactMs": 13.2
+          },
+          "detail": {
+            "ms": 152.8,
+            "commits": 1,
+            "reactMs": 14.1
+          },
+          "projects": {
+            "ms": 98.6,
+            "commits": 1,
+            "reactMs": 17
+          },
+          "projectDetail": {
+            "ms": 106.1,
+            "commits": 1,
+            "reactMs": 13.3
+          },
+          "groups": {
+            "ms": 66.6,
+            "commits": 1,
+            "reactMs": 4.9
+          },
+          "form": {
+            "ms": 68.7,
+            "commits": 1,
+            "reactMs": 3.8
+          },
+          "globalSearch": {
+            "ms": 81.4,
+            "commits": 1,
+            "reactMs": 16.8
+          },
+          "longTaskCount": 7,
+          "blockingMs": 723,
+          "jsHeapUsedBytes": 12375460
+        },
+        {
+          "initialMs": 563,
+          "storage": {
+            "ms": 182.4,
+            "commits": 1,
+            "reactMs": 22.7
+          },
+          "search": {
+            "ms": 45.4,
+            "commits": 1,
+            "reactMs": 3.1
+          },
+          "filter": {
+            "ms": 85.3,
+            "commits": 1,
+            "reactMs": 3.6
+          },
+          "detail": {
+            "ms": 125.4,
+            "commits": 1,
+            "reactMs": 13.4
+          },
+          "projects": {
+            "ms": 69.8,
+            "commits": 1,
+            "reactMs": 5.9
+          },
+          "projectDetail": {
+            "ms": 101.3,
+            "commits": 1,
+            "reactMs": 8.1
+          },
+          "groups": {
+            "ms": 87.1,
+            "commits": 1,
+            "reactMs": 3.8
+          },
+          "form": {
+            "ms": 99.7,
+            "commits": 1,
+            "reactMs": 7.2
+          },
+          "globalSearch": {
+            "ms": 79.8,
+            "commits": 1,
+            "reactMs": 17.1
+          },
+          "longTaskCount": 4,
+          "blockingMs": 205,
+          "jsHeapUsedBytes": 11966888
+        }
+      ]
+    },
+    {
+      "count": 500,
+      "samples": [
+        {
+          "initialMs": 691,
+          "storage": {
+            "ms": 543.3,
+            "commits": 1,
+            "reactMs": 110.3
+          },
+          "search": {
+            "ms": 72.6,
+            "commits": 1,
+            "reactMs": 4.5
+          },
+          "filter": {
+            "ms": 150.3,
+            "commits": 1,
+            "reactMs": 8.7
+          },
+          "detail": {
+            "ms": 239.7,
+            "commits": 1,
+            "reactMs": 44.7
+          },
+          "projects": {
+            "ms": 208,
+            "commits": 1,
+            "reactMs": 26.7
+          },
+          "projectDetail": {
+            "ms": 199.9,
+            "commits": 1,
+            "reactMs": 47.3
+          },
+          "groups": {
+            "ms": 181.4,
+            "commits": 1,
+            "reactMs": 19.6
+          },
+          "form": {
+            "ms": 119,
+            "commits": 1,
+            "reactMs": 16.2
+          },
+          "globalSearch": {
+            "ms": 196.3,
+            "commits": 1,
+            "reactMs": 49.5
+          },
+          "longTaskCount": 14,
+          "blockingMs": 1493,
+          "jsHeapUsedBytes": 10653536
+        },
+        {
+          "initialMs": 610,
+          "storage": {
+            "ms": 449.2,
+            "commits": 1,
+            "reactMs": 80.1
+          },
+          "search": {
+            "ms": 84.5,
+            "commits": 1,
+            "reactMs": 9.5
+          },
+          "filter": {
+            "ms": 124.2,
+            "commits": 1,
+            "reactMs": 4.2
+          },
+          "detail": {
+            "ms": 310.7,
+            "commits": 1,
+            "reactMs": 64.1
+          },
+          "projects": {
+            "ms": 190.6,
+            "commits": 1,
+            "reactMs": 27.6
+          },
+          "projectDetail": {
+            "ms": 212.7,
+            "commits": 1,
+            "reactMs": 39
+          },
+          "groups": {
+            "ms": 228.4,
+            "commits": 1,
+            "reactMs": 24.2
+          },
+          "form": {
+            "ms": 146.6,
+            "commits": 1,
+            "reactMs": 20.8
+          },
+          "globalSearch": {
+            "ms": 256.3,
+            "commits": 1,
+            "reactMs": 89.1
+          },
+          "longTaskCount": 13,
+          "blockingMs": 1392,
+          "jsHeapUsedBytes": 10716272
+        },
+        {
+          "initialMs": 588,
+          "storage": {
+            "ms": 466.9,
+            "commits": 1,
+            "reactMs": 77.9
+          },
+          "search": {
+            "ms": 84,
+            "commits": 1,
+            "reactMs": 5.8
+          },
+          "filter": {
+            "ms": 152,
+            "commits": 1,
+            "reactMs": 5.3
+          },
+          "detail": {
+            "ms": 256.2,
+            "commits": 1,
+            "reactMs": 36.2
+          },
+          "projects": {
+            "ms": 138.2,
+            "commits": 1,
+            "reactMs": 13.8
+          },
+          "projectDetail": {
+            "ms": 254.9,
+            "commits": 1,
+            "reactMs": 72.2
+          },
+          "groups": {
+            "ms": 164.1,
+            "commits": 1,
+            "reactMs": 17.4
+          },
+          "form": {
+            "ms": 127.2,
+            "commits": 1,
+            "reactMs": 14.7
+          },
+          "globalSearch": {
+            "ms": 146.7,
+            "commits": 1,
+            "reactMs": 67.1
+          },
+          "longTaskCount": 11,
+          "blockingMs": 1185,
+          "jsHeapUsedBytes": 11972736
+        }
+      ]
+    },
+    {
+      "count": 1000,
+      "samples": [
+        {
+          "initialMs": 764,
+          "storage": {
+            "ms": 845.3,
+            "commits": 1,
+            "reactMs": 188.7
+          },
+          "search": {
+            "ms": 107.1,
+            "commits": 1,
+            "reactMs": 8.2
+          },
+          "filter": {
+            "ms": 205.4,
+            "commits": 1,
+            "reactMs": 22.2
+          },
+          "detail": {
+            "ms": 472.3,
+            "commits": 1,
+            "reactMs": 84.6
+          },
+          "projects": {
+            "ms": 165.9,
+            "commits": 1,
+            "reactMs": 11.6
+          },
+          "projectDetail": {
+            "ms": 575.2,
+            "commits": 1,
+            "reactMs": 117
+          },
+          "groups": {
+            "ms": 280,
+            "commits": 1,
+            "reactMs": 37.8
+          },
+          "form": {
+            "ms": 254.3,
+            "commits": 1,
+            "reactMs": 25.9
+          },
+          "globalSearch": {
+            "ms": 286.7,
+            "commits": 1,
+            "reactMs": 125.2
+          },
+          "longTaskCount": 19,
+          "blockingMs": 2929,
+          "jsHeapUsedBytes": 12051912
+        },
+        {
+          "initialMs": 887,
+          "storage": {
+            "ms": 707.9,
+            "commits": 1,
+            "reactMs": 137.9
+          },
+          "search": {
+            "ms": 185.7,
+            "commits": 1,
+            "reactMs": 28
+          },
+          "filter": {
+            "ms": 198.7,
+            "commits": 1,
+            "reactMs": 12.9
+          },
+          "detail": {
+            "ms": 404.8,
+            "commits": 1,
+            "reactMs": 55.2
+          },
+          "projects": {
+            "ms": 166.6,
+            "commits": 1,
+            "reactMs": 12
+          },
+          "projectDetail": {
+            "ms": 381.8,
+            "commits": 1,
+            "reactMs": 121.3
+          },
+          "groups": {
+            "ms": 292.1,
+            "commits": 1,
+            "reactMs": 38.7
+          },
+          "form": {
+            "ms": 287,
+            "commits": 1,
+            "reactMs": 35.2
+          },
+          "globalSearch": {
+            "ms": 222.1,
+            "commits": 1,
+            "reactMs": 115.3
+          },
+          "longTaskCount": 21,
+          "blockingMs": 2855,
+          "jsHeapUsedBytes": 15369328
+        },
+        {
+          "initialMs": 637,
+          "storage": {
+            "ms": 724.1,
+            "commits": 1,
+            "reactMs": 122.9
+          },
+          "search": {
+            "ms": 118.4,
+            "commits": 1,
+            "reactMs": 8.2
+          },
+          "filter": {
+            "ms": 239.4,
+            "commits": 1,
+            "reactMs": 13.9
+          },
+          "detail": {
+            "ms": 470.9,
+            "commits": 1,
+            "reactMs": 91.9
+          },
+          "projects": {
+            "ms": 156.2,
+            "commits": 1,
+            "reactMs": 10.9
+          },
+          "projectDetail": {
+            "ms": 466.2,
+            "commits": 1,
+            "reactMs": 139.8
+          },
+          "groups": {
+            "ms": 254.8,
+            "commits": 1,
+            "reactMs": 41.6
+          },
+          "form": {
+            "ms": 212,
+            "commits": 1,
+            "reactMs": 29.7
+          },
+          "globalSearch": {
+            "ms": 319.4,
+            "commits": 1,
+            "reactMs": 129.8
+          },
+          "longTaskCount": 20,
+          "blockingMs": 2813,
+          "jsHeapUsedBytes": 11881300
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "screenshots": [],
+  "webkit": null
+}

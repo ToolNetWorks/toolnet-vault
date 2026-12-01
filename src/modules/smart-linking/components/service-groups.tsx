@@ -10,6 +10,7 @@ import { itemTitle } from "@/core/vault/selectors/selectors";
 import { PROJECT_ITEM_TYPES } from "@/modules/projects/utils/workspace";
 import { SERVICE_PROVIDERS } from "../utils/linking";
 import { CopyButton } from "@/components/vault/copy-button";
+import { copyCredential } from "@/components/vault/copy-credential";
 import { normalizeSearchText } from "@/modules/global-search/utils/search-engine";
 
 const DETAIL_SECTIONS = [
@@ -86,7 +87,7 @@ export function ServiceGroups({ vault, projectId, onClose, initialGroupId, onAdd
           const current = vault.getItemById(item.id);
           const value = current?.type === "password" ? current.password : current?.type === "api_key" ? current.apiKey : current?.type === "ssh" ? current.host : "";
           if (!value || !vault.canUse()) return false;
-          try { await navigator.clipboard.writeText(value); return vault.canUse(); } catch { return false; }
+          return copyCredential(value, vault.canUse, vault.getSessionGeneration);
         }} />}</div>)}</section>;
       })}</div> : <div className="service-group-empty"><p>Nhóm này chưa có dữ liệu.</p></div>}
     </> : <>

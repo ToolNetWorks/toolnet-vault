@@ -6,6 +6,12 @@ ngược.
 
 ## Trạng thái hiện tại
 
+Mốc hiện tại: **V1.2.0 / TASK 11.7.7**. Bảng 10.x ghi các mốc triển khai
+ban đầu; các ghi chú “chưa bật” trong phần lịch sử không mô tả cấu hình hiện
+tại. V1.1.0 đã có rollout V3/protocol 4; V1.2.0 giữ nguyên cơ chế đó, không
+thực hiện migration hoặc sửa ENV production. Bằng chứng phát hành ở
+[release V1.2.0](release-v1.2.0.md).
+
 | Giai đoạn | Phạm vi | Trạng thái |
 | --- | --- | --- |
 | 10.1 | Multi-Type Vault Architecture | Đã triển khai nền tảng; chưa có form CRUD cho loại mới |
@@ -19,12 +25,22 @@ ngược.
 | 10.9 | Import & Export | Đã triển khai; không bật ghi V2 production |
 | 10.10 | Security Audit, Production Testing & Release V1.0.0 | Đã hoàn tất; production read-only, không đổi hạ tầng |
 | 10.11 | Production Activation & Schema V2 Rollout | Đã kích hoạt Stage A + B; không tự migrate dữ liệu production |
-| 11.1 | Project Architecture & Relationship Engine | Đã triển khai lõi Schema V3; chưa bật ghi/migration production |
-| 11.2 | Project Manager & Project Workspace | Đã triển khai giao diện; ghi/migration V3 production vẫn tắt |
-| 11.3 | Smart Item Linking & Service Groups | Đã triển khai; ghi metadata nhóm và migration V3 production vẫn tắt |
+| 11.1 | Project Architecture & Relationship Engine | Hoàn tất; V3/protocol 4 đã rollout trong V1.1.0 |
+| 11.2 | Project Manager & Project Workspace | Hoàn tất; giữ credential gốc và membership theo ID |
+| 11.3 | Smart Item Linking & Service Groups | Hoàn tất; nhóm dịch vụ, chia sẻ và liên kết metadata mã hóa |
 | 11.4 | Navigation & Projects-first Workspace | Đã triển khai; dùng chung Vault session, tab mặc định Projects |
 | 11.5 | Unified Forms & Item Detail | Đã triển khai; form tám loại, chọn Project/liên kết và lưu nguyên tử |
-| 11.6 | Integration Testing, Security Regression & Release V1.1.0 | Hoàn tất kiểm thử cô lập và chuẩn bị release; chưa deploy/kích hoạt V3 production |
+| 11.6 | Integration Testing, Security Regression & Release V1.1.0 | Hoàn tất; release/rollout được ghi trong GitHub Release V1.1.0 |
+| 11.7.1–11.7.6 | UI/UX Redesign | Hoàn tất Projects, nhóm/chi tiết, Authenticator, Storage, forms và Settings |
+| 11.7.7 | Final UI/UX Audit, Optimization & Release V1.2.0 | Hoàn tất audit/optimization và gates cục bộ; bằng chứng phát hành cuối tại GitHub Release V1.2.0 |
+
+## 11.7.7 — Final UI/UX Audit & V1.2.0
+
+Đóng giai đoạn UI/UX Redesign bằng audit chức năng hiện hữu, sửa Global Search
+mobile/accessibility, guard copy theo phiên và render danh sách Storage theo
+bằng chứng đo. Báo cáo gồm benchmark 10/100/500/1.000 mục, bundle, ma trận
+viewport/browser, kiểm thử HTTPS cô lập và checklist iPhone thật:
+[TASK 11.7.7](qa/task-11-7-7/README.md). Không mở Giai đoạn 12 hoặc roadmap mới.
 
 ## 11.6 — Integration Testing & Release V1.1.0
 

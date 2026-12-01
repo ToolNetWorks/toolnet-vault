@@ -24,6 +24,7 @@ import {
 
 import type { useVault } from "@/core/vault/use-vault";
 import { OfflineControls } from "@/components/pwa/offline-controls";
+import { GlobalSearchButton } from "@/components/vault/global-search-button";
 import { ImportExportWorkspace } from "@/modules/import-export/components/import-export-workspace";
 import {
   clearImportExportShortcut,
@@ -220,9 +221,9 @@ export function SettingsWorkspace({
             </button>
             <h1>{entry.label}</h1>
           </div>
-          <button type="button" className="icon-button" aria-label="Khóa Vault" onClick={vault.lock}>
+          <div className="heading-actions"><GlobalSearchButton /><button type="button" className="icon-button" aria-label="Khóa Vault" onClick={vault.lock}>
             <LockKeyhole size={18} aria-hidden="true" />
-          </button>
+          </button></div>
         </div>
         <section className="settings-detail" key={page}>
           {page === "account" && <AccountSettings email={email} preview={preview} vaultOpen={vault.mode === "open"} />}
@@ -246,9 +247,9 @@ export function SettingsWorkspace({
     <div className="settings-workspace">
       <div className="page-heading settings-home-heading">
         <div><p className="eyebrow">ToolNet Vault</p><h1>Settings</h1></div>
-        <button type="button" className="icon-button" aria-label="Khóa Vault" onClick={vault.lock}>
+        <div className="heading-actions"><GlobalSearchButton /><button type="button" className="icon-button" aria-label="Khóa Vault" onClick={vault.lock}>
           <LockKeyhole size={18} aria-hidden="true" />
-        </button>
+        </button></div>
       </div>
       <div className="settings-index">
         {allGroups.map((group) => (

@@ -1,0 +1,15 @@
+
+> toolnet-vault@1.2.0 security:smoke
+> node scripts/security-smoke.mjs
+
+Explicit in-app V2 to V3 upgrade: PASS (one CAS revision, unchanged items/password/KDF)
+Unified item HTTPS smoke: PASS (10 empty templates, five form sections, native validation, dirty close/Escape/navigation, exact multiline credential persistence, atomic projects/links, copy denial/retry, favorite, duplicate/delete, Project/Storage entry points).
+Smart linking HTTPS smoke: PASS (separate provider accounts, shared groups, cross-module links, two-way navigation, related creation, transfer, unlink and deletion cleanup).
+Authenticator HTTPS smoke: PASS (masked edit, exact credential/metadata/membership/link preservation, SHA-256/8 digits/60s, raw copy and denial, project/group context, selected import, duplicate/conflict protection, encrypted CAS and cleanup).
+Responsive visual smoke: PASS (375, 390, 430, 768, 1024, 1440px; Light/Dark; screenshots at /tmp/opencode/task-11-4-screenshots; isolated synthetic Vault data).
+Project workspace HTTPS smoke: PASS (CRUD, all 8 types, sharing, atomic create/link/unlink, search, grouping, iPhone layout, session navigation, background lock, revision conflict).
+SUCCESS: Import/export synthetic security smoke passed (parsers, adapters, session guard, static audit)
+SUCCESS: No import file, plaintext export or secret logged/stored/uploaded by import-export modules
+Production HTTPS security smoke: PASS
+Verified: synthetic RSA/JWT authentication, hostname allowlist, CSP nonce rotation, hydration, QR image import, clipboard, V1 to V2 migration, password create/detail/copy/delete with TOTP linkage, API key create/detail/copy tools/expiration with masked secrets, Web Crypto passphrase and token generation with form integration, encrypted Custom Item templates/secrets/CRUD/masking and backup restore, encrypted VPS create/detail/masked SSH secrets/renewal tracking/SSH command and config tools, encrypted ENV create/detail/masked values/copy and safe template export, Secure Notes CRUD/reveal/Markdown XSS and URL policy, Recovery Codes local bulk import/preview/masking/usage state and Password/TOTP links, local Dashboard counts/revision and masked health, metadata-only Global Search without query requests, target navigation and mobile search query cleanup, no plaintext sensitive data in storage or network payloads, backup download/restore, PWA offline snapshot, tab-switch/file-picker lock, CSRF rejection, revision conflict, import/export synthetic parser and session guards, and clean browser console.
+Database: isolated HTTPS Hrana-compatible in-memory fixture; no production database or real 2FA data used.

@@ -1,0 +1,18 @@
+[
+  {
+    "count": 10,
+    "plaintextJsonBytes": 5603
+  },
+  {
+    "count": 100,
+    "plaintextJsonBytes": 50251
+  },
+  {
+    "count": 500,
+    "plaintextJsonBytes": 250615
+  },
+  {
+    "count": 1000,
+    "plaintextJsonBytes": 501536
+  }
+]

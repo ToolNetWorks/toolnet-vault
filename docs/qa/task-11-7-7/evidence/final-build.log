@@ -1,0 +1,39 @@
+
+> toolnet-vault@1.2.0 prebuild
+> npm run pwa:build
+
+
+> toolnet-vault@1.2.0 pwa:build
+> node scripts/build-pwa.mjs
+
+SUCCESS: PWA build aa3c5661bc2084fe
+SUCCESS: Icons and offline assets ready
+
+> toolnet-vault@1.2.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 416ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 13.3s
+  Running TypeScript ...
+  Finished TypeScript in 11.6s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/3) ...
+✓ Generating static pages using 1 worker (3/3) in 434ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /api/session
+├ ƒ /api/vault
+└ ƒ /preview
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

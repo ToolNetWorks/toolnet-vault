@@ -1360,9 +1360,12 @@ async function run() {
     await waitFor(() => page.evaluate(`document.body.innerText.includes("Đã yêu cầu tải file.")`), "backup download request acknowledgment");
     const backupPath = await waitFor(async () => {
       const files = await readdir(downloadPath);
-      const backup = files.find((file) => file.endsWith(".vault"));
-      if (!backup || files.some((file) => file.endsWith(".crdownload"))) return false;
-      return join(downloadPath, backup);
+      const backup = downloadEvents.find((event) => event.filename?.endsWith(".vault"));
+      // Wait for this backup's completed event and file, rather than unrelated
+      // browser downloads that may still have a .crdownload suffix.
+      if (!backup || !downloadEvents.some((event) => event.guid === backup.guid && event.state === "completed")) return false;
+      if (!files.includes(backup.filename) || files.includes(`${backup.filename}.crdownload`)) return false;
+      return join(downloadPath, backup.filename);
     }, "synthetic encrypted backup download").catch(async (cause) => {
       throw new Error(JSON.stringify({ files: await readdir(downloadPath), downloadEvents }), { cause });
     });

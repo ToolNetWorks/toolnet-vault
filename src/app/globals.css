@@ -2016,7 +2016,7 @@ input:focus-visible {
 .usage-track span { display: block; height: 100%; background: var(--text); }
 .dashboard-warning { font-weight: 600; }
 .dashboard-version-note { margin: -12px 0 0; color: var(--muted); font-size: 10px; }
-.global-search-overlay { position: fixed; z-index: 100; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: min(12vh, 90px) 20px 20px; background: rgb(0 0 0 / .45); }
+.global-search-overlay { position: fixed; z-index: 100; inset: var(--search-top, 0px) 0 auto; height: var(--search-height, 100dvh); display: flex; justify-content: center; align-items: flex-start; padding: min(12vh, 90px) 20px 20px; background: rgb(0 0 0 / .45); }
 .global-search-dialog { display: flex; flex-direction: column; width: min(700px, 100%); max-height: min(78dvh, 760px); overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--background); box-shadow: 0 16px 48px rgb(0 0 0 / .2); }
 .global-search-input-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 13px; border-bottom: 1px solid var(--border); color: var(--muted); }
 .global-search-input-row input { flex: 1; min-width: 0; height: 40px; border: 0; outline: none; background: transparent; color: var(--text); font-size: 15px; }
@@ -2056,11 +2056,13 @@ input:focus-visible {
   .dashboard-status-grid { grid-template-columns: 1fr; }
   .dashboard-item-date { display: none; }
   .global-search-overlay { align-items: stretch; padding: 0; }
-  .global-search-dialog { width: 100%; max-height: 100dvh; border: 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .global-search-dialog { width: 100%; max-height: 100%; border: 0; border-radius: 0; padding-bottom: env(safe-area-inset-bottom); }
   .global-search-input-row { position: sticky; top: 0; min-height: 60px; padding-top: max(8px, env(safe-area-inset-top)); background: var(--background); }
   .global-search-input-row input { font-size: 16px; }
-  .global-search-cancel { min-height: 36px; padding: 0 8px; font-size: 11px; }
-  .global-search-filters select { flex: 1 1 40%; max-width: none; min-height: 38px; font-size: 12px; }
+  .global-search-cancel { min-height: 44px; padding: 0 8px; font-size: 14px; }
+  .global-search-filters { flex-shrink: 0; }
+  .global-search-filters select { flex: 1 1 40%; min-width: 0; max-width: 100%; min-height: 44px; font-size: 16px; }
+  .global-search-favorite { min-height: 44px; font-size: 14px; }
   .global-search-results { flex: 1; min-height: 0; padding-bottom: 12px; }
 }
 

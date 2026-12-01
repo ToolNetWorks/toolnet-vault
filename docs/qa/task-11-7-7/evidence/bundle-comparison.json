@@ -1,0 +1,32 @@
+{
+  "before": {
+    "files": {
+      "turbopack-077hmtqrhcoji.js": 11199,
+      "1xcc0-ztx7nw6.js": 186788,
+      "2ngzwwqeitkk7.js": 13994,
+      "3u-e5t857212e.js": 17026,
+      "33qgo808tk8_a.js": 873231,
+      "0hztniv_ldvvz.js": 229288,
+      "0cz1d0mv5g_q7.js": 112594,
+      "0qwaf9119sfqy.js": 46327,
+      "0kr9w5-l28u6z.js": 170
+    },
+    "totalBytes": 1490617
+  },
+  "after": {
+    "files": {
+      "0cz1d0mv5g_q7.js": 112594,
+      "0hztniv_ldvvz.js": 229288,
+      "0kr9w5-l28u6z.js": 170,
+      "0qwaf9119sfqy.js": 46327,
+      "1xcc0-ztx7nw6.js": 186788,
+      "2ngzwwqeitkk7.js": 13994,
+      "3-0m663m0g2jv.js": 874874,
+      "3u-e5t857212e.js": 17026,
+      "turbopack-077hmtqrhcoji.js": 11199
+    },
+    "totalBytes": 1492260
+  },
+  "deltaBytes": 1643,
+  "deltaPercent": 0.11
+}

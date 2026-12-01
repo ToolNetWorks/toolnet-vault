@@ -2,9 +2,14 @@
 
 Personal encrypted vault and two-factor authenticator.
 
+Version **1.2.0** completes the UI/UX redesign audit. See the
+[release notes](docs/release-v1.2.0.md) and
+[final QA evidence](docs/qa/task-11-7-7/README.md), including the limits of
+browser emulation and the physical iPhone acceptance checklist.
+
 ## Features
 
-- Projects with shared original credentials, service groups and item relationships (Schema V3 rollout gated)
+- Projects with shared original credentials, service groups and item relationships (Schema V3, write protocol 4)
 - Projects-first navigation, unified item forms and linked item details
 - TOTP authenticator
 - Encrypted password manager with TOTP links
@@ -22,7 +27,7 @@ Personal encrypted vault and two-factor authenticator.
 - Argon2id master password
 - Encrypted Turso synchronization
 - PWA for mobile and desktop
-- Read-only offline mode
+- Read-only offline Authenticator (TOTP only)
 - Encrypted backup and restore
 - Universal import from 13 password managers/formats with an 8-step wizard
 - Encrypted full/subset backup and controlled plaintext export with reauthentication
@@ -61,6 +66,8 @@ The production security smoke test needs OpenSSL and Chrome/Chromium.
 
 ## Documentation
 
+- [Release V1.2.0 — final UI/UX audit and compatible rollback](docs/release-v1.2.0.md)
+- [Changelog](CHANGELOG.md)
 - [Release V1.1.0 readiness, integration audit and rollout](docs/release-v1.1.0.md)
 - [Release V1.0.0](docs/release-v1.0.0.md)
 - [Security](docs/security.md)

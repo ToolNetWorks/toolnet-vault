@@ -1,0 +1,22 @@
+{
+  "id": "dpl_9zvYDfarMmaWdU3DTqb4p9ScxeQ4",
+  "url": "toolnet-vault-19tjd0jdn-toolnet.vercel.app",
+  "state": "READY",
+  "target": "production",
+  "createdAt": 1796122067864,
+  "gitSha": "968f22b0503b075fcecd9291d2ed0992b4cba37b",
+  "gitSource": {
+    "ref": "main",
+    "repoId": 1476326965,
+    "sha": "968f22b0503b075fcecd9291d2ed0992b4cba37b",
+    "type": "github",
+    "prId": null
+  },
+  "alias": [
+    "vault.toolnet.tech",
+    "toolnet-vault.vercel.app",
+    "toolnet-vault-toolnet.vercel.app",
+    "toolnet-vault-git-main-toolnet.vercel.app"
+  ],
+  "aliasAssigned": true
+}
